@@ -20,6 +20,9 @@ DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8766
 DEFAULT_PHONE_URL = "http://127.0.0.1:8765/mcp"
 TOKEN_ENV = "MIKA_TOKEN"
+# Token the phone presents to us. Separate from TOKEN_ENV, which we present to the phone.
+ACCESS_TOKEN_ENV = "MIKA_PC_TOKEN"
+LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "::1")
 
 # Commands that destroy the machine rather than do work. This is a floor, not a security boundary:
 # a shell can reach anything the user can, so the allow-list on paths is the real limit and the
@@ -59,6 +62,10 @@ class Config:
     blocked_commands: tuple[str, ...]
     phone_url: str | None
     phone_token: str | None
+    # Root that holds the workspaces; a folder inside one of the allowed directories.
+    workspace_root: Path
+    # Bearer token a paired phone must send. Required for any non-loopback listener.
+    serve_token: str | None
 
 
 def _read_token_file(path: str | os.PathLike[str]) -> str:
@@ -104,6 +111,21 @@ def _directories(values, base: Path) -> tuple[Path, ...]:
     return tuple(out)
 
 
+def _workspace_root(value: str | None, directories: tuple[Path, ...], base: Path) -> Path:
+    """The workspace root: given explicitly, else the first allowed directory."""
+    if value is None or not str(value).strip():
+        return directories[0]
+    path = Path(str(value)).expanduser()
+    if not path.is_absolute():
+        path = base / path
+    path = path.resolve()
+    if not path.is_dir():
+        raise ConfigError(f"workspace root does not exist: {path}")
+    if not any(path == root or root in path.parents for root in directories):
+        raise ConfigError(f"workspace root must be inside an allowed directory: {path}")
+    return path
+
+
 def load(
     *,
     config_file: str | None = None,
@@ -112,6 +134,8 @@ def load(
     port: int | None = None,
     host: str | None = None,
     phone: bool = True,
+    access_token_file: str | None = None,
+    workspace_root: str | None = None,
 ) -> Config:
     """Build a validated Config. Raises ConfigError with a message fit for the terminal."""
     data: dict = {}
@@ -156,8 +180,29 @@ def load(
         raise ConfigError(f"port out of range: {chosen_port}")
 
     chosen_host = host or data.get("host") or DEFAULT_HOST
-    if chosen_host not in ("127.0.0.1", "localhost", "::1"):
-        raise ConfigError("only loopback hosts are allowed; the PC bridge must not listen publicly")
+    if not isinstance(chosen_host, str) or not chosen_host.strip():
+        raise ConfigError("host must be a non-empty string")
+    chosen_host = chosen_host.strip()
+
+    # A phone on the same network can only reach us on a non-loopback address, so that listener is
+    # allowed — but never without a token. Loopback needs none: only this account can reach it.
+    serve_token: str | None = None
+    if chosen_host not in LOOPBACK_HOSTS:
+        if access_token_file:
+            serve_token = _read_token_file(access_token_file)
+        else:
+            serve_token = (os.environ.get(ACCESS_TOKEN_ENV) or "").strip() or None
+        if serve_token is None:
+            raise ConfigError(
+                f"listening on {chosen_host} needs an access token: pass --access-token-file or set "
+                f"{ACCESS_TOKEN_ENV}. Without one any device on your network could use these tools"
+            )
+
+    root = _workspace_root(
+        workspace_root if workspace_root is not None else data.get("workspace_root"),
+        directories,
+        cwd,
+    )
 
     return Config(
         host=chosen_host,
@@ -166,4 +211,6 @@ def load(
         blocked_commands=tuple(blocked),
         phone_url=phone_url,
         phone_token=token,
+        workspace_root=root,
+        serve_token=serve_token,
     )

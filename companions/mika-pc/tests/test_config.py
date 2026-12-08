@@ -9,7 +9,7 @@ from contextlib import redirect_stderr
 from pathlib import Path
 from unittest import mock
 
-from mika_pc.config import ConfigError, DEFAULT_PORT, load
+from mika_pc.config import ACCESS_TOKEN_ENV, ConfigError, DEFAULT_PORT, load
 
 
 class ConfigTests(unittest.TestCase):
@@ -60,9 +60,42 @@ class ConfigTests(unittest.TestCase):
         self.assertIn("ignoring a token", stderr.getvalue())
         self.assertIsNone(config.phone_token)
 
-    def test_non_loopback_host_is_refused(self):
+    def test_non_loopback_host_without_a_token_is_refused(self):
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("MIKA_PC_TOKEN", None)
+            with self.assertRaises(ConfigError) as raised:
+                load(host="0.0.0.0", phone=False)
+        self.assertIn("access token", str(raised.exception))
+
+    def test_non_loopback_host_takes_the_token_from_the_environment(self):
+        with mock.patch.dict(os.environ, {"MIKA_PC_TOKEN": "phone-secret"}):
+            config = load(host="0.0.0.0", phone=False)
+        self.assertEqual(config.serve_token, "phone-secret")
+
+    def test_non_loopback_host_takes_the_token_from_a_file(self):
+        token_file = Path(self.tmp.name) / "access-token"
+        token_file.write_text("phone-secret\n", encoding="utf-8")
+        config = load(host="192.168.1.20", phone=False, access_token_file=str(token_file))
+        self.assertEqual(config.serve_token, "phone-secret")
+
+    def test_loopback_needs_no_access_token(self):
+        config = load(phone=False)
+        self.assertIsNone(config.serve_token)
+
+    def test_workspace_root_defaults_to_the_first_allowed_directory(self):
+        config = load(phone=False)
+        self.assertEqual(config.workspace_root, config.allowed_directories[0])
+
+    def test_workspace_root_can_be_a_subfolder(self):
+        (Path(self.tmp.name) / "work").mkdir()
+        config = load(phone=False, allow_dirs=(self.tmp.name,), workspace_root="work")
+        self.assertEqual(config.workspace_root, (Path(self.tmp.name) / "work").resolve())
+
+    def test_workspace_root_outside_the_allowed_directories_is_refused(self):
+        outside = tempfile.TemporaryDirectory()
+        self.addCleanup(outside.cleanup)
         with self.assertRaises(ConfigError):
-            load(host="0.0.0.0", phone=False)
+            load(phone=False, workspace_root=outside.name)
 
     def test_missing_allowed_directory_is_refused(self):
         with self.assertRaises(ConfigError):

@@ -1,7 +1,9 @@
 # Plan — PC Bridge & Workspace/Coding addon as a thin fork delta
 
 **Date:** 2026-12-08
-**Status:** proposal (not approved, nothing implemented)
+**Status:** revision 2 — target changed by the user's decision (2026-12-08): the PC is a **remote
+workspace server** for the phone, and Desktop Commander is dropped. Revision 1 (Desktop Commander
+first, PC bridge for desktop agents) is superseded; see §9 for the difference.
 **Inputs (archived, superseded):** [`docs/fork/input/`](../../fork/input/) — `PRD.md`, `PRD-PC-BRIDGE.md`, `IMPLEMENTATION_PROMPT.md`
 **Constraint that shapes everything:** this repository is a **fork** (`ylstack1/Private-Mika`) of
 upstream `wangzan101/Mika`. Every change must survive `git rebase upstream/main`, and must be
@@ -71,27 +73,40 @@ configuration and packaging task, not a new program.** The delta is small.
 6. **Port ownership.** `8765` is the phone's listening port reached through `adb forward`. A fixed
    `8766` is acceptable but must be configurable and must fail loudly if taken; `mika ui` deliberately
    uses a random loopback port.
+7. **Desktop Commander is dropped (revision 2, user decision).** It is not installed, not attached
+   and not referenced by the product. A second MCP server would give the phone *some* PC tools, but
+   no workspace, no allow-list of our own, and no way to pick a project folder. Our own companion
+   owns those, so it is the only PC server we ship.
 
 ---
 
 ## 2. Corrected target architecture
 
 ```
-Desktop agent (Claude Code / Codex / Cursor …)
-  │  MCP (Streamable HTTP, or stdio shim)
-  ▼
-Mika PC companion  ── companions/mika-pc/   (NEW, standalone, zero upstream edits)
-  ├─ attaches Desktop Commander as an MCP server       ← config, not code
-  ├─ forwards phone ops to http://127.0.0.1:8765/mcp   ← existing upstream contract
-  └─ serves our workspace tools locally                ← thin, optional
+PC (paired once from phone Settings)
+  mika_pc server ── 0.0.0.0:8766 or 127.0.0.1:8766 + bearer token
+    pc_workspace_list / pc_workspace_create / pc_workspace_open
+    pc_list_files / pc_read_file / pc_write_file / pc_search_files / pc_shell_run
+      each takes an optional `workspace`, default = the opened one
+  ▲  LAN (http://<pc-ip>:8766/mcp)  or  USB (`adb forward`, 127.0.0.1:8766)
   │
-  ▼  adb forward tcp:8765 tcp:8765
-Mika on Android  ── /mcp + /api/v1 (upstream)
-  └─ our delta: workspace-scoped fs/shell tool group + Workspace/Coding tab
+Mika on Android
+  ├─ Settings ▸ Computers —— pair = write one McpServerConfig (token encrypted)
+  ├─ sidebar: Chat | Coding
+  └─ Coding tab — workspace picker
+       local  → existing sandbox workspace (WorkspaceKey.Project, TerminalHub)
+       remote → pc_* tools of the paired computer, scoped to one workspace name
 ```
 
-Direction that needs **no new component at all**: attach Desktop Commander directly to Mika's MCP
-client list on the phone, so Mika's agent can use PC files/shell through an existing feature.
+The chat screen, its tool loop and its prompt do not change. A coding conversation differs in three
+things only: its system prompt, the workspace it names, and the origin rule that lets it call the
+`pc_*` tools.
+
+Revision 2 makes the PC the **server** and the phone the client, in the direction the user asked for:
+the phone pairs with a computer from Settings, sees that computer's workspaces, and a coding
+conversation runs its shell and file tools on that computer instead of in the local sandbox. The
+existing phone agent, its tool loop and its chat are untouched; the Coding tab is a new surface that
+selects *where* the tools run.
 
 ---
 
@@ -131,26 +146,24 @@ companions/mika-pc/                      # A: PC side, Python, zero upstream edi
   pyproject.toml
   README.md
   mika_pc/__main__.py                    # entry: arg parsing only
-  mika_pc/config.py                      # token from env/file, never tracked
-  mika_pc/mcp_http.py                    # Streamable HTTP client/server shim
-  mika_pc/desktop_commander.py           # stdio child-process attach (config-driven)
+  mika_pc/config.py                      # token from env/file, never tracked; workspace root
+  mika_pc/mcp_http.py                    # Streamable HTTP protocol
+  mika_pc/server.py                      # loopback/LAN listener + bearer check
+  mika_pc/workspaces.py                   # workspace registry (list/create/open)
   mika_pc/phone.py                       # forwards /mcp to 127.0.0.1:8765
-  mika_pc/workspace.py                   # workspace registry (PC-local only)
   mika_pc/safety.py                      # allow-list + blocklist, single enforcement point
+  mika_pc/filetools.py                   # list/read/write/search, per-workspace
+  mika_pc/shell.py                       # pc_shell_run, per-workspace
   tests/
 
 app/src/main/java/com/wangzan101/mika/fork/   # B: Android side, one concern per file
   ForkFeatures.kt                        # one flag object, default off
-  ForkRegistrations.kt                   # the ONLY file that calls all registrations
-  workspace/WorkspaceTools.kt            # remote_fs_* / remote_shell_run tool group
-  workspace/WorkspaceBridge.kt           # maps our calls onto WorkspaceKey + WorkspaceFileGate
+  computer/PairComputerStore.kt          # pairing → one McpServerConfig + test
+  computer/PairComputerScreen.kt         # Settings ▸ Computers
   coding/CodingPrompt.kt                 # separate coding system prompt (resource-backed)
   coding/CodingDesk.kt                   # coding conversation surface, reuses DeskRegistry
-  ui/WorkspaceRoute.kt                   # the tab's screen
-
-core/src/main/kotlin/com/wangzan101/mika/core/fork/   # C: pure-JVM pieces, testable off-device
-  WorkspaceToolGroup.kt                  # tool definitions + arg validation (no Android)
-  WorkspaceScope.kt                      # path containment rules, allow-list semantics
+  coding/CodingWorkspaces.kt             # local sandbox vs remote PC workspace list
+  ui/CodingRoute.kt                      # the tab's screen
 ```
 
 Why split this way: `WorkspaceScope` is the only part with real logic worth unit-testing, and it stays
@@ -186,24 +199,41 @@ Each phase has an exit criterion that is observable, and each is independently a
 - Verify no tracked file contains `sk` + 40+ chars: add that check to `ForkDeltaTest`.
 - **Exit:** `git grep -nE 'sk[A-Za-z0-9_-]{30,}'` returns nothing, and a fresh `mika connect` works.
 
-### Phase 1 — prove the idea with zero code
+### Phase 1 — PC serves its workspaces (revision 2; was: attach Desktop Commander)
 
-- Attach Desktop Commander (`@wonderwhy-er/desktop-commander`, MIT, stdio) to Mika's existing MCP
-  client list on the phone via *Add MCP server* (catalog/manual), with an explicit `allowedDirectories`
-  and `blockedCommands`.
-- From a phone task, ask Mika to read a PC file and run a PC command.
-- Document what this cannot do (no workspace scoping, no allow-list beyond DC's, no PC→phone FS).
-- **Exit:** written result in `docs/experience/` recording latency, failure modes, and the exact
-  config. If this is enough for the user's real use case, **stop here** — phases 2–4 are unnecessary.
+- `mika_pc` gains a workspace registry: `pc_workspace_list`, `pc_workspace_create`,
+  `pc_workspace_open`. A workspace is one folder under the configured workspace root.
+- Every existing file/shell tool accepts an optional `workspace` name; relative paths resolve inside
+  that workspace instead of the first allowed directory.
+- The server can listen on the LAN, but only with an access token: `--host <lan-ip>` without
+  `--access-token-file` / `MIKA_PC_TOKEN` is a startup error. `/mcp` then requires
+  `Authorization: Bearer <token>`; `/health` stays open and returns no data.
+- **Exit:** on the PC, a phone-shaped client with the token lists `pc_*` tools, creates a workspace,
+  reads a file and runs a command; a request without the token gets 401. `unittest` green.
 
-### Phase 2 — `companions/mika-pc` (still zero upstream edits)
+### Phase 2 — pair a computer from Settings (phone side, still zero core edits)
 
-- Streamable HTTP MCP server on loopback, default `127.0.0.1:8766`, port from config, fail-fast if busy.
-- Token from env / `--token-file`; never a tracked file.
-- `safety.py` is the single allow-list/blocklist enforcement point; everything else must call it.
-- Phone passthrough to `http://127.0.0.1:8765/mcp` reusing upstream tool names unchanged.
-- **Exit:** a desktop agent lists tools and completes: one PC file read, one PC shell command, one
-  phone task, in one session. `pytest` green. No upstream file modified.
+- A paired computer is **an existing MCP server entry** (`McpServerConfig`, transport
+  `streamable-http`, token encrypted by `McpServerStore`). No second connection stack is written;
+  the pairing screen only writes the entry and runs the normal connection test.
+- New fork files: `app/.../fork/computer/PairComputerStore.kt` (what the screen needs: URL, token,
+  name) and `app/.../fork/computer/PairComputerScreen.kt`. One `Route.PairComputer` entry (S4) and
+  one Settings row (a new entry in the existing list).
+- **Exit:** add `http://192.168.x.x:8766/mcp` + token from Settings, see *connected* with tool count,
+  restart the app, entry still there, token still encrypted (`mcp-servers.json` holds no secret).
+
+### Phase 3 — Coding tab (local or remote workspace)
+
+- One new `Route.Coding` + one sidebar row beside Chat. The tab lists two workspace kinds:
+  **local** (the existing sandbox workspace, `WorkspaceKey.Project`) and **remote** (a workspace name
+  from a paired computer).
+- Coding mode is a normal chat conversation with a coding system prompt (`CodingPrompt.kt`,
+  resource-backed) and the paired computer's `pc_*` tools allowed for that origin only (`S3`).
+- No second conversation store, no second terminal stack: the local side reuses `DeskRegistry`,
+  `WorkspaceKey` and `TerminalHub`; the remote side reuses the MCP endpoint from Phase 2.
+- **Exit:** create a remote workspace on the PC, ask for a file change and a command, see the change
+  on the PC; switch the same tab to a local workspace and get the sandbox tools instead; the chat
+  tab behaves exactly as before with the flag off.
 
 ### Phase 3 — workspace FS/shell over the remote API (first real seam)
 
@@ -227,10 +257,14 @@ Each phase has an exit criterion that is observable, and each is independently a
 
 ## 6. Decisions this plan takes (and the ones it refuses to take)
 
-Taken:
-- Reuse upstream `/mcp` + `/api/v1`; no second protocol.
-- Desktop Commander is configuration first; code only if Phase 1 fails the real use case.
-- Workspace = existing `WorkspaceKey.Project`; no new registry.
+Taken (revision 2):
+- **Desktop Commander is dropped.** One PC server, ours; no external bridge in the product.
+- The PC is the server and the phone is the client; pairing is a Settings action.
+- A paired computer is an existing `McpServerConfig`; we do not write a second transport.
+- Workspace = one folder under the PC's workspace root; local workspace = existing
+  `WorkspaceKey.Project`; no new registry on either side.
+- Coding tab is a new `Route` beside Chat, not a mode of the chat screen. The chat screen and its
+  tool loop stay untouched; the tab only changes which tools a coding conversation may call.
 - All delta behind one flag, all markers greppable, ledger enforced by a test.
 
 Refused (deliberately unresolved, needs the user):
@@ -260,3 +294,46 @@ Refused (deliberately unresolved, needs the user):
   not exercised against a phone.
 - Upstream CI status and the fork's divergence count are unknown; `git log --oneline` shows upstream
   commits (#1202), so the fork is currently close to upstream.
+
+---
+
+## 9. Revision 2 — concrete shapes
+
+### Pairing
+
+1. On the PC: `py -3 -m mika_pc --allow-dir E:/work --workspace-root E:/work --host 0.0.0.0
+   --access-token-file ~/.config/mika-pc/access-token`. The process prints
+   `http://<lan-ip>:8766/mcp` and `token required`.
+2. On the phone: Settings ▸ Computers ▸ Add computer → URL + token → *Test* → shows the tool count.
+3. What is stored: one `McpServerConfig(name, url="http://<ip>:8766/mcp", transport="streamable-http",
+   allowLocalHttp=true, auth="token")`; the token goes to the encrypted secrets file only.
+4. Unpair = remove that entry (existing `McpServerStore.remove`).
+
+No new protocol and no new transport class: the phone already has `HttpMcpEndpoint` with
+`Authorization: Bearer`, health checks and per-server `allowedTools`.
+
+### PC tool names (all new ones are in the `pc_` namespace)
+
+| Tool | Arguments | Returns |
+| --- | --- | --- |
+| `pc_workspace_list` | — | root, current name, workspaces (name, entries, modified) |
+| `pc_workspace_create` | `name`, `init_git?` | name, path, `created: true` |
+| `pc_workspace_open` | `name` | name, path, `current: true` |
+| `pc_list_files` `pc_read_file` `pc_write_file` `pc_search_files` `pc_shell_run` | existing + optional `workspace` | unchanged shapes |
+
+Rules that keep this safe:
+
+- A workspace name matches `[A-Za-z0-9][A-Za-z0-9._-]{0,63}`; no separators, no leading dot, no `..`.
+- Every resolved path still goes through `Guard.resolve` — the workspace only picks the base folder.
+- `pc_workspace_create` makes one folder; it never overwrites and never recurses on an existing path.
+- A workspace that no longer exists is refused by name, not silently replaced.
+
+### Coding tab (phase 3)
+
+- Workspace picker: **Local** (existing sandbox workspace of the conversation/project) or
+  **Remote** (list from `pc_workspace_list`, then `pc_workspace_open`).
+- The coding conversation carries its workspace in its own system prompt; no new conversation file
+  format.
+- `pc_*` tools are allowed only for the coding origin (S3 row), so a normal chat cannot touch the
+  PC even when a computer is paired.
+

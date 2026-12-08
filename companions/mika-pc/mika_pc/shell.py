@@ -15,6 +15,7 @@ from .arguments import check_keys, integer, string
 from .filetools import MAX_OUTPUT_CHARS
 from .mcp_http import InvalidParams
 from .safety import Guard, SafetyError
+from .workspaces import WORKSPACE_ARG, Workspaces
 
 SHELL_TOOLS: tuple[dict, ...] = (
     {
@@ -24,7 +25,8 @@ SHELL_TOOLS: tuple[dict, ...] = (
             "type": "object",
             "properties": {
                 "command": {"type": "string"},
-                "cwd": {"type": "string", "description": "Working directory; defaults to the first allowed directory."},
+                "cwd": {"type": "string", "description": "Working directory; defaults to the workspace."},
+                "workspace": WORKSPACE_ARG,
                 "timeout_s": {"type": "integer", "minimum": 1, "maximum": 600, "default": 60},
             },
             "required": ["command"],
@@ -44,8 +46,9 @@ def _decode(raw: bytes | None) -> str:
 
 
 class ShellTools:
-    def __init__(self, guard: Guard):
+    def __init__(self, guard: Guard, workspaces: Workspaces):
         self.guard = guard
+        self.workspaces = workspaces
         self.names = frozenset({"pc_shell_run"})
 
     def definitions(self) -> list[dict]:
@@ -57,9 +60,15 @@ class ShellTools:
         return self.run(args)
 
     def run(self, args: dict) -> dict[str, Any]:
-        check_keys(args, {"command", "cwd", "timeout_s"})
+        check_keys(args, {"command", "cwd", "workspace", "timeout_s"})
         command = self.guard.check_command(string(args, "command", required=True))
-        cwd = self.guard.resolve(string(args, "cwd"), must_exist=True)
+        base = self.workspaces.path_of(string(args, "workspace"))
+        raw_cwd = string(args, "cwd")
+        if raw_cwd is None:
+            cwd = self.guard.resolve(base, must_exist=True)
+        else:
+            candidate = Path(raw_cwd).expanduser()
+            cwd = self.guard.resolve(candidate if candidate.is_absolute() else base / candidate, must_exist=True)
         if not cwd.is_dir():
             raise SafetyError(f"cwd is not a directory: {self._display(cwd)}")
         timeout = integer(args, "timeout_s", default=60, minimum=1, maximum=600)

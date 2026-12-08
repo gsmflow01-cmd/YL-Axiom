@@ -7,6 +7,7 @@ from pathlib import Path
 from mika_pc.safety import Guard
 from mika_pc.tools import STATUS_TOOL, Registry
 from mika_pc.workspace import Workspace
+from mika_pc.workspaces import Workspaces
 
 
 class FakePhone:
@@ -36,7 +37,8 @@ class FakePhone:
 class RegistryTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.workspace = Workspace(Guard((Path(self.tmp.name),), ()))
+        guard = Guard((Path(self.tmp.name),), ())
+        self.workspace = Workspace(guard, Workspaces(guard, Path(self.tmp.name)))
         self.phone = FakePhone(["mika_run_task"])
         self.registry = Registry(self.workspace, self.phone)
 

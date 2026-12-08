@@ -6,6 +6,7 @@ from pathlib import Path
 
 from mika_pc.safety import Guard, SafetyError
 from mika_pc.workspace import Workspace
+from mika_pc.workspaces import Workspaces
 
 
 class WorkspaceTests(unittest.TestCase):
@@ -14,7 +15,9 @@ class WorkspaceTests(unittest.TestCase):
         self.root = Path(self.tmp.name).resolve()
         (self.root / "src").mkdir()
         (self.root / "src" / "app.py").write_text("first\nneedle here\nlast\n", encoding="utf-8", newline="\n")
-        self.workspace = Workspace(Guard((self.root,), ("format c:", "shutdown")))
+        guard = Guard((self.root,), ("format c:", "shutdown"))
+        self.spaces = Workspaces(guard, self.root)
+        self.workspace = Workspace(guard, self.spaces)
 
     def tearDown(self):
         self.tmp.cleanup()

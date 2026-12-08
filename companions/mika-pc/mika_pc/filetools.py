@@ -14,6 +14,7 @@ from typing import Any
 from .arguments import boolean, check_keys, integer, string
 from .mcp_http import InvalidParams
 from .safety import Guard, SafetyError
+from .workspaces import WORKSPACE_ARG, Workspaces
 
 MAX_READ_BYTES = 1_000_000
 MAX_WRITE_BYTES = 4_000_000
@@ -32,7 +33,8 @@ FILE_TOOLS: tuple[dict, ...] = (
         "inputSchema": {
             "type": "object",
             "properties": {
-                "path": {"type": "string", "description": "Relative to the first allowed directory; defaults to it."},
+                "path": {"type": "string", "description": "Relative to the workspace; defaults to it."},
+                "workspace": WORKSPACE_ARG,
                 "max_entries": {"type": "integer", "minimum": 1, "maximum": MAX_ENTRIES, "default": 200},
             },
             "additionalProperties": False,
@@ -45,6 +47,7 @@ FILE_TOOLS: tuple[dict, ...] = (
             "type": "object",
             "properties": {
                 "path": {"type": "string"},
+                "workspace": WORKSPACE_ARG,
                 "offset": {"type": "integer", "minimum": 1, "description": "First line, 1-based.", "default": 1},
                 "limit": {"type": "integer", "minimum": 0, "description": "Lines to read; 0 reads to the end.", "default": 0},
             },
@@ -59,6 +62,7 @@ FILE_TOOLS: tuple[dict, ...] = (
             "type": "object",
             "properties": {
                 "path": {"type": "string"},
+                "workspace": WORKSPACE_ARG,
                 "content": {"type": "string"},
                 "create_dirs": {"type": "boolean", "default": True},
             },
@@ -73,7 +77,8 @@ FILE_TOOLS: tuple[dict, ...] = (
             "type": "object",
             "properties": {
                 "query": {"type": "string"},
-                "path": {"type": "string", "description": "Where to start; defaults to the first allowed directory."},
+                "path": {"type": "string", "description": "Where to start; defaults to the workspace."},
+                "workspace": WORKSPACE_ARG,
                 "max_results": {"type": "integer", "minimum": 1, "maximum": 200, "default": 50},
                 "case_sensitive": {"type": "boolean", "default": False},
             },
@@ -89,8 +94,9 @@ def _is_binary(chunk: bytes) -> bool:
 
 
 class FileTools:
-    def __init__(self, guard: Guard):
+    def __init__(self, guard: Guard, workspaces: Workspaces):
         self.guard = guard
+        self.workspaces = workspaces
         self._handlers = {
             "pc_list_files": self.list_files,
             "pc_read_file": self.read_file,
@@ -108,6 +114,22 @@ class FileTools:
             raise InvalidParams(f"Unknown PC file tool: {name}")
         return handler(args)
 
+    # -- path resolution ---------------------------------------------------------------------
+    def _resolve(self, args: dict, key: str, *, required: bool = False, must_exist: bool = False) -> Path:
+        """Resolve an argument against the workspace it names (or the open one).
+
+        The workspace only chooses the base folder: the result still goes through the Guard, so an
+        absolute path or an odd `workspace` name cannot leave the allowed roots.
+        """
+        base = self.workspaces.path_of(string(args, "workspace"))
+        raw = string(args, key, required=required)
+        if raw is None:
+            return self.guard.resolve(base, must_exist=must_exist)
+        candidate = Path(raw).expanduser()
+        if not candidate.is_absolute():
+            candidate = base / candidate
+        return self.guard.resolve(candidate, must_exist=must_exist)
+
     def display(self, path: Path) -> str:
         """Path as the agent should see it: relative to its allowed root when possible."""
         try:
@@ -117,8 +139,8 @@ class FileTools:
 
     # -- tools ------------------------------------------------------------------------------
     def list_files(self, args: dict) -> dict[str, Any]:
-        check_keys(args, {"path", "max_entries"})
-        start = self.guard.resolve(string(args, "path"), must_exist=True)
+        check_keys(args, {"path", "workspace", "max_entries"})
+        start = self._resolve(args, "path", must_exist=True)
         max_entries = integer(args, "max_entries", default=200, minimum=1, maximum=MAX_ENTRIES)
         entries: list[dict[str, Any]] = []
         truncated = False
@@ -148,8 +170,8 @@ class FileTools:
         return {"path": self.display(path), "type": "dir" if is_dir else "file", "size": size}
 
     def read_file(self, args: dict) -> dict[str, Any]:
-        check_keys(args, {"path", "offset", "limit"})
-        path = self.guard.resolve(string(args, "path", required=True), must_exist=True)
+        check_keys(args, {"path", "workspace", "offset", "limit"})
+        path = self._resolve(args, "path", required=True, must_exist=True)
         if not path.is_file():
             raise SafetyError(f"not a file: {self.display(path)}")
         size = path.stat().st_size
@@ -174,8 +196,8 @@ class FileTools:
         }
 
     def write_file(self, args: dict) -> dict[str, Any]:
-        check_keys(args, {"path", "content", "create_dirs"})
-        target = self.guard.resolve(string(args, "path", required=True))
+        check_keys(args, {"path", "workspace", "content", "create_dirs"})
+        target = self._resolve(args, "path", required=True)
         content = args.get("content")
         if not isinstance(content, str):
             raise InvalidParams("content must be a string")
@@ -193,9 +215,9 @@ class FileTools:
         return {"path": self.display(target), "bytes": len(data)}
 
     def search_files(self, args: dict) -> dict[str, Any]:
-        check_keys(args, {"query", "path", "max_results", "case_sensitive"})
+        check_keys(args, {"query", "path", "workspace", "max_results", "case_sensitive"})
         query = string(args, "query", required=True)
-        start = self.guard.resolve(string(args, "path"), must_exist=True)
+        start = self._resolve(args, "path", must_exist=True)
         max_results = integer(args, "max_results", default=50, minimum=1, maximum=200)
         case_sensitive = boolean(args, "case_sensitive", False)
         needle = query if case_sensitive else query.lower()
