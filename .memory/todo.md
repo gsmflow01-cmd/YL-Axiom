@@ -23,8 +23,9 @@ Plan these serve: `docs/design/plans/2026-12-08-pc-bridge-and-fork-layer.md`.
       **If this suffices, phases 3–4 are unnecessary.**
 - [ ] `[fork]` Test one real rebase before code exists: `sync/upstream-YYYYMMDD` → `rebase
       upstream/main` → `merge --ff-only` into `fork/base`. (Remote + fetch are done.)
-- [ ] `[pc-bridge]` Finish Phase 2 on `fork/pc-bridge`: `tools.py`, `workspace.py`, `phone.py`,
-      `mcp_http.py`, `__main__.py`, tests, README. Config and safety are in place but nothing is wired.
+- [ ] `[pc-bridge]` Phase 2 exit against the real phone: `adb forward tcp:8765 tcp:8765`, token file,
+      `py -3 -m mika_pc --check`, then from a desktop MCP client one PC file read, one `pc_shell_run`
+      and one `mika_run_task`. The code is built and tested; only the live phone leg is unproven.
 
 ## Backlog / ideas
 
