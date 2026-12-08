@@ -17,6 +17,8 @@ Plan these serve: `docs/design/plans/2026-12-08-pc-bridge-and-fork-layer.md`.
 
 ## Next — PC bridge plan
 
+- [x] `[pc-bridge]` Phase 1 (PC serves its workspaces) complete and committed (`f955cc0ee`):
+      workspace registry, per-workspace file/shell tools, token-gated LAN listen. 95 tests green.
 - [ ] `[plan]` Decide the four open questions in §6 of the plan (phone→PC reach; Route vs chat mode;
       ship `companions/mika-pc` or keep local; fixed 8766 vs random loopback).
 - [ ] `[branch]` Keep the layout honest: work branches start from `fork/base`, rebase onto it, then
