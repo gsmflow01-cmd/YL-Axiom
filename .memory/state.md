@@ -32,7 +32,7 @@ It points here, so the two must stay consistent.
 
 ## Active work
 
-**PC bridge / Workspace-Coding addon** — Phase 1 complete and committed; Phase 2 (phone-side pairing) in progress: fork files + seams S4/S5 wired, compile green, flag off by default.
+**PC bridge / Workspace-Coding addon** — Phase 1 complete; Phase 2 (phone-side pairing) nearly complete: fork files + seams S4/S5 + Settings reachability wired, compile green, flag off by default. Live phone leg unproven.
 - Plan: `docs/design/plans/2026-12-08-pc-bridge-and-fork-layer.md`
 - Fork policy: `docs/fork/README.md` · Ledger: `docs/fork/DELTA.md` (still 5 planned seams; none landed)
 - `companions/mika-pc/` is a runnable loopback/LAN MCP server: `mcp_http.py` (modern `2026-07-28` and
