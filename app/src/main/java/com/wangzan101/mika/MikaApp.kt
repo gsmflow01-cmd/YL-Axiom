@@ -219,6 +219,8 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             packageProvisioner = com.wangzan101.mika.mcp.McpPackageManager(AndroidSandbox(this, SandboxState.get(this))),
         )
     }
+    /** FORK(pc-bridge): paired computers (wraps the existing MCP server store; no second transport). */
+    val pairComputers by lazy { com.wangzan101.mika.fork.computer.PairComputerStore(mcpServers) }
     /** 已安装的插件:zip 安装、启停与只读技能;任务开始时给技能目录一份固定快照。 */
     val plugins by lazy {
         com.wangzan101.mika.plugin.PluginRegistry(filesDir, scope,

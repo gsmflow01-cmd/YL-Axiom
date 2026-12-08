@@ -12,8 +12,8 @@ Status values: `planned` (not yet written) · `applied` (in the tree) · `remove
 | S1 | `core/src/main/kotlin/com/wangzan101/mika/core/remote/RemoteEndpoints.kt` | compose the fork workspace tool group into the MCP/HTTP handler (one argument) | `FORK(pc-bridge)` | planned |
 | S2 | `core/src/main/kotlin/com/wangzan101/mika/core/mcp/PhoneTools.kt` | accept and pass through the optional group | `FORK(pc-bridge)` | planned |
 | S3 | `app/src/main/java/com/wangzan101/mika/task/OriginCapabilities.kt` | one row: which `RunOrigin` gets workspace tools (default: none) | `FORK(pc-bridge)` | planned |
-| S4 | `app/src/main/java/com/wangzan101/mika/ui/Navigation.kt` | one `Route` entry + one branch for the Workspace tab | `FORK(ui)` | planned |
-| S5 | `app/src/main/java/com/wangzan101/mika/MikaApp.kt` | one lazy delegate for the fork registrations | `FORK(pc-bridge)` | planned |
+| S4 | `app/src/main/java/com/wangzan101/mika/ui/Navigation.kt` | one `Route` entry (`PairComputer`) + one branch in `MainActivity` | `FORK(ui)` | applied |
+| S5 | `app/src/main/java/com/wangzan101/mika/MikaApp.kt` | one lazy delegate `pairComputers` (wraps `McpServerStore`) | `FORK(pc-bridge)` | applied |
 
 Total planned: **5 files, 1 line each.** If this grows past ~6 lines, the design is wrong — move the
 logic into a new file and reduce the seam instead.

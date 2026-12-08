@@ -929,6 +929,18 @@ private fun MikaRoot(
                 if (app.chat.openSharedDraft(SharedDraft("", draft), inCurrentConversation = false)) nav.reset()
             })
         }
+        Route.PairComputer -> {
+            // FORK(pc-bridge): fork-only pairing screen, dark by default.
+            if (!com.wangzan101.mika.fork.ForkFeatures.pcBridge) {
+                androidx.compose.runtime.LaunchedEffect(Unit) { nav.back() }
+            } else {
+                com.wangzan101.mika.fork.computer.PairComputerScreen(
+                    pairStore = app.pairComputers,
+                    onSaved = { nav.back() },
+                    onBack = back,
+                )
+            }
+        }
         Route.About -> com.wangzan101.mika.ui.components.PlainListTheme { AboutScreen(
             versionName = BuildConfig.VERSION_NAME, build = BuildConfig.GIT_HASH, beta = BuildConfig.BETA,
             update = updateState,

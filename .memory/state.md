@@ -1,6 +1,6 @@
 # State
 
-**Last updated:** 2026-12-08 (session 9 — Phase 1 of PC bridge committed)
+**Last updated:** 2026-12-08 (session 10 — Phase 2 fork files + seams S4/S5 wired, compile green)
 **Updated by:** build session. Phase 1 (PC serves its workspaces) is complete and committed.
 
 Rewritten each session — this is a snapshot, not history. History: [`log/`](log/).
@@ -32,7 +32,7 @@ It points here, so the two must stay consistent.
 
 ## Active work
 
-**PC bridge / Workspace-Coding addon** — Phase 1 complete and committed; Phase 2 (phone-side pairing) not started.
+**PC bridge / Workspace-Coding addon** — Phase 1 complete and committed; Phase 2 (phone-side pairing) in progress: fork files + seams S4/S5 wired, compile green, flag off by default.
 - Plan: `docs/design/plans/2026-12-08-pc-bridge-and-fork-layer.md`
 - Fork policy: `docs/fork/README.md` · Ledger: `docs/fork/DELTA.md` (still 5 planned seams; none landed)
 - `companions/mika-pc/` is a runnable loopback/LAN MCP server: `mcp_http.py` (modern `2026-07-28` and
@@ -57,6 +57,7 @@ It points here, so the two must stay consistent.
 - **Companion smoke:** `--check` with `--no-phone` lists 9 tools; `--host 0.0.0.0 --access-token-file`
   shows LAN URL and `token_required: true`; `--check` on loopback shows `token_required: false`.
 - **`:app:compileDebugSources` succeeds** (session 9) — Android half builds on this machine.
+- **Phase 2 fork files compile** (session 10): `ForkFeatures.kt`, `fork/computer/PairComputerStore.kt`, `fork/computer/PairComputerScreen.kt`; seams S4 (`Route.PairComputer` + `MainActivity` branch) and S5 (`MikaApp.pairComputers` lazy delegate) wired; `DELTA.md` S4/S5 marked applied. Flag `ForkFeatures.pcBridge` defaults off.
 - **No token in the tree:** `git grep -nE 'sk[A-Za-z0-9_-]{30,}'` returns only false positives.
 
 ## NOT verified
