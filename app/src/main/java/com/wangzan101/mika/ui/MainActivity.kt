@@ -892,6 +892,7 @@ private fun MikaRoot(
                 updateVersion = updateState.update?.version, onOpenAbout = { nav.push(Route.About) },
                 onOpenVoiceCatalog = { nav.push(Route.VoiceServices) },
                 mcpServers = app.mcpServers,
+                onOpenPairComputer = if (com.wangzan101.mika.fork.ForkFeatures.pcBridge) ({ nav.push(Route.PairComputer) }) else null,
                 openPhoneOps = openPhoneOps, onPhoneOpsOpened = { openPhoneOps = false },
                 openPause = openPause, onPauseOpened = { openPause = false },
                 onOpenModelRoute = { route ->

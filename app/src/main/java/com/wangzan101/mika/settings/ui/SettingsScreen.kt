@@ -146,6 +146,8 @@ fun SettingsScreen(
     onOpenRun: ((String) -> Unit)? = null,
     /** 外部 MCP server 设置(outbound);为空时不显示入口。 */
     mcpServers: com.wangzan101.mika.settings.McpServerStore? = null,
+    /** FORK(pc-bridge): pair a computer (dark by default). */
+    onOpenPairComputer: (() -> Unit)? = null,
     /** 人格设置;为空时不显示入口。 */
     onOpenPersonas: (() -> Unit)? = null,
     openPhoneOps: Boolean = false,
@@ -382,6 +384,7 @@ fun SettingsScreen(
             showRecovery = status.sdkInt >= Prerequisites.MIN_SDK, onOpenRecovery = { page = SettingsPage.Recovery },
             computerAccess = mcpOn, onOpenComputerAccess = { page = SettingsPage.ComputerAccess },
             mcpServersCount = mcpServerList?.size, onOpenMcpServers = { page = SettingsPage.McpServers },
+            onOpenPairComputer = onOpenPairComputer,
             showRoot = rootState.suPresent, rootCommands = rootState.commands, onOpenRoot = { page = SettingsPage.Root },
             showDeveloper = showDeveloper, onOpenDeveloper = { page = SettingsPage.Developer },
             onBack = back,
@@ -820,6 +823,8 @@ fun AdvancedSettingsContent(
     onOpenComputerAccess: () -> Unit = {},
     mcpServersCount: Int? = null,
     onOpenMcpServers: () -> Unit = {},
+    /** FORK(pc-bridge): pair a computer (dark by default). */
+    onOpenPairComputer: (() -> Unit)? = null,
     showRoot: Boolean = false,
     rootCommands: Boolean = false,
     onOpenRoot: () -> Unit = {},
@@ -844,6 +849,9 @@ fun AdvancedSettingsContent(
                     ListRow(MikaIcons.Link, stringResource(R.string.mcp_servers_title), first = take(), onClick = onOpenMcpServers) {
                         RowValue(stringResource(R.string.mcp_servers_count, count)); RowChevron()
                     }
+                }
+                onOpenPairComputer?.let { open ->
+                    ListRow(MikaIcons.Link, "Pair computer", first = take(), onClick = open) { RowChevron() }
                 }
                 pluginsCount?.let {
                     ListRow(MikaIcons.Spark, stringResource(R.string.plugins_title), first = take(), onClick = onOpenPlugins) {
