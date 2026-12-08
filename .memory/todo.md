@@ -26,6 +26,9 @@ Plan these serve: `docs/design/plans/2026-12-08-pc-bridge-and-fork-layer.md`.
 - [ ] `[pc-bridge]` Phase 2 exit against the real phone: `adb forward tcp:8765 tcp:8765`, token file,
       `py -3 -m mika_pc --check`, then from a desktop MCP client one PC file read, one `pc_shell_run`
       and one `mika_run_task`. The code is built and tested; only the live phone leg is unproven.
+      **Before plugging the phone in, run the self-review pass in
+      [`conventions.md`](conventions.md) § Testing protocol** — walk the code function to function, simulate
+      each branch, compare the wire seam against `McpRpc.kt`, pre-fix, then test.
 
 ## Backlog / ideas
 
