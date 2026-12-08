@@ -9,18 +9,22 @@ Plan these serve: `docs/design/plans/2026-12-08-pc-bridge-and-fork-layer.md`.
 - [~] `[security]` Phase 0: token redacted in the archived specs (`docs/fork/input/`) and the
       originals are out of the repo root. Remaining: rotate the token if it is still valid (needs
       `mika connect` against the phone), then close this.
-- [ ] `[build]` Confirm the toolchain: JDK 17 + Android SDK present; `./gradlew :core:test` passes.
-      Record the outcome in `state.md`.
+- [ ] `[build]` Run `JAVA_HOME="F:/toolchain/jdk-17" ./gradlew :core:test` once and record the
+      outcome. Toolchain presence is confirmed; the build itself has never been run.
 
 ## Next — PC bridge plan
 
 - [ ] `[plan]` Decide the four open questions in §6 of the plan (phone→PC reach; Route vs chat mode;
       ship `companions/mika-pc` or keep local; fixed 8766 vs random loopback).
+- [ ] `[branch]` Keep the layout honest: work branches start from `fork/base`, rebase onto it, then
+      fast-forward it (`git merge --ff-only`). `main` is upstream-only and never committed on.
 - [ ] `[spike]` Phase 1: attach Desktop Commander to Mika's existing MCP client list, run one PC file
       read + one PC command from a phone task, record latency/failures in `docs/experience/`.
       **If this suffices, phases 3–4 are unnecessary.**
-- [ ] `[fork]` `git remote add upstream https://github.com/wangzan101/Mika.git` + first fetch, so an
-      actual rebase can be tested before code exists.
+- [ ] `[fork]` Test one real rebase before code exists: `sync/upstream-YYYYMMDD` → `rebase
+      upstream/main` → `merge --ff-only` into `fork/base`. (Remote + fetch are done.)
+- [ ] `[pc-bridge]` Finish Phase 2 on `fork/pc-bridge`: `tools.py`, `workspace.py`, `phone.py`,
+      `mcp_http.py`, `__main__.py`, tests, README. Config and safety are in place but nothing is wired.
 
 ## Backlog / ideas
 
