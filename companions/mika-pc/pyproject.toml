@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mika-pc"
+version = "0.1.0"
+description = "PC-side companion for Mika: a local MCP server with PC file/shell tools and a passthrough to the phone's MCP endpoint"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+dependencies = []
+
+[project.scripts]
+mika-pc = "mika_pc.__main__:main"
+
+[tool.setuptools]
+packages = ["mika_pc"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
