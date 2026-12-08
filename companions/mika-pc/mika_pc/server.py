@@ -31,15 +31,15 @@ class _Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:  # noqa: N802 - http.server naming
         if self.path.split("?", 1)[0] != "/mcp":
-            self._emit(404, b'{"error":"not found"}')
+            self._refuse(404, b'{"error":"not found"}')
             return
         try:
             length = int(self.headers.get("Content-Length") or 0)
         except ValueError:
-            self._emit(400, b'{"error":"bad Content-Length"}')
+            self._refuse(400, b'{"error":"bad Content-Length"}')
             return
         if length < 0 or length > MAX_BODY:
-            self._emit(413, b'{"error":"request body too large"}')
+            self._refuse(413, b'{"error":"request body too large"}')
             return
         body = self.rfile.read(length)
         headers = {key.lower(): value for key, value in self.headers.items()}
@@ -50,6 +50,15 @@ class _Handler(BaseHTTPRequestHandler):
             self._emit(200, b'{"ok":true,"name":"mika-pc"}')
         else:
             self._emit(404, b'{"error":"not found"}')
+
+    def _refuse(self, status: int, body: bytes) -> None:
+        """Answer without consuming the body, so the connection must not be reused afterwards.
+
+        HTTP/1.1 keep-alive would otherwise read the unread body as the next request line and
+        answer garbage; closing is cheaper than draining a body we have already rejected.
+        """
+        self.close_connection = True
+        self._emit(status, body, {"Content-Type": "application/json", "Connection": "close"})
 
     def _emit_response(self, response: Response) -> None:
         self._emit(response.status, response.body, response.headers)

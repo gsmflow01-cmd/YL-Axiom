@@ -16,6 +16,7 @@ Two separate checks, and they are not equivalent:
 
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 

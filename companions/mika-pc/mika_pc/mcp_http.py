@@ -1,15 +1,10 @@
 """MCP Streamable HTTP endpoint for mika-pc: JSON in, JSON out, no sessions, no SSE.
 
-The phone (``core/.../mcp/McpRpc.kt``) is the reference for this wire contract, and mika-pc mirrors
-it so one desktop agent can talk to both. Two generations are accepted:
-
-* modern (``2026-07-28``): no handshake. The protocol version, the method and — for ``tools/call`` —
-  the tool name travel in both ``_meta`` and HTTP headers and must agree; results carry
-  ``resultType`` and, for listable results, cache hints.
-* legacy (``2025-11-25`` and older): ``initialize`` first, then plain calls.
-
-Everything in this module is pure: headers and bytes in, :class:`Response` out. That is what makes
-the contract testable without opening a port (see ``tests/test_mcp_http.py``).
+The phone (``core/.../mcp/McpRpc.kt``) is the reference, and mika-pc mirrors it so one desktop agent
+can talk to both. Modern (``2026-07-28``) has no handshake: version, method and — for ``tools/call`` —
+the tool name travel in both ``_meta`` and headers and must agree; results carry ``resultType`` and
+cache hints. Legacy (``2025-11-25`` and older) does ``initialize`` then plain calls. Everything here
+is pure — headers and bytes in, :class:`Response` out — so the contract is testable without a port.
 """
 
 from __future__ import annotations
@@ -146,6 +141,11 @@ class McpEndpoint:
 
         method = message.get("method")
         if not isinstance(method, str) or not method:
+            # We never send requests of our own, so a message with a result or an error is the
+            # client's answer to something that cannot exist. Accept it silently, like the phone
+            # does; anything else without a method is simply broken.
+            if "result" in message or "error" in message:
+                return Response.empty(202)
             return _error(400, None, INVALID_REQUEST, "Missing method")
         if "id" not in message:
             return Response.empty(202)  # a notification: accept, answer nothing
@@ -158,13 +158,14 @@ class McpEndpoint:
         if params is None:
             params = {}
         if not isinstance(params, dict):
-            return self._bad_params(rid, method, "params must be an object")
+            # No _meta means no generation to route by; the reference answers 400 either way.
+            return _error(400, rid, INVALID_PARAMS, "params must be an object")
 
         meta = params.get("_meta")
         version = meta.get(META_VERSION) if isinstance(meta, dict) else None
         if isinstance(version, str) and method != "initialize":
             return self._modern(headers, rid, method, params, meta, version)
-        return self._legacy(rid, method, params)
+        return self._legacy(headers, rid, method, params)
 
     # -- protocol generations ----------------------------------------------------------------
     def _modern(self, headers: Mapping[str, str], rid: Any, method: str, params: dict,
@@ -206,7 +207,15 @@ class McpEndpoint:
         complete["_meta"] = {META_SERVER: self._server_info()}
         return Response.json(200, {"jsonrpc": "2.0", "id": rid, "result": complete})
 
-    def _legacy(self, rid: Any, method: str, params: dict) -> Response:
+    def _legacy(self, headers: Mapping[str, str], rid: Any, method: str, params: dict) -> Response:
+        header_version = headers.get("mcp-protocol-version")
+        if header_version is not None and method != "initialize" and header_version not in LEGACY_VERSIONS:
+            # The header names a generation the body does not speak: either a modern client that
+            # forgot the mandatory _meta block, or a version neither side knows. The phone answers
+            # these two cases differently, so mirror it instead of guessing.
+            if header_version in MODERN_VERSIONS:
+                return _error(400, rid, INVALID_PARAMS, f"Missing _meta.{META_VERSION}")
+            return self._unsupported(rid, header_version)
         try:
             result = self._dispatch(method, params)
         except InvalidParams as error:
@@ -258,14 +267,6 @@ class McpEndpoint:
         return _tool_result(out.text, out.structured, out.is_error)
 
     # -- helpers -----------------------------------------------------------------------------
-    def _bad_params(self, rid: Any, method: str, message: str) -> Response:
-        # Modern callers get an HTTP error, legacy callers the historical HTTP 200 + JSON-RPC error.
-        return _error(400 if self._is_modern_envelope(method) else 200, rid, INVALID_PARAMS, message)
-
-    @staticmethod
-    def _is_modern_envelope(method: str) -> bool:
-        return method != "initialize"
-
     def _unsupported(self, rid: Any, requested: str) -> Response:
         return Response.json(400, {
             "jsonrpc": "2.0",

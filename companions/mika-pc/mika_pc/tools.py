@@ -73,7 +73,14 @@ class Registry:
     def has(self, name: str) -> bool:
         if name in self._pc:
             return True
-        return self._phone is not None and self._phone.has(name)
+        if self._phone is None:
+            return False
+        if self._phone.has(name):
+            return True
+        # A client is allowed to call before it lists (the modern generation has no handshake), so
+        # an unanswered name triggers exactly one lazy tools/list. PhoneTools.definitions() keeps
+        # the failure in its status instead of raising, which is why this stays safe to call.
+        return any(tool.get("name") == name for tool in self._phone.definitions())
 
     def call(self, name: str, args: dict) -> ToolResult:
         if name == STATUS_TOOL["name"]:
@@ -85,7 +92,7 @@ class Registry:
                 raise
             except (SafetyError, OSError, ValueError) as error:
                 return ToolResult.error(str(error))
-        if self._phone is not None and self._phone.has(name):
+        if self._phone is not None and self.has(name):
             try:
                 return _from_phone(self._phone.call(name, args))
             except PhoneError as error:

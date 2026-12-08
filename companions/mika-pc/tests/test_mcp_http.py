@@ -176,6 +176,25 @@ class EndpointTests(unittest.TestCase):
         self.assertEqual(response.status, 400)
         self.assertEqual(body["error"]["code"], INVALID_PARAMS)
 
+    def test_a_client_response_is_accepted_silently(self):
+        # We never send server->client requests, so this cannot be answered; the phone accepts it.
+        response, body = self.post({"jsonrpc": "2.0", "id": 9, "result": {}})
+        self.assertEqual(response.status, 202)
+        self.assertIsNone(body)
+
+    def test_legacy_header_claiming_modern_without_meta_is_refused(self):
+        payload = {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}
+        response, body = self.post(payload, _headers(**{"mcp-protocol-version": MODERN}))
+        self.assertEqual(response.status, 400)
+        self.assertEqual(body["error"]["code"], INVALID_PARAMS)
+        self.assertIn(META_VERSION, body["error"]["message"])
+
+    def test_params_that_are_not_an_object_are_http_400(self):
+        payload = {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": [1, 2]}
+        response, body = self.post(payload)
+        self.assertEqual(response.status, 400)
+        self.assertEqual(body["error"]["code"], INVALID_PARAMS)
+
 
 class RegistryFailureTests(unittest.TestCase):
     def test_a_raising_registry_becomes_an_error_result(self):

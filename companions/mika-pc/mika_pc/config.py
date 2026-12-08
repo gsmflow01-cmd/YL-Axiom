@@ -146,7 +146,12 @@ def load(
                 "(take it from `mika connect`), or start with --no-phone"
             )
 
-    chosen_port = port if port is not None else int(data.get("port", DEFAULT_PORT))
+    raw_port = port if port is not None else data.get("port", DEFAULT_PORT)
+    # A stray string or bool in the JSON must be a readable ConfigError, not a ValueError traceback
+    # from int() — the whole point of this module is that a bad file exits 2 with a sentence.
+    if isinstance(raw_port, bool) or not isinstance(raw_port, int):
+        raise ConfigError(f"port must be an integer, not {raw_port!r}")
+    chosen_port = raw_port
     if not 1 <= chosen_port <= 65535:
         raise ConfigError(f"port out of range: {chosen_port}")
 

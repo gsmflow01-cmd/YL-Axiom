@@ -84,6 +84,12 @@ class ConfigTests(unittest.TestCase):
         config = load(config_file=str(config_file), port=9200, phone=False)
         self.assertEqual(config.port, 9200)
 
+    def test_a_non_integer_port_in_the_config_is_a_config_error(self):
+        config_file = self._write("config.json", {"port": "eight thousand"})
+        with self.assertRaises(ConfigError) as raised:
+            load(config_file=str(config_file), phone=False)
+        self.assertIn("port must be an integer", str(raised.exception))
+
     def test_blocked_commands_must_be_a_string_list(self):
         config_file = self._write("config.json", {"blocked_commands": [1, 2]})
         with self.assertRaises(ConfigError):
