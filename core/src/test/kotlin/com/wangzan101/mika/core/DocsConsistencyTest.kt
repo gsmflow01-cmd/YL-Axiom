@@ -219,7 +219,12 @@ class DocsConsistencyTest {
     @Test fun docsMentionOnlyThingsThatExist() {
         // Implementation plans intentionally name files and classes that later tasks will create.
         val bad = docs().filterNot {
-            it.relativeTo(root).invariantSeparatorsPath.startsWith("docs/design/plans/")
+            val rel = it.relativeTo(root).invariantSeparatorsPath
+            rel.startsWith("docs/design/plans/") ||
+                // FORK(fork-layer): docs/fork/ 是本 fork 自己的两份文档，天然会写还不存在的东西：
+                // DELTA.md 按设计登记将来才写的上游接缝（status=planned 的路径与 ForkDeltaTest），
+                // docs/fork/input/ 是已废止的输入规格，只作历史保留、明确不实现，名字自然与现状不符。
+                rel.startsWith("docs/fork/")
         }.flatMap(::problems)
         assertTrue("文档里提到了仓库里没有的东西:\n" + bad.joinToString("\n"), bad.isEmpty())
     }

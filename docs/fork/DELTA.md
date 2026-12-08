@@ -18,6 +18,18 @@ Status values: `planned` (not yet written) · `applied` (in the tree) · `remove
 Total planned: **5 files, 1 line each.** If this grows past ~6 lines, the design is wrong — move the
 logic into a new file and reduce the seam instead.
 
+## Test registrations (applied)
+
+Upstream's repo rules are mechanical and know only upstream's tree. Our fork adds two things they must
+be told about; each is a registration row, not a rule change, and each line carries its marker.
+
+| # | File | Change | Marker | Status |
+|---|---|---|---|---|
+| T1 | `core/src/test/kotlin/com/wangzan101/mika/core/RepoRulesTest.kt` | `repoRootHoldsOnlyKnownEntries`: add `.memory` and `AGENTS.md` to the allowed root entries | `FORK(memory)` | applied |
+| T2 | `core/src/test/kotlin/com/wangzan101/mika/core/DocsConsistencyTest.kt` | `docsMentionOnlyThingsThatExist`: skip `docs/fork/` (ledger names `planned` paths; `docs/fork/input/` is superseded) | `FORK(fork-layer)` | applied |
+
+T1 is a fork-wide fact, not a pc-bridge one: it lands on `fork/base`, not on `fork/pc-bridge`.
+
 ## Fallbacks (use when a rebase makes S1/S2 expensive)
 
 - Register a sibling route beside `/api/v1` in the same handler instead of changing argument shapes.

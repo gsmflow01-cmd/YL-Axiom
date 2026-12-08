@@ -36,6 +36,9 @@ class RepoRulesTest {
             ".gitattributes", ".github", ".gitignore", "LICENSE", "NOTICE", "README.en.md", "README.md",
             "app", "build.gradle.kts", "companions", "core", "docs", "eval", "gradle", "gradle.properties",
             "gradlew", "gradlew.bat", "licenses", "openspec", "plugins", "settings.gradle.kts", "tools",
+            // FORK(memory): 本 fork 在仓库根放会话记忆与 agent 指令。AGENTS.md 必须是根文件才会被 agent 读到，
+            // 它又指向 .memory/；记忆不能挪进 docs/（AGENTS.md 的读序是按根路径写的）。上游没有这两条，登记在这里。
+            ".memory", "AGENTS.md",
         )
         val tracked = gitFiles() ?: return
         val bad = tracked.map { it.substringBefore('/') }.toSet() - allowed

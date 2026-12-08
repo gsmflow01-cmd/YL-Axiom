@@ -1,8 +1,8 @@
 # State
 
-**Last updated:** 2026-12-08 (session 7 — pre-test self review of the PC companion)
-**Updated by:** pc-bridge session. `companions/mika-pc` is runnable and now matches the phone's wire
-contract; no upstream file changed.
+**Last updated:** 2026-12-08 (session 8 — first real Gradle run; fork additions registered in upstream repo rules)
+**Updated by:** build session. `:core:test` and `:core:repoTest` now have a real result on this machine.
+`companions/mika-pc` is unchanged and still runnable.
 
 Rewritten each session — this is a snapshot, not history. History: [`log/`](log/).
 
@@ -13,8 +13,8 @@ Rewritten each session — this is a snapshot, not history. History: [`log/`](lo
 | Product | Mika — Android AI assistant (open source, Apache-2.0), no server, no root |
 | This repo | **A fork**: `origin` = `ylstack1/Private-Mika`, `upstream` = `wangzan101/Mika` (added, fetched) |
 | Branch model | `main` = upstream mirror (fast-forward only) · `fork/base` = fork foundation · `fork/<area>` = one concern per branch. Policy: [`docs/fork/README.md`](../docs/fork/README.md) § Branch model |
-| Base state | `fork/base` = upstream `d477ada4e` + 2 foundation commits + the PC companion (`f8de271fa`); `fork/pc-bridge` points at the same commit |
-| Divergence | 0 commits of our own at baseline (fork was 20 behind upstream, now level) |
+| Base state | `fork/base` = upstream `d477ada4e` + 2 foundation commits + the PC companion (`f8de271fa`) + the repo-rule test registrations (T1/T2) |
+| Divergence | 5 commits of our own on `fork/base`; level with `upstream/main` |
 | Workspace | `E:\ylstack-space\Developments\ai\Agents\Private-Mika` |
 | App version | `versionName = "0.1.56"`, `versionCode = 57`, `BETA = true` (`app/build.gradle.kts`) |
 | Android | `applicationId com.wangzan101.mika`, `minSdk 29`, `targetSdk 35`, `compileSdk 36` |
@@ -54,7 +54,15 @@ It points here, so the two must stay consistent.
 - **Toolchain present:** JDK 17 at `F:/toolchain/jdk-17`, Android SDK at `F:/toolchain/android-sdk`
   (`ANDROID_HOME` set), Gradle wrapper 8.11.1 downloads and runs with `JAVA_HOME=jdk-17`.
   `local.properties` is absent — Gradle currently finds the SDK through `ANDROID_HOME`.
-- **No Gradle test has been run.** `./gradlew :core:test` is still unexecuted.
+- **`:core:test` ran once (session 8):** 5288 tests, **49 failed**, 6 skipped, 3m58s. All 49 are the
+  Windows host — POSIX file modes (`unix:` view unsupported), symlink creation without elevation, and
+  `/bin/sh` — read from the JUnit XML, not from the summary line. None are in fork code or
+  `companions/mika-pc`. **A green Linux CI run is still unverified.**
+- **`:core:repoTest` was red on our own additions and is now green** (63 tests, BUILD SUCCESSFUL):
+  `.memory` + `AGENTS.md` registered in `RepoRulesTest.repoRootHoldsOnlyKnownEntries`, and `docs/fork/`
+  excluded from `DocsConsistencyTest.docsMentionOnlyThingsThatExist` (ledger names `planned` seams;
+  `docs/fork/input/` is superseded). Both lines carry FORK markers and are ledgered as T1/T2 in
+  `docs/fork/DELTA.md`.
 - **Companion:** `cd companions/mika-pc && py -3 -m unittest discover -s tests` → 71 passed.
 - **Companion smoke, no phone (after the session-7 fixes):** on `127.0.0.1:18767`, `GET /health` 200;
   legacy `tools/list` returned the 6 `pc_*` tools; modern `tools/call pc_info` with matching
@@ -78,8 +86,9 @@ Web: current MCP revision is `2026-07-28` (matches upstream's `McpRpc.MODERN`); 
 
 ## NOT verified
 
-- No Gradle build, no Kotlin unit test, no app launch. `gradlew --version` only proves the wrapper
-  and JDK 17 work, not that `:core` compiles.
+- `:core` compiles and its tests run, but no `:app` build has ever happened here: no
+  `:app:assembleDebug`, no `:app:testDebugUnitTest`, no `:app:lint`, no app launch. The Android half of
+  the tree is still unproven on this machine.
 - CI status and the fork's divergence from upstream are unknown.
 - **The phone direction is untested:** no `adb forward`, no real token, no `mika_run_task` end to end.
   `phone.py` is covered only against a stub that mimics `McpRpc`; `--check` and a real task still

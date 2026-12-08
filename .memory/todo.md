@@ -9,8 +9,11 @@ Plan these serve: `docs/design/plans/2026-12-08-pc-bridge-and-fork-layer.md`.
 - [~] `[security]` Phase 0: token redacted in the archived specs (`docs/fork/input/`) and the
       originals are out of the repo root. Remaining: rotate the token if it is still valid (needs
       `mika connect` against the phone), then close this.
-- [ ] `[build]` Run `JAVA_HOME="F:/toolchain/jdk-17" ./gradlew :core:test` once and record the
-      outcome. Toolchain presence is confirmed; the build itself has never been run.
+- [ ] `[build]` `:core:test` now runs: 5288 tests, 49 failed — all Windows-host (POSIX modes,
+      symlinks, `/bin/sh`). `:core:repoTest` is green. Open question: accept the Windows gaps as
+      machine-only, or is the fork expected to stay green on Windows? Decide before the next seam.
+- [ ] `[build]` `:app` has never been built here: `:app:assembleDebug` → `:app:testDebugUnitTest` →
+      `:app:lint`. Do it before the first upstream-file seam (S1–S5) lands, not after.
 
 ## Next — PC bridge plan
 
@@ -37,6 +40,9 @@ Plan these serve: `docs/design/plans/2026-12-08-pc-bridge-and-fork-layer.md`.
 - [ ] `[docs]` Read `docs/dev/roadmap.md` fully and align this list with the maintainers' roadmap.
 
 ## Known limitations to keep in mind (not tasks)
+
+- A `:core:test` run on this Windows host is red by default (49 failures): POSIX file modes
+  (`unix:` view), symlink creation without elevation, and `/bin/sh`. Triage by those three buckets.
 
 - `:core` has 568 tests; a full run is slow. Use `--tests "..."` and `:core:repoTest` deliberately.
 - `./gradlew updateReadme` rewrites README generated sections; `ReadmeSectionsTest` enforces sync.
