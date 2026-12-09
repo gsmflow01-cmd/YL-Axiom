@@ -935,9 +935,9 @@ private fun MikaRoot(
             if (!com.wangzan101.mika.fork.ForkFeatures.pcBridge) {
                 androidx.compose.runtime.LaunchedEffect(Unit) { nav.back() }
             } else {
-                com.wangzan101.mika.fork.computer.PairComputerScreen(
+                // FORK(pc-bridge): no onSaved -> the screen stays open and lists the saved entry.
+                com.wangzan101.mika.fork.computer.ui.PairComputerScreen(
                     pairStore = app.pairComputers,
-                    onSaved = { nav.back() },
                     onBack = back,
                 )
             }

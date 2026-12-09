@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from mika_pc.mcp_http import InvalidParams
 from mika_pc.safety import Guard, SafetyError
 from mika_pc.workspace import Workspace
 from mika_pc.workspaces import Workspaces
@@ -45,7 +46,8 @@ class WorkspaceRegistryTests(unittest.TestCase):
 
     def test_names_with_separators_or_dots_are_refused(self):
         for name in ("../escape", "a/b", ".hidden", "..", "", "a b", "x" * 80):
-            with self.subTest(name=name), self.assertRaises(SafetyError):
+            # An empty name is caught by the argument checker, the rest by the name rule.
+            with self.subTest(name=name), self.assertRaises((SafetyError, InvalidParams)):
                 self.tools.call("pc_workspace_create", {"name": name})
 
     def test_open_switches_the_default_and_is_reported(self):

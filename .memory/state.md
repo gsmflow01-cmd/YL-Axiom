@@ -16,7 +16,7 @@ Rewritten each session — this is a snapshot, not history. History: [`log/`](lo
 | Divergence | 6 commits of our own on `fork/base`; level with `upstream/main` |
 | Workspace | `E:\ylstack-space\Developments\ai\Agents\Private-Mika` |
 | App version | `versionName = "0.1.56"`, `versionCode = 57`, `BETA = true` (`app/build.gradle.kts`) |
-| Android | `applicationId com.wangzan101.mika`, `minSdk 29`, `targetSdk 35`, `compileSdk 36` |
+| Android | `applicationId` = `forkAppId` (`com.wangzan101.mika.forkdev`), upstream default if the property is absent; `minSdk 29`, `targetSdk 35`, `compileSdk 36` |
 | Toolchain | Kotlin 2.1.20, AGP 8.7.3, Compose BOM 2024.12.01, JVM toolchain 17 |
 | Modules | `:core` (pure Kotlin/JVM), `:app` (Android host) — see [`project.md`](project.md) |
 | MCP level | upstream already serves `/mcp` at protocol `2026-07-28` plus HTTP `/api/v1` |
@@ -32,7 +32,7 @@ It points here, so the two must stay consistent.
 
 ## Active work
 
-**PC bridge / Workspace-Coding addon** — Phase 1 complete; Phase 2 (phone-side pairing) nearly complete: fork files + seams S4/S5 + Settings reachability wired, compile green, flag off by default. Live phone leg unproven.
+**PC bridge / Workspace-Coding addon** — Phase 1 complete; Phase 2 code complete (fork files + seams S4/S5 + Settings). `ForkFeatures.pcBridge` is now **true** (2026-12-09, so the pairing screen is reachable on a real device); the APK is installed on the test phone as `com.wangzan101.mika.forkdev`. The phone leg is now proven over Wi-Fi (2026-12-09): the companion listed the phone's tools and ran a real task end to end. The in-app pairing screen is not yet clicked through.
 - Plan: `docs/design/plans/2026-12-08-pc-bridge-and-fork-layer.md`
 - Fork policy: `docs/fork/README.md` · Ledger: `docs/fork/DELTA.md` (still 5 planned seams; none landed)
 - `companions/mika-pc/` is a runnable loopback/LAN MCP server: `mcp_http.py` (modern `2026-07-28` and
@@ -60,11 +60,31 @@ It points here, so the two must stay consistent.
 - **Phase 2 fork files compile** (session 10): `ForkFeatures.kt`, `fork/computer/PairComputerStore.kt`, `fork/computer/PairComputerScreen.kt`; seams S4 (`Route.PairComputer` + `MainActivity` branch) and S5 (`MikaApp.pairComputers` lazy delegate) wired; `DELTA.md` S4/S5 marked applied. Flag `ForkFeatures.pcBridge` defaults off.
 - **No token in the tree:** `git grep -nE 'sk[A-Za-z0-9_-]{30,}'` returns only false positives.
 
+### Live phone test (2026-12-09, fork build `com.wangzan101.mika.forkdev` on the LAN)
+
+- `POST http://<phone-ip>:8765/mcp` with no token → 401; with the Wi-Fi token → 200 on `ping`.
+  Five bad attempts give 429 for 60 s (`RemoteAccess`: 5 failures / 60 s window / 60 s lock).
+- The phone (built from this fork) answered with **25** tools and `mika_device_state` returned the
+  device JSON (model `Mika` version `0.1.56`).
+- `mika_pc` served **35** tools beside the phone: **10** `pc_*` + **25** phone `mika_*`.
+- PC tools ran: `pc_workspace_create` → `pc_workspace_open` → `pc_write_file` → `pc_read_file`,
+  `pc_shell_run` with and without `workspace` (exit 0, correct cwd).
+- One real phone task through the companion: `mika_run_task` → `running` → `done` with answer
+  `pong` in about 12 s (`mika_task_status` polled).
+- `adb forward tcp:8765 tcp:8765` did **not** work on this phone (empty reply; only the Wi-Fi
+  listener answered). The USB/token path stays unproven.
+- Token was passed through `--token-file` in the temp folder only; the file is deleted.
+
 ## NOT verified
 
 - `:app:testDebugUnitTest` and `:app:lint` have not been run.
-- The phone direction is untested: no `adb forward`, no real token, no `mika_run_task` end to end.
-- Phase 2 (pairing from Settings) and Phase 3 (Coding tab) are not started.
+- The in-app pairing screen has never been clicked: no `http://<ip>:8766/mcp` pair, no "Connected:
+  N tools" seen, no restart check. The test phone runs a Windows-style desktop shell
+  (`com.microsoft.windows.homeapp`) with movable freeform windows: `uiautomator` coordinates did not
+  match the visible window (the dump said `Settings` at 897,886 while the app window ended at 793,712),
+  so scripted taps missed. The row was not seen on screen.
+- The USB leg (loopback listener + `adb forward`) is unproven on this phone.
+- Phase 3 (Coding tab) is not started.
 
 ## Environment notes
 

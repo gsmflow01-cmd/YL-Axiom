@@ -33,8 +33,10 @@ class _Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def do_POST(self) -> None:  # noqa: N802 - http.server naming
-        if self.path.split("?", 1)[0] != "/mcp":
-            self._refuse(404, b'{"error":"not found"}')
+        # A trailing slash is the same route: people copy `http://host:8766/mcp/` from a browser.
+        if self.path.split("?", 1)[0].rstrip("/") != "/mcp":
+            # Say where the route is: a client that posts to `/` otherwise only sees a bare 404.
+            self._refuse(404, b'{"error":"not found","hint":"the MCP route is POST /mcp"}')
             return
         try:
             length = int(self.headers.get("Content-Length") or 0)

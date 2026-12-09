@@ -16,7 +16,9 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.wangzan101.mika"
+        // FORK(pc-bridge): fork builds use their own id (`forkAppId` in gradle.properties) so they
+        // install beside the official Mika; the UI brand and app_name stay unchanged.
+        applicationId = providers.gradleProperty("forkAppId").orNull ?: "com.wangzan101.mika"
         minSdk = 29
         targetSdk = 35
         versionCode = 57

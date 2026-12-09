@@ -14,6 +14,8 @@ Status values: `planned` (not yet written) · `applied` (in the tree) · `remove
 | S3 | `app/src/main/java/com/wangzan101/mika/task/OriginCapabilities.kt` | one row: which `RunOrigin` gets workspace tools (default: none) | `FORK(pc-bridge)` | planned |
 | S4 | `app/src/main/java/com/wangzan101/mika/ui/Navigation.kt` | one `Route` entry (`PairComputer`) + one branch in `MainActivity` | `FORK(ui)` | applied |
 | S5 | `app/src/main/java/com/wangzan101/mika/MikaApp.kt` | one lazy delegate `pairComputers` (wraps `McpServerStore`) | `FORK(pc-bridge)` | applied |
+| S6 | `app/build.gradle.kts` | `applicationId` reads the optional `forkAppId` property, default unchanged | `FORK(pc-bridge)` | applied |
+| S7 | `gradle.properties` | one key `forkAppId=com.wangzan101.mika.forkdev` | `FORK(pc-bridge)` | applied |
 
 Total planned: **5 files, 1 line each.** If this grows past ~6 lines, the design is wrong — move the
 logic into a new file and reduce the seam instead.

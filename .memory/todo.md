@@ -28,21 +28,25 @@ Plan these serve: `docs/design/plans/2026-12-08-pc-bridge-and-fork-layer.md`.
       **If this suffices, phases 3–4 are unnecessary.**
 - [ ] `[fork]` Test one real rebase before code exists: `sync/upstream-YYYYMMDD` → `rebase
       upstream/main` → `merge --ff-only` into `fork/base`. (Remote + fetch are done.)
-- [~] `[pc-bridge]` Phase 2 (pair a computer from Settings): fork files + seams S4/S5 + Settings
-      reachability wired, compile green, flag off by default. Remaining: run `:app:testDebugUnitTest`/
-      `:app:lint`, self-review, live phone test.
-- [ ] `[pc-bridge]` Phase 2 exit against the real phone: `adb forward tcp:8765 tcp:8765`, token file,
-      `py -3 -m mika_pc --check`, then from a desktop MCP client one PC file read, one `pc_shell_run`
-      and one `mika_run_task`. The code is built and tested; only the live phone leg is unproven.
-      **Before plugging the phone in, run the self-review pass in
-      [`conventions.md`](conventions.md) § Testing protocol** — walk the code function to function, simulate
-      each branch, compare the wire seam against `McpRpc.kt`, pre-fix, then test.
+- [~] `[pc-bridge]` Phase 2 (pair a computer from Settings): flag now **on**, APK installed. Fixed
+      after the first phone attempt: URL without `/mcp` (404), no visible saved entry after Save.
+      Remaining: see the screen on the phone (`Connected: N tools`, restart, token masked).
+      Checklist: `docs/fork/manual-test-phase2.md`.
+- [ ] `[pc-bridge]` `pc_shell_run` with an unknown `workspace` returns a raw `OSError` message
+      ("no such file or directory: <root>\<name>") instead of refusing the name. The plan says a
+      missing workspace is refused by name. Fix in `workspaces.py`/`workspace.py` + one test.
+- [x] `[pc-bridge]` Phone leg over Wi-Fi (2026-12-09): 401/429 auth, 25 phone tools, 35 tools on
+      `mika_pc`, PC workspace + file + shell, and one `mika_run_task` that answered `pong`.
 
 ## Backlog / ideas
 
 - [ ] `[test]` Implement `ForkDeltaTest` (markers ↔ `docs/fork/DELTA.md` both directions) when the
       first seam lands — it is meaningless while everything is `planned`.
 - [ ] `[docs]` Read `docs/dev/roadmap.md` fully and align this list with the maintainers' roadmap.
+- [ ] `[pc-bridge]` USB leg on the real phone: `adb forward tcp:8765 tcp:8765` gave an empty reply;
+      find out why before the USB instructions are documented as working.
+- [ ] `[pc-bridge]` `PairComputerScreen` strings are English literals, not through `app/.../i18n/`
+      (12 languages). Add them before the flag can go on by default.
 
 ## Known limitations to keep in mind (not tasks)
 

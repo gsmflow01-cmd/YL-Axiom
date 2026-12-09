@@ -5,6 +5,6 @@ package com.wangzan101.mika.fork
  * ships with these disabled instead of blocking the update.
  */
 object ForkFeatures {
-    /** PC bridge / workspace-coding addon. Off until explicitly enabled. */
-    val pcBridge: Boolean = false
+    /** PC bridge / workspace-coding addon. Turned on 2026-12-09 so the pairing screen is testable. */
+    val pcBridge: Boolean = true
 }
