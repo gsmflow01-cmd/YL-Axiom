@@ -4,7 +4,8 @@ This test proves the whole coding path on a real project: the phone understands 
 `pc_*` tools, changes code with them, checks the change, and runs shell commands in it.
 
 Plan: `docs/design/plans/2026-12-08-pc-bridge-and-fork-layer.md`.
-Code under test: `app/.../fork/ui/CodingRoute.kt`, `app/.../fork/coding/CodingPrompt.kt`,
+Code under test: `app/.../fork/ui/CodingSidebar.kt`, `app/.../fork/ui/CodingProjectDialog.kt`,
+`app/.../fork/coding/CodingPrompt.kt`, `app/.../fork/coding/CodingWorkspaceStore.kt`,
 `companions/mika-pc/mika_pc/filetools.py`, `companions/mika-pc/mika_pc/shell.py`.
 
 ## 0. Before you start
@@ -15,18 +16,20 @@ Code under test: `app/.../fork/ui/CodingRoute.kt`, `app/.../fork/coding/CodingPr
       `py -3 -m mika_pc --host 0.0.0.0 --port 8766 --allow-dir "E:/ylstack-space" --workspace-root "E:/ylstack-space/mika-workspaces" --access-token-file <token-file> --no-phone`
 - [ ] `pc_workspace_list` shows the workspace name (`zclaw`) and the repo is clean: `git status --short`
       prints nothing.
-- [ ] The phone pairs with that computer: Settings ▸ Computers, then Coding ▸ Remote computers ▸ pc.
+- [ ] The phone pairs with that computer: Settings ▸ Computers. The Code tab then shows a `pc` block.
 
 ## 1. Start the chat
 
-- [ ] Phone: sidebar ▸ **Coding** ▸ **Code here** on the `pc` row.
+- [ ] Phone: open the sidebar and tap **Code** at the top (Chat | Code).
+- [ ] Tap `+` in the `pc` block, choose **Clone from Git** or **Empty**, name it `zclaw`, and tap
+      **Create**. If the workspace already exists, tap `+` on the `zclaw` row instead.
 - [ ] The chat opens with the remote hint in the input box. It says to call `pc_workspace_list`
       first, to use the tool names exactly as listed, and to use paths relative to the open
       workspace.
 - [ ] Keep the hint and type the task under it. The hint ends with "Here is the task:".
 
-A local workspace row (**Chat**) does **not** point at the PC folder. A local workspace is a phone
-chat project with its own sandbox folder. Use **Code here** for a PC repo.
+A **Device** workspace does **not** point at the PC folder. It is a phone chat project with its own
+sandbox folder. Use a workspace in the **Remote** block for a PC repo.
 
 ## 2. The task
 
@@ -98,10 +101,10 @@ Same task, without the manual taps. Use this for each new build.
 cd companions/mika-pc && py -3 -m unittest discover -s tests -v
 
 # 2. Phone half: open Coding > pc > Code here, type the task, send it, wait
-py -3 tools/coding-e2e/phone_task.py --task-file /tmp/task.txt --wait 480
+py -3 ./tools/coding-e2e/phone_task.py --task-file /tmp/task.txt --wait 480
 
 # 3. Judge the result with the rules in section 3
-py -3 tools/coding-e2e/check_repo.py \
+py -3 ./tools/coding-e2e/check_repo.py \
   --repo E:/ylstack-space/mika-workspaces/zclaw \
   --old cron_validate_periodic_interval --new cron_interval_is_valid --files 5
 ```

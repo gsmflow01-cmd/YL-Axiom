@@ -1,6 +1,6 @@
 # State
 
-**Last updated:** 2026-12-11 (session 11 — coding path automated: MCP flow test, adb phone runner, result checker, usage guide)
+**Last updated:** 2026-12-12 (session 12 — coding is a Code tab of the chat sidebar, not a page: three workspace groups, device-only coding, new-project form with Empty / Clone from Git)
 **Updated by:** build session. Phase 1 (PC serves its workspaces) is complete and committed.
 
 Rewritten each session — this is a snapshot, not history. History: [`log/`](log/).
@@ -32,7 +32,7 @@ It points here, so the two must stay consistent.
 
 ## Active work
 
-**PC bridge / Workspace-Coding addon** — Phase 1 complete; Phase 2 code complete (fork files + seams S4/S5 + Settings). `ForkFeatures.pcBridge` is now **true** (2026-12-09, so the pairing screen is reachable on a real device); the APK is installed on the test phone as `com.wangzan101.mika.forkdev`. The phone leg is now proven over Wi-Fi (2026-12-09): the companion listed the phone's tools and ran a real task end to end. The in-app pairing screen is not yet clicked through.
+**PC bridge / Workspace-Coding addon** — Phase 1 complete. **Coding is no longer a page**: `Route.Coding` and `CodingRoute.kt` are gone; the sidebar has a **Chat | Code** switch (`ChatDrawer` + `CodingSidebar`). Code tab groups: **Device default** (shared phone workspace, no project), **Device workspaces** (projects with their own phone sandbox folder — work with no computer), **Remote** (one block per paired computer). Each group folds, each workspace folds into its session list, and a `+` opens `CodingProjectDialog` with two tabs: Empty (name + optional description) and Clone from Git (URL, name filled from URL and editable). A clone does not run in the dialog: the chat hint tells the agent to run `git clone --depth 1 <url> .` in `/workspace` (git is in the runtime package list). Workspace metadata (`CodingKind`, computer id, description, git URL) lives in `files/coding/coding-v1.json` (`CodingWorkspaceStore`), not in the upstream project file. An arbitrary device folder as a workspace root is **not** supported: the sandbox binds no `/storage`, so device workspaces use the project sandbox folder. Phase 2 code complete (fork files + seams S4/S5 + Settings). `ForkFeatures.pcBridge` is now **true** (2026-12-09, so the pairing screen is reachable on a real device); the APK is installed on the test phone as `com.wangzan101.mika.forkdev`. The phone leg is now proven over Wi-Fi (2026-12-09): the companion listed the phone's tools and ran a real task end to end. The in-app pairing screen is not yet clicked through.
 - Plan: `docs/design/plans/2026-12-08-pc-bridge-and-fork-layer.md`
 - Fork policy: `docs/fork/README.md` · Ledger: `docs/fork/DELTA.md` (still 5 planned seams; none landed)
 - `companions/mika-pc/` is a runnable loopback/LAN MCP server: `mcp_http.py` (modern `2026-07-28` and

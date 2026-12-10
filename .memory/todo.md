@@ -40,6 +40,17 @@ Plan these serve: `docs/design/plans/2026-12-08-pc-bridge-and-fork-layer.md`.
 
 ## Coding path
 
+- [ ] `[coding]` Calibrate `tools/coding-e2e/phone_task.py` on the phone: the flow is now swipe ▸
+      Code ▸ `New chat in <workspace>`; text and label taps come from `uiautomator dump`, the input
+      box and send button are still coordinates. Not run on a device yet.
+- [ ] `[coding]` A device workspace cannot use an arbitrary phone folder as its root: the sandbox
+      binds no `/storage`. Fix needs a sandbox bind of granted folders (SAF), then a folder picker.
+- [ ] `[coding]` Clone-from-Git is a hint the agent runs (`git clone --depth 1 <url> .`), not a
+      create-time action. Decide whether to run it directly and show progress in the dialog.
+- [ ] `[coding]` Delete a coding workspace from the Code tab: the upstream project menu deletes the
+      project and folder, but the `CodingWorkspaceStore` row stays. Remove the row on project delete.
+- [ ] `[i18n]` The Code tab strings are English literals (`CodingSidebar`, `CodingProjectDialog`).
+
 - [ ] `[pc-bridge]` Fix the two costs the `zclaw` run showed: say in `CodingPrompt.remoteHint` to
       pass `limit` on big files (62 steps for a 5-file rename), and make `pc_write_file` keep the
       file's own line endings (it writes LF into a CRLF repo).

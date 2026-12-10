@@ -98,7 +98,6 @@ fun ChatWithDrawer(
     onTeach: () -> Unit = {},
     onCalls: () -> Unit = {},
     onScreens: () -> Unit = {},
-    onCoding: (() -> Unit)? = null, // FORK(pc-bridge): coding tab entry in sidebar
     onSettings: () -> Unit,
     onAbout: () -> Unit = {},
     /** 有新版本:侧栏「关于 Mika」带小红点。 */
@@ -313,6 +312,15 @@ fun ChatWithDrawer(
     }
     val menuOpen = acting != null || actingProject != null
     val projects by vm.projects.collectAsState()
+    // FORK(pc-bridge): coding workspaces, paired computers and the Code tab of the sidebar.
+    var codeTab by rememberSaveable { mutableStateOf(false) }
+    val forkApp = context.applicationContext as? com.wangzan101.mika.MikaApp
+    val codingStore = remember(forkApp) { forkApp?.codingWorkspaces }
+    val codingRows by (codingStore?.workspaces ?: kotlinx.coroutines.flow.flowOf<List<com.wangzan101.mika.fork.coding.CodingWorkspace>>(emptyList()))
+        .collectAsState(initial = emptyList())
+    val pairedComputers by (forkApp?.pairComputers?.store?.servers
+        ?: kotlinx.coroutines.flow.flowOf<List<com.wangzan101.mika.settings.McpServerConfig>>(emptyList()))
+        .collectAsState(initial = emptyList())
     val collapsedProjects by vm.collapsedProjects.collectAsState()
     val drawerColors = MikaTheme.colors
     BoxWithConstraints(Modifier.fillMaxSize().clipToBounds().background(MikaTheme.colors.bg)) {
@@ -449,9 +457,35 @@ fun ChatWithDrawer(
                     searchFilter = searchFilter,
                     onSearchFilterChange = { searchFilter = it },
                     onNew = { close { vm.newConversation(); onRegularChat() } },
+                    // FORK(pc-bridge): Chat / Code tabs. The Code tab keeps the same chat page.
+                    codeTab = codeTab,
+                    onCodeTab = { codeTab = it },
+                    codingSlot = {
+                        com.wangzan101.mika.fork.ui.CodingSidebar(
+                            workspaces = codingRows,
+                            projects = projects,
+                            sessions = all,
+                            computers = pairedComputers,
+                            onOpenSession = { id -> close { onRegularChat(); vm.openConversation(id) } },
+                            onNewSession = { pid, hint -> close { vm.newConversation(pid); vm.input(hint); onRegularChat() } },
+                            onCreate = { name, kind, computerId, description, gitUrl ->
+                                val project = vm.createProject(name)?.getOrNull()
+                                if (project == null) {
+                                    "Could not create the project"
+                                } else {
+                                    codingStore?.create(project.id, project.name, kind, computerId, description, gitUrl)
+                                    val computer = pairedComputers.firstOrNull { it.id == computerId }?.name ?: "computer"
+                                    val hint = if (kind == com.wangzan101.mika.fork.coding.CodingKind.REMOTE)
+                                        com.wangzan101.mika.fork.coding.CodingPrompt.remoteHint(computer, project.name, description, gitUrl)
+                                    else com.wangzan101.mika.fork.coding.CodingPrompt.deviceHint(project.name, description, gitUrl)
+                                    close { vm.newConversation(project.id); vm.input(hint); onRegularChat() }
+                                    null
+                                }
+                            },
+                        )
+                    },
                     onSettings = { leave(onSettings) },
                     onScreens = { leave(onScreens) },
-                    onCoding = onCoding?.let { cb -> { leave(cb) } }, // FORK(pc-bridge)
                     onAbout = { leave(onAbout) },
                     aboutDot = updateAvailable,
                     onActions = { item, bounds -> if (item.id != null) acting = item to bounds },

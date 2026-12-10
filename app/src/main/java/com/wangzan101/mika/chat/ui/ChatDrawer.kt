@@ -47,6 +47,7 @@ import com.wangzan101.mika.chat.ConversationSearch
 import com.wangzan101.mika.settings.Prerequisites
 import androidx.compose.ui.geometry.Rect
 import com.wangzan101.mika.ui.components.MikaLogo
+import com.wangzan101.mika.ui.components.SegmentedControl
 import com.wangzan101.mika.ui.components.lazyListScrollbar
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaTheme
@@ -79,7 +80,11 @@ fun ChatDrawer(
     onTeach: () -> Unit = {},
     onCalls: () -> Unit = {},
     onScreens: () -> Unit = {},
-    onCoding: (() -> Unit)? = null, // FORK(pc-bridge): coding tab entry in sidebar
+    /** FORK(pc-bridge): Chat / Code switch. The Code tab is the same chat screen with a coding list. */
+    codeTab: Boolean = false,
+    onCodeTab: (Boolean) -> Unit = {},
+    /** FORK(pc-bridge): body of the Code tab; null hides the switch. */
+    codingSlot: (@Composable () -> Unit)? = null,
     onSettings: () -> Unit,
     onOpen: (DrawerConversation) -> Unit,
     onAbout: () -> Unit = {},
@@ -124,6 +129,7 @@ fun ChatDrawer(
     onShowScreen: (() -> Unit)? = null,
 ) {
     val c = MikaTheme.colors
+    val codeMode = codingSlot != null && codeTab // FORK(pc-bridge): Code tab of the sidebar
     // 能勾的就是此刻列在侧栏里、已经存过的对话(还没存过的当前草稿没有编号,删不了);归档视图里是归档的那些
     val selectableIds = remember(sections, archived, archivedView) {
         drawerSelectableIds(sections, archived, archivedView)
@@ -146,18 +152,27 @@ fun ChatDrawer(
             MikaLogo(32.dp, corner = 9.dp)
             Text("Mika", Modifier.weight(1f), style = MikaType.Title.copy(fontWeight = WordmarkWeight), color = c.ink)
             // 新对话放在标题右边;搜索、多选、归档时收起
-            if (!searchActive && !selecting && !archivedView) NewConversationButton(onNew)
+            if (!searchActive && !selecting && !archivedView && !codeMode) NewConversationButton(onNew)
             // 多选从长按菜单进;进去以后这里换成「取消」,返回键同样能退出
             if (selecting) HeaderAction(stringResource(R.string.cancel), "drawer-select-cancel", c.ink2, onExitSelect)
         }
+        if (codingSlot != null) { // FORK(pc-bridge): Chat / Code switch
+            SegmentedControl(
+                options = listOf("Chat", "Code"),
+                selected = if (codeMode) 1 else 0,
+                onSelect = { onCodeTab(it == 1) },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                tags = listOf("drawer-mode-chat", "drawer-mode-code"),
+            )
+        }
+        if (codeMode) { // FORK(pc-bridge): the Code tab replaces the chat list, not the chat page
+            Box(Modifier.fillMaxWidth().weight(1f)) { codingSlot?.invoke() }
+        } else {
         if (!searchActive && !selecting && !archivedView) {
             // 三项主要能力常驻在顶上;其余功能在设置里
             DrawerShortcuts(onBrowser, onTeach, onCalls, Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
             if (permanent) onShowScreen?.let {
                 Column(Modifier.padding(horizontal = 12.dp)) { NavEntry(MikaIcons.Screens, stringResource(R.string.screens_preview), onClick = it) }
-            }
-            onCoding?.let { cb -> // FORK(pc-bridge): coding tab entry in sidebar
-                Column(Modifier.padding(horizontal = 12.dp)) { NavEntry(MikaIcons.Folder, "Coding", onClick = cb) }
             }
         }
         if (canSearch && !selecting && !archivedView) {
@@ -293,6 +308,7 @@ fun ChatDrawer(
         } else {
             Box(Modifier.fillMaxWidth().weight(1f))
         }
+        } // FORK(pc-bridge): end of the Chat / Code branch
         // 批量删除的进度 / 结果在底部停留几秒
         deleteBatch?.let { DeleteStatusBar(it) }
         archiveBatch?.let { ArchiveStatusBar(it) }

@@ -12,15 +12,16 @@ Status values: `planned` (not yet written) · `applied` (in the tree) · `remove
 | S1 | `core/src/main/kotlin/com/wangzan101/mika/core/remote/RemoteEndpoints.kt` | compose the fork workspace tool group into the MCP/HTTP handler (one argument) | `FORK(pc-bridge)` | applied |
 | S2 | `core/src/main/kotlin/com/wangzan101/mika/core/mcp/PhoneTools.kt` | accept and pass through the optional group | `FORK(pc-bridge)` | applied |
 | S3 | `app/src/main/java/com/wangzan101/mika/task/OriginCapabilities.kt` | one row: which `RunOrigin` gets workspace tools (default: none) | `FORK(pc-bridge)` | planned |
-| S4 | `app/src/main/java/com/wangzan101/mika/ui/Navigation.kt` | `Route` entries (`PairComputer`, `Coding`) + branches in `MainActivity` | `FORK(ui)` | applied |
-| S5 | `app/src/main/java/com/wangzan101/mika/MikaApp.kt` | one lazy delegate `pairComputers` (wraps `McpServerStore`) | `FORK(pc-bridge)` | applied |
+| S4 | `app/src/main/java/com/wangzan101/mika/ui/Navigation.kt` | `Route` entry `PairComputer` + branch in `MainActivity` (no coding page: coding is a sidebar tab) | `FORK(ui)` | applied |
+| S5 | `app/src/main/java/com/wangzan101/mika/MikaApp.kt` | lazy delegates `pairComputers` (wraps `McpServerStore`) and `codingWorkspaces` (new store) | `FORK(pc-bridge)` | applied |
 | S6 | `app/build.gradle.kts` | `applicationId` reads the optional `forkAppId` property, default unchanged | `FORK(pc-bridge)` | applied |
 | S7 | `gradle.properties` | one key `forkAppId=com.wangzan101.mika.forkdev` | `FORK(pc-bridge)` | applied |
-| S8 | `app/src/main/java/com/wangzan101/mika/chat/ui/ChatDrawer.kt` | optional `onCoding` sidebar entry for the coding tab | `FORK(pc-bridge)` | applied |
-| S9 | `app/src/main/java/com/wangzan101/mika/chat/ui/ChatWithDrawer.kt` | pass `onCoding` through to `ChatDrawer` | `FORK(pc-bridge)` | applied |
+| S8 | `app/src/main/java/com/wangzan101/mika/chat/ui/ChatDrawer.kt` | Chat / Code switch under the brand and a `codingSlot` that replaces the chat list (no coding page) | `FORK(pc-bridge)` | applied |
+| S9 | `app/src/main/java/com/wangzan101/mika/chat/ui/ChatWithDrawer.kt` | holds the tab state and builds `codingSlot` from the view model, the workspace store and the paired computers | `FORK(pc-bridge)` | applied |
+| S10 | `app/src/main/java/com/wangzan101/mika/ui/MainActivity.kt` | `PairComputer` branch only; the coding route and its two call sites are gone | `FORK(pc-bridge)` | applied |
 
-Total planned: **5 files, 1 line each.** If this grows past ~6 lines, the design is wrong — move the
-logic into a new file and reduce the seam instead.
+Total: **7 upstream files**, each with a small seam. If a seam grows into a screen, the design is
+wrong — move the logic into a new file under `app/.../fork/` and reduce the seam instead.
 
 ## Test registrations (applied)
 

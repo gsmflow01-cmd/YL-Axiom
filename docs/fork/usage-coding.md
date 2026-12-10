@@ -1,6 +1,7 @@
-# Coding on a paired PC — usage guide
+# Coding — usage guide
 
-This guide shows how to use the Coding tab: a chat that can work in a folder on your PC.
+This guide shows how to use the Code tab of the sidebar: a normal chat that works in a folder on
+this phone, or in a workspace on a paired PC.
 
 Plan: [`docs/design/plans/2026-12-08-pc-bridge-and-fork-layer.md`](../design/plans/2026-12-08-pc-bridge-and-fork-layer.md).
 Test procedure: [`manual-test-phase3.md`](manual-test-phase3.md).
@@ -36,25 +37,39 @@ pair. The PC and the phone must be on the same network.
 
 If pairing fails, read the PC log. Each request prints a line with the phone IP and a status code.
 
-## 3. Use the Coding tab
+## 3. Use the Code tab of the sidebar
 
-Open the sidebar ▸ **Coding**. The screen has three groups:
+Coding has no separate page. Open the sidebar: at the top is a **Chat | Code** switch.
 
-| Group | What it does | When to use it |
+- **Chat** is the normal sidebar: recent chats, projects, search, archive.
+- **Code** keeps the same chat page. Only the sidebar list changes, to coding workspaces.
+
+The Code list has three groups. Each group and each workspace folds open and closed.
+
+| Group | What it is | New project button |
 |---|---|---|
-| **Local** | A workspace on the phone. It is a chat project with its own sandbox folder under `/workspace`. | Small edits, notes, work that needs no PC. |
-| **Remote computers** | The paired PC. **Code here** opens a chat with the PC tools. | Real code on the PC. |
-| **Shared** | Workspaces you share. | Later; the row exists, the feature is not built. |
+| **Device default** | The shared workspace on the phone. No project, no setup. | No: use **New chat in the default workspace**. |
+| **Device workspaces** | Chat projects made from this tab. Each one has its own folder in the phone sandbox. | Yes: `+`. Works with no computer. |
+| **Remote** | One block per paired computer, with the workspaces made for it. | Yes: `+` in the computer block. |
 
-- **Chat** on a local row opens a chat bound to that project. The chat, the terminal and the
-  sandbox tools all use the same folder. The folder starts empty.
-- **Code here** on the `pc` row starts a chat with a hint in the input box. Keep the hint and
-  type your task under it. The hint tells the model to call `pc_workspace_list` first and to use
-  paths relative to the open workspace.
-- **New workspace** creates a folder. A local row creates a phone project. It does not touch the PC.
+Open a workspace to see its chats. Tap a chat to open it. `+` on a workspace row starts a new
+chat in that workspace.
 
-A local row named like your repo (for example `zclaw`) does **not** point at the PC folder. To
-change the PC folder, use **Code here**.
+### Create a project
+
+The `+` button opens one form with two tabs:
+
+- **Empty** — a name and an optional description. The folder starts empty.
+- **Clone from Git** — a repository URL. The name fills from the URL (`.../zclaw.git` gives
+  `zclaw`) and stays editable. The description is optional.
+
+The new workspace opens a chat with a hint in the input box. For a Git URL the hint tells the
+agent to run `git clone --depth 1 <url> .` in `/workspace` first: `git` is installed in the phone
+sandbox. For a remote workspace the hint tells the agent to create the workspace on the computer
+and to clone there with `pc_shell_run`.
+
+Device workspaces do not need a computer. A device row never points at a PC folder; to work on the
+PC, make the workspace in the **Remote** group.
 
 ## 4. What the model can do on the PC
 
@@ -113,7 +128,7 @@ git diff --stat
 Then use the checker, which runs the pass rules from the test doc:
 
 ```bash
-py -3 tools/coding-e2e/check_repo.py \
+py -3 ./tools/coding-e2e/check_repo.py \
   --repo E:/ylstack-space/mika-workspaces/zclaw \
   --old cron_validate_periodic_interval \
   --new cron_interval_is_valid --files 5
@@ -141,15 +156,17 @@ To undo a test change: `git checkout -- .` in the repo.
 | `401` in the PC log | Wrong or missing token. | Pair again with the token file's value. |
 | `403` / refuses `Origin` | A browser or proxy added an `Origin` header. | Use the app, not a browser. |
 | `path outside the allowed directories` | The path is outside `--allow-dir`. | Move the repo below the allowed folder, or add a wider `--allow-dir`. |
-| The phone shows no Coding row | The fork build is not installed, or the flag is off. | Install `app-debug.apk` and check `ForkFeatures.pcBridge`. |
+| The sidebar has no Chat / Code switch | The fork build is not installed, or the flag is off. | Install `app-debug.apk` and check `ForkFeatures.pcBridge`. |
+| The clone did not run | The agent has not started yet, or it could not reach the host. | Read the chat: the hint has the exact command. Ask it to run it again. |
 
 ## 9. Automated tests
 
 | What | Command | Covers |
 |---|---|---|
 | Companion unit tests | `cd companions/mika-pc && py -3 -m unittest discover -s tests` | Tools, safety, MCP transport, and `test_coding_flow.py`: one full coding task over the MCP endpoint. |
-| Phone run driver | `py -3 tools/coding-e2e/phone_task.py --task-file task.txt --wait 480` | Taps Coding ▸ pc ▸ Code here, types the task, sends it, keeps a screenshot. |
-| Result checker | `py -3 tools/coding-e2e/check_repo.py --repo <path> --old <name> --new <name>` | Changed files, old name gone, new name present. |
+| Phone run driver | `py -3 ./tools/coding-e2e/phone_task.py --task-file task.txt --wait 480` | Taps the menu, Code, `pc`, Code here, types the task, sends it, keeps a screenshot. |
+| Workspace store tests | `./gradlew :app:testDebugUnitTest --tests "com.wangzan101.mika.fork.coding.*"` | Git URL name and check, save and reload, delete, broken file. |
+| Result checker | `py -3 ./tools/coding-e2e/check_repo.py --repo <path> --old <name> --new <name>` | Changed files, old name gone, new name present. |
 
 The phone driver is a helper. A tap can miss, so read the screenshot. The MCP test and the checker
 are the proof of the PC half.

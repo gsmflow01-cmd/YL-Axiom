@@ -221,6 +221,10 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     }
     /** FORK(pc-bridge): paired computers (wraps the existing MCP server store; no second transport). */
     val pairComputers by lazy { com.wangzan101.mika.fork.computer.PairComputerStore(mcpServers) }
+    /** FORK(pc-bridge): coding workspaces (project id -> device or remote, description, Git URL). */
+    val codingWorkspaces by lazy {
+        com.wangzan101.mika.fork.coding.CodingWorkspaceStore(java.io.File(filesDir, "coding"))
+    }
     /** 已安装的插件:zip 安装、启停与只读技能;任务开始时给技能目录一份固定快照。 */
     val plugins by lazy {
         com.wangzan101.mika.plugin.PluginRegistry(filesDir, scope,
