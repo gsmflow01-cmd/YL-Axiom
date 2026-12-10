@@ -79,6 +79,7 @@ fun ChatDrawer(
     onTeach: () -> Unit = {},
     onCalls: () -> Unit = {},
     onScreens: () -> Unit = {},
+    onCoding: (() -> Unit)? = null, // FORK(pc-bridge): coding tab entry in sidebar
     onSettings: () -> Unit,
     onOpen: (DrawerConversation) -> Unit,
     onAbout: () -> Unit = {},
@@ -154,6 +155,9 @@ fun ChatDrawer(
             DrawerShortcuts(onBrowser, onTeach, onCalls, Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
             if (permanent) onShowScreen?.let {
                 Column(Modifier.padding(horizontal = 12.dp)) { NavEntry(MikaIcons.Screens, stringResource(R.string.screens_preview), onClick = it) }
+            }
+            onCoding?.let { cb -> // FORK(pc-bridge): coding tab entry in sidebar
+                Column(Modifier.padding(horizontal = 12.dp)) { NavEntry(MikaIcons.Folder, "Coding", onClick = cb) }
             }
         }
         if (canSearch && !selecting && !archivedView) {

@@ -27,6 +27,8 @@ class RemoteEndpoints(
     private val miniapps: () -> com.wangzan101.mika.core.miniapp.MiniAppPort? = { null },
     /** 装一个 .mikaapp（和导入页同一条路）；为 null 时没有 mika_miniapp_import。 */
     private val miniappInstall: (suspend (com.wangzan101.mika.core.miniapp.PackageContent) -> com.wangzan101.mika.core.miniapp.InstallResult)? = null,
+    /** FORK(pc-bridge): phone-side coding workspaces. */
+    private val workspace: () -> com.wangzan101.mika.core.mcp.WorkspaceTools? = { null },
 ) {
     private val companionApi = companion?.let(::CompanionApi)
     private val clients = LinkedHashMap<String, Long>()
@@ -42,7 +44,7 @@ class RemoteEndpoints(
         }
         val service = RemoteTaskService(scopedTasks, records = records?.scope(owner), paused = paused)
         // 亮屏/通话/小应用:MCP 工具和 HTTP 接口用同一份
-        val phone = com.wangzan101.mika.core.mcp.PhoneTools(device.takeIf { deviceAccess }, calls.takeIf { deviceAccess }, miniapps(), miniappInstall, paused)
+        val phone = com.wangzan101.mika.core.mcp.PhoneTools(device.takeIf { deviceAccess }, calls.takeIf { deviceAccess }, miniapps(), miniappInstall, workspace(), paused)
         val rpc = McpRpc(McpTaskTools(service, phone), serverVersion) { _, name -> seen(req, name) }
         if (req.path == McpRpc.PATH) return rpc.handle(req)
         if (req.path == RemoteTaskApi.ROOT || req.path.startsWith("${RemoteTaskApi.ROOT}/")) {

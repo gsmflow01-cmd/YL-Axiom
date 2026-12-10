@@ -38,6 +38,16 @@ Plan these serve: `docs/design/plans/2026-12-08-pc-bridge-and-fork-layer.md`.
 - [x] `[pc-bridge]` Phone leg over Wi-Fi (2026-12-09): 401/429 auth, 25 phone tools, 35 tools on
       `mika_pc`, PC workspace + file + shell, and one `mika_run_task` that answered `pong`.
 
+## Coding path
+
+- [ ] `[pc-bridge]` Fix the two costs the `zclaw` run showed: say in `CodingPrompt.remoteHint` to
+      pass `limit` on big files (62 steps for a 5-file rename), and make `pc_write_file` keep the
+      file's own line endings (it writes LF into a CRLF repo).
+- [ ] `[test]` Run `tools/coding-e2e/phone_task.py` against the real phone once, end to end, and
+      record the result in `docs/fork/manual-test-phase3.md`. Only `--dry-run` has run so far.
+- [ ] `[test]` Wire `CodingPrompt.TEXT` into the agent system prompt, then the hint is not typed
+      text but a real instruction; `test_coding_flow.py` stays valid either way.
+
 ## Backlog / ideas
 
 - [ ] `[test]` Implement `ForkDeltaTest` (markers ↔ `docs/fork/DELTA.md` both directions) when the

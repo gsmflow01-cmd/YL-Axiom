@@ -25,6 +25,7 @@ import com.wangzan101.mika.core.remote.RemoteTasks
 import com.wangzan101.mika.core.remote.RunExportSource
 import com.wangzan101.mika.record.RunStore
 import com.wangzan101.mika.task.RemoteRunExport
+import com.wangzan101.mika.fork.workspace.AndroidWorkspaceTools
 import com.wangzan101.mika.task.RemoteTaskHub
 import com.wangzan101.mika.settings.McpSettings
 import com.wangzan101.mika.settings.McpUsbSettings
@@ -60,6 +61,8 @@ class McpRuntime(
     @Volatile private var host: RemoteHost? = null
     private var hostListen = McpModes.Listen.Off
     private val records: RunExportSource? = (tasks as? RemoteTaskHub)?.let { hub -> RemoteRunExport(hub) { RunStore(context) } }
+    /** FORK(pc-bridge): phone-side coding workspaces. */
+    private val workspaceTools = AndroidWorkspaceTools(context).tools
     /** 远程任务记录:电脑开的每个任务一条,「电脑连接」页里看。 */
     val taskLog = RemoteTaskLog(File(context.filesDir, RemoteTaskLog.FILE))
     private val endpoints = RemoteEndpoints(tasks, BuildConfig.VERSION_NAME, device = device.access, history = history, records = records, calls = calls, companion = companion,
@@ -72,7 +75,9 @@ class McpRuntime(
         // 电脑交来的 .mikaapp 和导入页走同一条路（清绑定、保存器的检查和试跑、带的数据照样核对后拷进去），来源记导入
         miniappInstall = { content ->
             com.wangzan101.mika.miniapp.MiniAppTransfer.install(context, content, com.wangzan101.mika.core.miniapp.AppOrigin.Imported)
-        })
+        },
+        // FORK(pc-bridge): phone-side coding workspaces.
+        workspace = { workspaceTools })
     private val relayAccess = RemoteAccess(token = { if (relaySettings.config.value.enabled) settings.token() else null })
     // 经网关来的请求要另开「允许经网关唤醒和解锁」才看得到屏幕能力;手机上的远程亮屏与解锁许可照样要开。
     private val relay = RelayClient(CoroutineScope(SupervisorJob() + Dispatchers.IO), { req ->

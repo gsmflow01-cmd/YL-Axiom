@@ -20,13 +20,15 @@ class PhoneTools(
     miniapps: MiniAppPort? = null,
     /** 装一个 .mikaapp（和导入页同一条路）；为 null 时没有 mika_miniapp_import。 */
     miniappInstall: (suspend (PackageContent) -> InstallResult)? = null,
+    /** FORK(pc-bridge): phone-side coding workspaces. */
+    private val workspace: WorkspaceTools? = null,
     private val paused: PauseFlag = PauseFlag.Never,
 ) {
     private val deviceTools = device?.let(::McpDeviceTools)
     private val callTools = calls?.let(::McpCallTools)
     private val miniAppTools = miniapps?.let { McpMiniAppTools(it, miniappInstall) }
 
-    val tools: List<McpTaskTools.Tool> = deviceTools?.tools.orEmpty() + callTools?.tools.orEmpty() + miniAppTools?.tools.orEmpty()
+    val tools: List<McpTaskTools.Tool> = deviceTools?.tools.orEmpty() + callTools?.tools.orEmpty() + miniAppTools?.tools.orEmpty() + workspace?.tools.orEmpty()
 
     fun has(name: String) = tools.any { it.name == name }
 
@@ -38,6 +40,7 @@ class PhoneTools(
             deviceTools?.tools?.any { it.name == name } == true -> deviceTools.call(name, args)
             callTools?.tools?.any { it.name == name } == true -> callTools.call(name, args)
             miniAppTools?.tools?.any { it.name == name } == true -> miniAppTools.call(name, args)
+            workspace?.tools?.any { it.name == name } == true -> workspace.call(name, args)
             else -> throw McpTaskTools.ToolError("Unknown tool: $name")
         }
     }

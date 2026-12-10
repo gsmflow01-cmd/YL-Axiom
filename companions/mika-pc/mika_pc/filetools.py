@@ -131,11 +131,18 @@ class FileTools:
         return self.guard.resolve(candidate, must_exist=must_exist)
 
     def display(self, path: Path) -> str:
-        """Path as the agent should see it: relative to its allowed root when possible."""
-        try:
-            return path.relative_to(self.guard.root_of(path)).as_posix() or "."
-        except (ValueError, SafetyError):
-            return path.as_posix()
+        """Path as the agent should see it: relative to the open workspace, else its allowed root.
+
+        The workspace comes first because every tool takes workspace-relative paths. Showing
+        ``zclaw/main/cron.c`` for a path the agent must send back as ``main/cron.c`` costs it a
+        failed call and a retry.
+        """
+        for base in (self.workspaces.current(), self.guard.root_of(path)):
+            try:
+                return path.relative_to(base).as_posix() or "."
+            except ValueError:
+                continue
+        return path.as_posix()
 
     # -- tools ------------------------------------------------------------------------------
     def list_files(self, args: dict) -> dict[str, Any]:

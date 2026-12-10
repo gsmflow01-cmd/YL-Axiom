@@ -148,6 +148,8 @@ fun SettingsScreen(
     mcpServers: com.wangzan101.mika.settings.McpServerStore? = null,
     /** FORK(pc-bridge): pair a computer (dark by default). */
     onOpenPairComputer: (() -> Unit)? = null,
+    /** FORK(pc-bridge): coding surface (dark by default). */
+    onOpenCoding: (() -> Unit)? = null,
     /** 人格设置;为空时不显示入口。 */
     onOpenPersonas: (() -> Unit)? = null,
     openPhoneOps: Boolean = false,
@@ -385,6 +387,7 @@ fun SettingsScreen(
             computerAccess = mcpOn, onOpenComputerAccess = { page = SettingsPage.ComputerAccess },
             mcpServersCount = mcpServerList?.size, onOpenMcpServers = { page = SettingsPage.McpServers },
             onOpenPairComputer = onOpenPairComputer,
+            onOpenCoding = onOpenCoding,
             showRoot = rootState.suPresent, rootCommands = rootState.commands, onOpenRoot = { page = SettingsPage.Root },
             showDeveloper = showDeveloper, onOpenDeveloper = { page = SettingsPage.Developer },
             onBack = back,
@@ -825,6 +828,8 @@ fun AdvancedSettingsContent(
     onOpenMcpServers: () -> Unit = {},
     /** FORK(pc-bridge): pair a computer (dark by default). */
     onOpenPairComputer: (() -> Unit)? = null,
+    /** FORK(pc-bridge): coding surface (dark by default). */
+    onOpenCoding: (() -> Unit)? = null,
     showRoot: Boolean = false,
     rootCommands: Boolean = false,
     onOpenRoot: () -> Unit = {},
@@ -852,6 +857,9 @@ fun AdvancedSettingsContent(
                 }
                 onOpenPairComputer?.let { open ->
                     ListRow(MikaIcons.Link, "Pair computer", first = take(), onClick = open) { RowChevron() }
+                }
+                onOpenCoding?.let { open ->
+                    ListRow(MikaIcons.Code, "Coding", first = take(), onClick = open) { RowChevron() }
                 }
                 pluginsCount?.let {
                     ListRow(MikaIcons.Spark, stringResource(R.string.plugins_title), first = take(), onClick = onOpenPlugins) {

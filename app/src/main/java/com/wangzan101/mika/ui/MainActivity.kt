@@ -759,7 +759,7 @@ private fun MikaRoot(
     // 各页离开组合树时保留列表位置和输入内容:还在返回栈里的页按返回原样恢复,出栈的页丢掉、下次进来从头开始;
     // 对话页和个人助理是来回切的根页面,一直留着
     val screenStates = rememberPageStates(keep = { it == Route.Chat.name || it == Route.Personal.name })
-    val sidebarPage = nav.current in setOf(Route.Chat, Route.Personal, Route.Plans, Route.Memory, Route.Browser)
+    val sidebarPage = nav.current in setOf(Route.Chat, Route.Personal, Route.Plans, Route.Memory, Route.Browser, Route.Coding)
     // 通话页不在最上面时,顶上一条「通话中 · 回到通话」;下面的页面从它下面开始
     val liveCall = voiceCall.liveCall()
     val callBar = liveCall != null && nav.current != Route.VoiceCall
@@ -893,6 +893,7 @@ private fun MikaRoot(
                 onOpenVoiceCatalog = { nav.push(Route.VoiceServices) },
                 mcpServers = app.mcpServers,
                 onOpenPairComputer = if (com.wangzan101.mika.fork.ForkFeatures.pcBridge) ({ nav.push(Route.PairComputer) }) else null,
+                onOpenCoding = if (com.wangzan101.mika.fork.ForkFeatures.pcBridge) ({ nav.push(Route.Coding) }) else null,
                 openPhoneOps = openPhoneOps, onPhoneOpsOpened = { openPhoneOps = false },
                 openPause = openPause, onPauseOpened = { openPause = false },
                 onOpenModelRoute = { route ->
@@ -940,6 +941,15 @@ private fun MikaRoot(
                     pairStore = app.pairComputers,
                     onBack = back,
                 )
+            }
+        }
+        Route.Coding -> {
+            // FORK(pc-bridge): fork-only coding surface (dark by default).
+            if (!com.wangzan101.mika.fork.ForkFeatures.pcBridge) {
+                androidx.compose.runtime.LaunchedEffect(Unit) { nav.back() }
+            } else {
+                // FORK(pc-bridge): chat view model gives the coding tab projects, terminal and code-in-chat.
+                com.wangzan101.mika.fork.ui.CodingRoute(vm = app.chat, onBack = back, onOpenChat = { nav.reset() })
             }
         }
         Route.About -> com.wangzan101.mika.ui.components.PlainListTheme { AboutScreen(
@@ -1108,6 +1118,7 @@ private fun MikaRoot(
                 search = ConversationStore.shared(context).search,
                 onSettings = { openFromSidebar(Route.Settings) },
                 onScreens = { openFromSidebar(Route.Screens) },
+                onCoding = if (com.wangzan101.mika.fork.ForkFeatures.pcBridge) ({ openFromSidebar(Route.Coding) }) else null, // FORK(pc-bridge)
                 onAbout = { openFromSidebar(Route.About) },
                 updateAvailable = AboutCopy.drawerDot(updateState),
                 reopen = nav.reopenDrawer,

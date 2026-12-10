@@ -1,6 +1,6 @@
 # State
 
-**Last updated:** 2026-12-08 (session 10 — Phase 2 fork files + seams S4/S5 wired, compile green)
+**Last updated:** 2026-12-11 (session 11 — coding path automated: MCP flow test, adb phone runner, result checker, usage guide)
 **Updated by:** build session. Phase 1 (PC serves its workspaces) is complete and committed.
 
 Rewritten each session — this is a snapshot, not history. History: [`log/`](log/).
@@ -77,14 +77,20 @@ It points here, so the two must stay consistent.
 
 ## NOT verified
 
-- `:app:testDebugUnitTest` and `:app:lint` have not been run.
+- `:app:lint` has not been run. `:app:testDebugUnitTest` ran only filtered (`fork.computer.*`).
 - The in-app pairing screen has never been clicked: no `http://<ip>:8766/mcp` pair, no "Connected:
   N tools" seen, no restart check. The test phone runs a Windows-style desktop shell
   (`com.microsoft.windows.homeapp`) with movable freeform windows: `uiautomator` coordinates did not
   match the visible window (the dump said `Settings` at 897,886 while the app window ended at 793,712),
   so scripted taps missed. The row was not seen on screen.
 - The USB leg (loopback listener + `adb forward`) is unproven on this phone.
-- Phase 3 (Coding tab) is not started.
+- **Coding tab (Phase 3):** built and seen on the phone (2026-12-10, `com.wangzan101.mika.forkdev`). Sidebar **Coding** row opens the screen (TopBar, Local / Remote / Shared). Creating `demo-code` wrote `files/projects/projects-v1.json` and opened a chat with the project chip and the `CodingPrompt.localHint` text in the input box.
+- **Remote coding works end to end (2026-12-11):** on the phone, **Coding > pc > Code here** prefilled `CodingPrompt.remoteHint`, the user text was sent, and the agent called `pc_workspace_list`, `pc_workspace_create` and `pc_write_file` over MCP. The PC companion created `E:/ylstack-space/mika-workspaces/demo-code` and the run wrote `hello.txt` with the text `hi` (read back on the PC). The separate `demo-code` **chat project** on the phone (`files/projects/projects-v1.json`, id `e9c25be5-…`) is a different thing: its sandbox folder is `files/sandbox/work/p-e9c25be5-…` and it held no code, which is why a search of the PC found nothing.
+- **Hint text fixed after that run:** the old hint said "local workspace" and gave no folder, so the agent searched the PC for `demo-code` and asked where it was. `CodingPrompt` now names `/workspace` for local and the PC folders for remote, and says to use tool names exactly as listed and paths relative to the open workspace. In the run the model also invented `mcp_<full-uuid>__pc_read_file` (the plain name of a tool whose real name is over 64 characters and is shortened) and passed `mika-workspaces/demo-code/hello.txt`; both calls failed with `No such tool` / not found. The write had already succeeded.
+- **Real repo task proven (2026-12-11, `zclaw`):** **Coding > pc > Code here**, then one task asking the agent to understand the repo and rename `cron_validate_periodic_interval` to `cron_interval_is_valid` in every use. 62 steps, all **Done**, no `No such tool`. Tools used: `pc_workspace_open`, `pc_list_files`, `pc_read_file`, `pc_search_files`, `pc_write_file` (5 files), `pc_shell_run` (`git status --short`, `git diff --stat`, both exit 0). PC side: 5 files, 11 insertions, 11 deletions, old name 0 matches, new name 11. The change is still in `E:/ylstack-space/mika-workspaces/zclaw` (revert with `git checkout -- .`). No `gcc`/`cmake` on this PC, so the host tests did not build: the rename is checked by grep and diff only. Repo: `docs/fork/manual-test-phase3.md`.
+- Two costs the `zclaw` run showed: whole-file reads made it re-read in slices (62 steps for a 5-file rename), and `pc_write_file` writes LF into a CRLF repo (git diff stays clean, the working copy changes).
+- **Coding path automated (2026-12-11):** `companions/mika-pc/tests/test_coding_flow.py` sends the phone's exact JSON-RPC sequence over `McpEndpoint` against a temporary fixture repo (workspace list/open, list, read with `limit`, search, 4 writes, search again, `pc_shell_run`) and asserts the rename landed and a path outside the workspace is refused. `tools/coding-e2e/phone_task.py` drives the device with adb (Coding ▸ pc ▸ Code here, typed task, send, screenshot); `tools/coding-e2e/check_repo.py` judges a real repo (changed files, old name gone, new name present, exit 1 on failure). Guide: `docs/fork/usage-coding.md`. The adb driver and the checker were run only in `--dry-run`/`--help` form so far.
+- Not yet clicked: **Terminal**, and **Chat** on an existing local row.
 
 ## Environment notes
 

@@ -98,6 +98,7 @@ fun ChatWithDrawer(
     onTeach: () -> Unit = {},
     onCalls: () -> Unit = {},
     onScreens: () -> Unit = {},
+    onCoding: (() -> Unit)? = null, // FORK(pc-bridge): coding tab entry in sidebar
     onSettings: () -> Unit,
     onAbout: () -> Unit = {},
     /** 有新版本:侧栏「关于 Mika」带小红点。 */
@@ -450,6 +451,7 @@ fun ChatWithDrawer(
                     onNew = { close { vm.newConversation(); onRegularChat() } },
                     onSettings = { leave(onSettings) },
                     onScreens = { leave(onScreens) },
+                    onCoding = onCoding?.let { cb -> { leave(cb) } }, // FORK(pc-bridge)
                     onAbout = { leave(onAbout) },
                     aboutDot = updateAvailable,
                     onActions = { item, bounds -> if (item.id != null) acting = item to bounds },

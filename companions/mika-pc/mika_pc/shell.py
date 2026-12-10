@@ -93,7 +93,11 @@ class ShellTools:
         }
 
     def _display(self, path: Path) -> str:
-        try:
-            return path.relative_to(self.guard.root_of(path)).as_posix() or "."
-        except (ValueError, SafetyError):
-            return path.as_posix()
+        # Workspace first, for the same reason as FileTools.display: that is the base the agent
+        # sends paths against.
+        for base in (self.workspaces.current(), self.guard.root_of(path)):
+            try:
+                return path.relative_to(base).as_posix() or "."
+            except ValueError:
+                continue
+        return path.as_posix()

@@ -91,6 +91,8 @@ FORK(ui)            fork-only screen or route
 | PC-side companion | `companions/mika-pc/` (new top-level component, no upstream edits) |
 | Android adapters | `app/src/main/java/com/wangzan101/mika/fork/` |
 | Pure logic + tests | `core/src/main/kotlin/com/wangzan101/mika/core/fork/` |
+| Test automation | `companions/mika-pc/tests/` (PC half), `tools/coding-e2e/` (phone run + result checker) |
+| Usage guides | `docs/fork/usage-coding.md` |
 | Plans | `docs/design/plans/` |
 | Archived superseded specs | `docs/fork/input/` (kept for reference; the plan is the authority) |
 | Change proposals | `openspec/changes/<name>/` |
