@@ -466,19 +466,32 @@ fun ChatWithDrawer(
                             projects = projects,
                             sessions = all,
                             computers = pairedComputers,
-                            onOpenSession = { id -> close { onRegularChat(); vm.openConversation(id) } },
-                            onNewSession = { pid, hint -> close { vm.newConversation(pid); vm.input(hint); onRegularChat() } },
-                            onCreate = { name, kind, computerId, description, gitUrl ->
+                            onOpenSession = { id -> close {
+                                com.wangzan101.mika.fork.coding.CodingSessions.mark(context, id)
+                                onRegularChat(); vm.openConversation(id)
+                            } },
+                            // FORK(coding): a Code chat opens empty; the coding system prompt carries the workspace.
+                            onNewSession = { pid -> close { newCodingChat(vm, context, pid); onRegularChat() } },
+                            onCreate = create@{ name, kind, computerId, description, gitUrl ->
+                                // FORK(coding): a device workspace gets a phone folder, so the code stays
+                                // after the app is uninstalled (shared storage is not removed).
+                                val folder = if (kind == com.wangzan101.mika.fork.coding.CodingKind.DEVICE) {
+                                    if (!com.wangzan101.mika.fork.coding.DeviceFolders.granted(context)) {
+                                        return@create "Turn on All files access first, so the workspace folder stays on the phone."
+                                    }
+                                    val made = runCatching { com.wangzan101.mika.fork.coding.DeviceFolders.create(name) }
+                                    made.exceptionOrNull()?.let { return@create it.message ?: "Could not create the phone folder" }
+                                    made.getOrThrow()
+                                } else null
                                 val project = vm.createProject(name)?.getOrNull()
                                 if (project == null) {
+                                    folder?.deleteRecursively()
                                     "Could not create the project"
                                 } else {
-                                    codingStore?.create(project.id, project.name, kind, computerId, description, gitUrl)
-                                    val computer = pairedComputers.firstOrNull { it.id == computerId }?.name ?: "computer"
-                                    val hint = if (kind == com.wangzan101.mika.fork.coding.CodingKind.REMOTE)
-                                        com.wangzan101.mika.fork.coding.CodingPrompt.remoteHint(computer, project.name, description, gitUrl)
-                                    else com.wangzan101.mika.fork.coding.CodingPrompt.deviceHint(project.name, description, gitUrl)
-                                    close { vm.newConversation(project.id); vm.input(hint); onRegularChat() }
+                                    codingStore?.create(project.id, project.name, kind, computerId, description, gitUrl, folder?.path.orEmpty())
+                                    folder?.let { com.wangzan101.mika.fork.coding.DeviceFolders.remember(project.id, it.path) }
+                                    // FORK(coding): no prefilled message; the new chat gets the coding system prompt.
+                                    close { newCodingChat(vm, context, project.id); onRegularChat() }
                                     null
                                 }
                             },
@@ -752,4 +765,10 @@ fun ChatWithDrawer(
         item.id?.let { id -> ExportConversationDialog(id, item.title, onDismiss = { exporting = null }) }
     }
 }
+}
+
+/** FORK(coding): open a new Code-tab chat. The input box stays empty; the run gets the coding prompt. */
+private fun newCodingChat(vm: ChatViewModel, context: android.content.Context, projectId: String?) {
+    vm.newConversation(projectId)
+    com.wangzan101.mika.fork.coding.CodingSessions.mark(context, vm.ui.value.conversationId)
 }

@@ -29,6 +29,8 @@ data class CodingWorkspace(
     val computerId: String = "",
     val description: String = "",
     val gitUrl: String = "",
+    /** FORK(coding): phone folder on shared storage, empty when the app sandbox folder is used. */
+    val folder: String = "",
     val createdAt: Long = 0,
 )
 
@@ -60,6 +62,7 @@ class CodingWorkspaceStore(
         computerId: String = "",
         description: String = "",
         gitUrl: String = "",
+        folder: String = "",
     ): CodingWorkspace {
         require(projectId.isNotBlank()) { "project id is required" }
         val row = CodingWorkspace(
@@ -69,6 +72,7 @@ class CodingWorkspaceStore(
             computerId = computerId,
             description = description.trim().take(MAX_DESCRIPTION),
             gitUrl = gitUrl.trim().take(MAX_URL),
+            folder = folder.trim().take(MAX_URL),
             createdAt = clock(),
         )
         save(_workspaces.value.filterNot { it.projectId == projectId } + row)

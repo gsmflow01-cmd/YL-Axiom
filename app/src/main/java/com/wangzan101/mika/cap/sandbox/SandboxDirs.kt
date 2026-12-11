@@ -9,6 +9,7 @@ import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.security.MessageDigest
 import com.wangzan101.mika.core.workspace.SandboxTree
+import com.wangzan101.mika.fork.coding.DeviceFolders
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -22,10 +23,12 @@ class SandboxDirs internal constructor(
     val gate: WorkspaceFileGate,
     /** 往这棵树里写都先拿它的许可;手机上是进程里那一份([SandboxOwner]),测试自己给一份。不设默认:私有的一份锁不住别人。 */
     val tree: SandboxTree,
+    // FORK(coding): context to look up device workspaces that live in a phone folder; null in JVM tests.
+    private val appContext: Context? = null,
 ) {
     constructor(context: Context) : this(
         File(context.filesDir, "sandbox"), File(context.cacheDir, "proot-tmp"), File(context.applicationInfo.nativeLibraryDir),
-        AndroidFdSys.gate, SandboxOwner.of(context).sandboxTree,
+        AndroidFdSys.gate, SandboxOwner.of(context).sandboxTree, context.applicationContext,
     )
 
     val rootfs: File get() = File(root, "rootfs")
@@ -38,7 +41,15 @@ class SandboxDirs internal constructor(
     val home: File get() = File(root, "home")
 
     /** 一个工作区对应一个目录:项目为 `p-<ID>`,对话为 `c-<ID>` 或 `h-<哈希>`(与 `p-` 永不撞名)。 */
-    fun workspace(key: WorkspaceKey): File = File(work, dirName(key))
+    fun workspace(key: WorkspaceKey): File {
+        // FORK(coding): a device workspace can live in a phone folder that outlives the app.
+        val context = appContext
+        if (context != null && key is WorkspaceKey.Project) {
+            DeviceFolders.attach(context)
+            DeviceFolders.root(key.id)?.let { return it }
+        }
+        return File(work, dirName(key))
+    }
 
     fun lib(name: String): File = File(nativeDir, name)
 

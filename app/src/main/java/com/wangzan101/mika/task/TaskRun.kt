@@ -486,7 +486,12 @@ class TaskRun(
         override fun event(e: RunEvent) {
             when {
                 e is RunEvent.Activity -> synchronized(service.taskState.shownLock) {
-                    val n = synchronized(runState.activityLog) { runState.activityLog += e; runState.activityLog.size }
+                    // FORK(coding): a device workspace shows the real phone folder, not /workspace/...
+                    com.wangzan101.mika.fork.coding.DeviceFolders.attach(service)
+                    val shown = e.copy(
+                        target = e.target?.let { com.wangzan101.mika.fork.coding.DeviceFolders.displayPath(conversationId, it) },
+                    )
+                    val n = synchronized(runState.activityLog) { runState.activityLog += shown; runState.activityLog.size }
                     runState._activities.value = runState.logView(n)
                 }
                 e is RunEvent.State && e.name == "reply_interrupted" -> steerCoordinator.onInterrupted(e.detail)

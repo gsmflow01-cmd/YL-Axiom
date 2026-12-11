@@ -47,7 +47,6 @@ import com.wangzan101.mika.chat.ConversationSearch
 import com.wangzan101.mika.settings.Prerequisites
 import androidx.compose.ui.geometry.Rect
 import com.wangzan101.mika.ui.components.MikaLogo
-import com.wangzan101.mika.ui.components.SegmentedControl
 import com.wangzan101.mika.ui.components.lazyListScrollbar
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaTheme
@@ -157,12 +156,10 @@ fun ChatDrawer(
             if (selecting) HeaderAction(stringResource(R.string.cancel), "drawer-select-cancel", c.ink2, onExitSelect)
         }
         if (codingSlot != null) { // FORK(pc-bridge): Chat / Code switch
-            SegmentedControl(
-                options = listOf("Chat", "Code"),
-                selected = if (codeMode) 1 else 0,
-                onSelect = { onCodeTab(it == 1) },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
-                tags = listOf("drawer-mode-chat", "drawer-mode-code"),
+            com.wangzan101.mika.fork.ui.CodingModeSwitch(
+                code = codeMode,
+                onSelect = onCodeTab,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
             )
         }
         if (codeMode) { // FORK(pc-bridge): the Code tab replaces the chat list, not the chat page

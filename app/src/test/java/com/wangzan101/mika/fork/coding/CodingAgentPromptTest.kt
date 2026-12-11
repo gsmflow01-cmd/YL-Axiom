@@ -1,0 +1,50 @@
+package com.wangzan101.mika.fork.coding
+
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class CodingAgentPromptTest {
+    @Test
+    fun deviceSectionNamesThePhoneFolderAndForbidsTheWorkspacesRoot() {
+        val text = CodingAgentPrompt.section(
+            workspaceName = "phone-demo",
+            folder = "/sdcard/Mika/workspaces/phone-demo",
+        )
+        assertTrue(text.contains("/sdcard/Mika/workspaces/phone-demo"))
+        assertTrue(text.contains("Never write at the workspaces root"))
+        assertTrue(text.contains("No computer is attached"))
+        assertTrue(text.contains("/workspace"))
+    }
+
+    @Test
+    fun deviceSectionWithoutFolderStaysInTheSandbox() {
+        val text = CodingAgentPrompt.section(workspaceName = "phone-demo")
+        assertTrue(text.contains("Its folder is /workspace"))
+        assertFalse(text.contains("/sdcard/Mika/workspaces"))
+        assertTrue(text.contains("No computer is attached"))
+    }
+
+    @Test
+    fun remoteSectionNamesTheComputerAndThePcTools() {
+        val text = CodingAgentPrompt.section(
+            workspaceName = "zclaw",
+            computerName = "desk",
+        )
+        assertTrue(text.contains("paired computer \"desk\""))
+        assertTrue(text.contains("pc_workspace_list"))
+        assertTrue(text.contains("/workspace on this phone is not this project"))
+        assertFalse(text.contains("Never write at the workspaces root"))
+    }
+
+    @Test
+    fun cloneStepsAppearOnlyWithAGitUrl() {
+        val plain = CodingAgentPrompt.section(workspaceName = "w", folder = "/sdcard/Mika/workspaces/w")
+        val withGit = CodingAgentPrompt.section(
+            workspaceName = "w", folder = "/sdcard/Mika/workspaces/w",
+            gitUrl = "https://github.com/me/w.git",
+        )
+        assertFalse(plain.contains("git clone"))
+        assertTrue(withGit.contains("git clone --depth 1 https://github.com/me/w.git ."))
+    }
+}

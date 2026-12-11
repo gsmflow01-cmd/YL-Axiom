@@ -787,6 +787,9 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             runCatching { updateMirrors.ensureLoaded() }
             runCatching { com.wangzan101.mika.task.AndroidDeviceFiles.cleanupStaging(SandboxDirs(this@MikaApp)) }
                 .onFailure { MikaLog.w("MikaImport", "Could not clean device import staging", it) }
+            // FORK(coding): re-list the device workspace folders on shared storage (a fresh install has no rows).
+            runCatching { com.wangzan101.mika.fork.coding.DeviceFolders.restore(this@MikaApp) }
+                .onFailure { MikaLog.w("MikaCoding", "Could not restore device workspace folders", it) }
             // 离线语音包:上次没下完的 staging、旧版本、清单里已没有的包
             runCatching {
                 // 和语音目录用同一份存放和清单(见 VoiceModelEnvironment)

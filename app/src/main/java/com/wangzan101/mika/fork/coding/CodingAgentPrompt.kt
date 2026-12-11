@@ -1,0 +1,122 @@
+package com.wangzan101.mika.fork.coding
+
+import android.content.Context
+import com.wangzan101.mika.MikaApp
+
+/**
+ * The system prompt section of a Code-tab conversation.
+ *
+ * The chat itself does not change: a normal chat keeps exactly the upstream prompt, and only a
+ * coding conversation gains this section. It replaces the old prefill message, so a new Code chat
+ * opens with an empty input box and the agent still knows its workspace, its real folder and
+ * whether a computer is attached.
+ *
+ * The name, the phone folder and the computer come from the stored workspace row, so nothing here
+ * is hardcoded. A remote computer is optional: when none is attached, the section says so instead
+ * of telling the agent to connect one.
+ */
+object CodingAgentPrompt {
+    /** The section for [conversationId], or null when this is not a coding conversation. */
+    fun forConversation(context: Context, conversationId: String): String? {
+        val app = context.applicationContext as? MikaApp ?: return null
+        val projectId = app.workspaceResolver.projectIdOf(conversationId)
+        val workspace = app.codingWorkspaces.get(projectId)
+        if (workspace == null && !CodingSessions.isMarked(context, conversationId)) return null
+        val remote = workspace?.kind == CodingKind.REMOTE
+        val computer = workspace?.computerId?.takeIf { it.isNotBlank() }
+            ?.let { id -> app.pairComputers.store.servers.value.firstOrNull { it.id == id }?.name }
+        return section(
+            workspaceName = workspace?.name ?: "Device default",
+            description = workspace?.description.orEmpty(),
+            gitUrl = workspace?.gitUrl.orEmpty(),
+            folder = if (remote) "" else workspace?.folder.orEmpty(),
+            computerName = if (remote) computer?.ifBlank { null } ?: "computer" else null,
+        )
+    }
+
+    /**
+     * [folder] is the workspace's real folder on the phone (empty when it uses the app sandbox
+     * folder); [computerName] is set only for a workspace on a paired computer.
+     */
+    fun section(
+        workspaceName: String,
+        description: String = "",
+        gitUrl: String = "",
+        folder: String = "",
+        computerName: String? = null,
+    ): String {
+        val head = "## Coding session\nYou are the coding agent of this conversation. " +
+            "Do the engineering work in the project; the chat page and its tools are the same as always."
+        val where = if (computerName != null) remote(workspaceName, computerName, gitUrl)
+        else device(workspaceName, folder.trim(), gitUrl)
+        val goal = description.trim().takeIf { it.isNotEmpty() }?.let { "\n- The workspace is for: $it." }.orEmpty()
+        return listOf(head, where + goal, WORK, FINISH).joinToString("\n\n")
+    }
+
+    private fun device(name: String, folder: String, gitUrl: String): String {
+        val place = if (folder.isEmpty()) {
+            "- This is the device workspace \"$name\". Its folder is /workspace in the sandbox, " +
+                "and only this workspace uses it."
+        } else {
+            "- This is the device workspace \"$name\". Its real folder on this phone is $folder. " +
+                "The sandbox binds exactly that folder at /workspace, so a tool path never names the phone path."
+        }
+        val root = if (folder.isEmpty()) "the app sandbox folder" else "/sdcard/${DeviceFolders.APP_FOLDER}/${DeviceFolders.WORKSPACES}"
+        val naming = if (folder.isEmpty()) "" else
+            "\n- Tool calls take sandbox paths (/workspace/src/app.ts). In your replies, TODO items and " +
+                "summaries write the phone path ($folder/src/app.ts), so the user can find the file."
+        val clone = if (gitUrl.isBlank()) {
+            "\n- An empty folder at the start is normal."
+        } else {
+            "\n- The folder starts empty. Clone the repository once with `git clone --depth 1 $gitUrl .` " +
+                "in /workspace, then list the files."
+        }
+        return "### Workspace\n" + listOf(
+            place,
+            "- Create, copy, move and clone files only inside /workspace. Never write at the workspaces " +
+                "root ($root) or into another workspace folder: those are not yours. If a path would leave " +
+                "/workspace, stop and use /workspace instead.",
+            "- /opt/mika/skills is read-only." + naming,
+            "- Attach: this phone only. No computer is attached to this workspace, so the pc_* tools " +
+                "do not point here; do not use them for this work.",
+        ).joinToString("\n") + clone
+    }
+
+    private fun remote(name: String, computer: String, gitUrl: String): String {
+        val clone = if (gitUrl.isBlank()) "" else
+            "\n- The workspace starts empty. Clone the repository once with pc_shell_run " +
+                "(`git clone --depth 1 $gitUrl .`), then list the files."
+        return "### Workspace\n" + listOf(
+            "- This is the remote workspace \"$name\" on the paired computer \"$computer\".",
+            "- Attach: the computer \"$computer\" is paired and its pc_* tools are in this task. " +
+                "The files are on that computer; /workspace on this phone is not this project.",
+            "- Start with pc_workspace_list. If \"$name\" is missing, call pc_workspace_create with that " +
+                "name, then pc_workspace_open.",
+            "- pc_* paths are relative to the open workspace folder (src/app.py). Do not put the " +
+                "workspace name or the root in the path, and never write outside that folder.",
+            "- Use the tool names exactly as they are listed, with no extra prefix. Write the full path " +
+                "from the tool result in your replies and TODO items.",
+        ).joinToString("\n") + clone
+    }
+
+    private const val WORK =
+        "### How to work\n" +
+            "- Read first: list the folder, read the README and the build or package files, then the " +
+            "files you will change. Do not guess file contents.\n" +
+            "- Write a short TODO checklist before the first change, one line per real step, and keep it " +
+            "current: read, change, verify.\n" +
+            "- Make the smallest change that does the job. Do not reformat or rewrite files the task does " +
+            "not need, and keep the tree buildable between steps.\n" +
+            "- Verify what you changed with the project's own build, test or check command, and report the " +
+            "exact command and its result. If the project has none, run the closest syntax check.\n" +
+            "- Work on your own: go through the steps until the task is done, or until only the user can " +
+            "decide something. Do not ask for permission for steps the task already requires, and do not " +
+            "stop after a plan.\n" +
+            "- Do not run destructive commands (rm -rf, git reset --hard, a force push) unless the user " +
+            "asked for that exact action."
+
+    private const val FINISH =
+        "### Finish\n" +
+            "End with a short report: what changed (file paths), how you checked it, and what you could " +
+            "not check."
+}
