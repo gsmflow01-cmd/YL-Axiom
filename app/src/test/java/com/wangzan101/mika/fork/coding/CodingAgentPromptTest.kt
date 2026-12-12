@@ -38,6 +38,16 @@ class CodingAgentPromptTest {
     }
 
     @Test
+    fun deviceSectionExplainsTheShellFilesAndGit() {
+        val text = CodingAgentPrompt.section(workspaceName = "w", folder = "/sdcard/Mika/workspaces/w")
+        assertTrue(text.contains("keeps no state"))
+        assertTrue(text.contains("git init -b main"))
+        assertTrue(text.contains("git status --short"))
+        assertTrue(text.contains("network is off"))
+        assertFalse(text.contains("pc_shell_run"))
+    }
+
+    @Test
     fun cloneStepsAppearOnlyWithAGitUrl() {
         val plain = CodingAgentPrompt.section(workspaceName = "w", folder = "/sdcard/Mika/workspaces/w")
         val withGit = CodingAgentPrompt.section(

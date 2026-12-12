@@ -479,7 +479,12 @@ fun ChatWithDrawer(
                                     if (!com.wangzan101.mika.fork.coding.DeviceFolders.granted(context)) {
                                         return@create "Turn on All files access first, so the workspace folder stays on the phone."
                                     }
-                                    val made = runCatching { com.wangzan101.mika.fork.coding.DeviceFolders.create(name) }
+                                    // FORK(coding): the workspace folder is a child of the device root folder.
+                                    val made = runCatching {
+                                        com.wangzan101.mika.fork.coding.DeviceFolders.create(
+                                            name, com.wangzan101.mika.fork.coding.DeviceRoot.folder(context),
+                                        )
+                                    }
                                     made.exceptionOrNull()?.let { return@create it.message ?: "Could not create the phone folder" }
                                     made.getOrThrow()
                                 } else null

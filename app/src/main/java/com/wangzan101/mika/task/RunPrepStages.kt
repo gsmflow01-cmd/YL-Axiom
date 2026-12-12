@@ -208,7 +208,10 @@ internal suspend fun TaskRun.assemblePrompt(a: RunAssembly, priorTurns: List<Tur
     } ?: promptWithPersona
     // FORK(coding): a Code-tab chat gets the coding system prompt here; no message is prefilled.
     val codingPrompt = if (conditionCheck) null
-    else com.wangzan101.mika.fork.coding.CodingAgentPrompt.forConversation(service, conversationId)
+    else com.wangzan101.mika.fork.coding.CodingAgentPrompt.forConversation(service, conversationId)?.also {
+        // FORK(coding): the sandbox is installed by now or earlier; git defaults before the first commit.
+        com.wangzan101.mika.fork.coding.CodingGitSetup.ensure(service)
+    }
     val basePrompt = SystemPrompt.withLanguage(withGroup, appLang.tag) +
         (codingPrompt?.let { "\n\n$it" } ?: "")
     // 这一轮用了人格:拼出了人格层,或者只改了称呼;两样都没有就不记

@@ -13,33 +13,45 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import com.wangzan101.mika.chat.ConversationSummary
 import com.wangzan101.mika.chat.Project
+import com.wangzan101.mika.fork.coding.CodingFilePicker
 import com.wangzan101.mika.fork.coding.CodingKind
+import com.wangzan101.mika.fork.coding.DeviceFolders
 import com.wangzan101.mika.fork.coding.CodingWorkspace
+import com.wangzan101.mika.fork.coding.DeviceRoot
 import com.wangzan101.mika.settings.McpServerConfig
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaShapes
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * The Code side of the sidebar. It is not a separate page: the chat screen stays the same and only
@@ -76,9 +88,67 @@ fun CodingSidebar(
     val deviceWorkspaces = remember(workspaces, projectById) {
         workspaces.filter { it.kind == CodingKind.DEVICE }.filter { projectById[it.projectId] != null }
     }
-    val openBlocks = remember { mutableStateOf(listOf(DEFAULT_BLOCK, DEVICE_BLOCK, REMOTE_BLOCK)) }
-    val openWorkspaces = remember { mutableStateOf(emptyList<String>()) }
+    // Folded groups and workspaces survive a rotation: they are UI state, not page state.
+    val openBlocks = rememberSaveable(
+        saver = listSaver<androidx.compose.runtime.MutableState<List<String>>, String>(
+            save = { it.value }, restore = { mutableStateOf(it) },
+        ),
+    ) { mutableStateOf(listOf(DEFAULT_BLOCK, DEVICE_BLOCK, REMOTE_BLOCK)) }
+    val openWorkspaces = rememberSaveable(
+        saver = listSaver<androidx.compose.runtime.MutableState<List<String>>, String>(
+            save = { it.value }, restore = { mutableStateOf(it) },
+        ),
+    ) { mutableStateOf(emptyList<String>()) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var creating by remember { mutableStateOf<CreateTarget?>(null) }
+    // Root folder of the device workspaces. No root means the first "+" asks for one.
+    var rootPath by remember { mutableStateOf(DeviceRoot.folder(context)?.path) }
+    var askingRoot by remember { mutableStateOf(false) }
+
+    val rootPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val folder = DeviceRoot.fromTreeUri(context, uri)
+        if (folder == null) {
+            Toast.makeText(context, "Choose a folder on this phone's shared storage.", Toast.LENGTH_LONG).show()
+            return@rememberLauncherForActivityResult
+        }
+        DeviceRoot.set(context, folder.path)
+        rootPath = folder.path
+        Toast.makeText(context, "Root set to ${folder.path}", Toast.LENGTH_LONG).show()
+        creating = CreateTarget(CodingKind.DEVICE, "", "Device workspace")
+    }
+
+    fun startDeviceCreate() {
+        if (rootPath.isNullOrBlank()) askingRoot = true
+        else creating = CreateTarget(CodingKind.DEVICE, "", "Device workspace")
+    }
+
+    // "Add files": pick files from the phone and put them straight into the workspace folder, so
+    // the agent reads them with its normal tools and no message is needed.
+    var pickingFor by remember { mutableStateOf<String?>(null) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        val projectId = pickingFor
+        pickingFor = null
+        if (projectId == null || uris.isEmpty()) return@rememberLauncherForActivityResult
+        val folder = DeviceFolders.root(projectId)
+        if (folder == null) {
+            Toast.makeText(context, "This workspace has no phone folder.", Toast.LENGTH_SHORT).show()
+            return@rememberLauncherForActivityResult
+        }
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching { CodingFilePicker.copy(context.contentResolver, folder, uris) }.getOrNull()
+            }
+            val message = when {
+                result == null -> "Could not add the files."
+                result.added.isEmpty() -> "Could not copy ${result.failed} file(s)."
+                result.failed == 0 -> "Added ${result.added.size} file(s) to ${folder.name}."
+                else -> "Added ${result.added.size} file(s), ${result.failed} failed."
+            }
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        }
+    }
 
     fun toggleBlock(key: String) {
         openBlocks.value = if (key in openBlocks.value) openBlocks.value - key else openBlocks.value + key
@@ -105,9 +175,12 @@ fun CodingSidebar(
         }
     }
 
+    /**
+     * Group header: the title text alone. No folder icon and no box, so the group never reads as a
+     * workspace folder. The whole row folds the group, and the "+" sits at the end.
+     */
     @Composable
     fun BlockHeader(
-        icon: ImageVector,
         title: String,
         subtitle: String,
         open: Boolean,
@@ -116,16 +189,14 @@ fun CodingSidebar(
         onAdd: (() -> Unit)? = null,
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 10.dp).clip(MikaShapes.Chip)
-                .clickable(onClick = onToggle).padding(horizontal = 8.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().padding(start = 6.dp, end = 10.dp, top = 10.dp, bottom = 2.dp)
+                .clip(MikaShapes.Chip).clickable(onClick = onToggle)
+                .padding(start = 10.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Box(Modifier.size(28.dp).clip(RoundedCornerShape(9.dp)).background(c.fill), contentAlignment = Alignment.Center) {
-                Icon(icon, null, Modifier.size(16.dp), tint = c.ink2)
-            }
             Column(Modifier.weight(1f)) {
-                Text(title, style = GroupTitle, color = c.ink)
+                Text(title, style = GroupTitle, color = c.ink2)
                 Text(subtitle, style = MikaType.Hint, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (onAdd != null && addLabel != null) AddButton(addLabel, onAdd)
@@ -155,6 +226,12 @@ fun CodingSidebar(
                 Text(name, style = WorkspaceTitle, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(subtitle, style = MikaType.Hint, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+            if (workspace.kind == CodingKind.DEVICE && workspace.folder.isNotBlank()) {
+                IconAction(MikaIcons.Paperclip, "Add files to $name") {
+                    pickingFor = workspace.projectId
+                    picker.launch(arrayOf("*/*"))
+                }
+            }
             AddButton("New chat in $name") { onNewSession(workspace.projectId) }
         }
     }
@@ -180,7 +257,7 @@ fun CodingSidebar(
     LazyColumn(modifier.fillMaxWidth().testTag("coding-sidebar")) {
         item("block:default") {
             BlockHeader(
-                MikaIcons.Phone, "Device default", "Shared workspace on this phone",
+                "Device default", "Shared workspace on this phone",
                 DEFAULT_BLOCK in openBlocks.value, { toggleBlock(DEFAULT_BLOCK) },
             )
         }
@@ -196,20 +273,23 @@ fun CodingSidebar(
 
         item("block:device") {
             BlockHeader(
-                MikaIcons.Folder, "Device workspaces",
-                if (deviceWorkspaces.isEmpty()) "Folders on this phone" else "${deviceWorkspaces.size} on this phone",
+                "Device workspaces",
+                rootPath ?: "No root folder yet",
                 DEVICE_BLOCK in openBlocks.value, { toggleBlock(DEVICE_BLOCK) },
                 addLabel = "New device workspace",
-                onAdd = { creating = CreateTarget(CodingKind.DEVICE, "", "Device workspace") },
+                onAdd = { startDeviceCreate() },
             )
         }
         if (DEVICE_BLOCK in openBlocks.value) {
+            if (rootPath.isNullOrBlank()) {
+                item("device:root") { NewSessionRow("Set root folder for device workspaces") { askingRoot = true } }
+            }
             if (deviceWorkspaces.isEmpty()) item("device:empty") { Note("No device workspace yet. Tap + to create one.") }
             deviceWorkspaces.forEach { workspace ->
                 val open = workspace.projectId in openWorkspaces.value
                 item("device:${workspace.projectId}") {
-                    WorkspaceRow(workspace, workspace.description.ifBlank {
-                        if (workspace.folder.isNotBlank()) "Phone folder · stays after uninstall" else "Phone sandbox"
+                    WorkspaceRow(workspace, workspace.folder.ifBlank {
+                        workspace.description.ifBlank { "Phone sandbox" }
                     })
                 }
                 if (open) {
@@ -222,7 +302,7 @@ fun CodingSidebar(
 
         item("block:remote") {
             BlockHeader(
-                MikaIcons.Desktop, "Remote computers",
+                "Remote computers",
                 if (computers.isEmpty()) "No paired computer" else "${computers.size} paired",
                 REMOTE_BLOCK in openBlocks.value, { toggleBlock(REMOTE_BLOCK) },
             )
@@ -252,6 +332,14 @@ fun CodingSidebar(
         item("coding:end") { Spacer(Modifier.height(24.dp)) }
     }
 
+    if (askingRoot) {
+        CodingRootDialog(
+            current = rootPath,
+            onDismiss = { askingRoot = false },
+            onChoose = { askingRoot = false; rootPicker.launch(null) },
+        )
+    }
+
     creating?.let { target ->
         CodingProjectDialog(
             targetLabel = target.label,
@@ -271,8 +359,12 @@ private const val DEVICE_BLOCK = "device"
 private const val REMOTE_BLOCK = "remote"
 private const val MAX_SESSIONS = 30
 
-/** Group name: the chat drawer's body size, semibold so the group stands out from its rows. */
-private val GroupTitle = MikaType.BodyStrong.copy(fontSize = 15.sp)
+/**
+ * Group name: a small caps label, so a group reads as a section and not as a workspace folder row.
+ */
+private val GroupTitle = MikaType.Caption.copy(
+    fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp,
+)
 
 /** Workspace name: the same size as a chat project name in the upstream drawer. */
 private val WorkspaceTitle = MikaType.Body.copy(fontSize = 15.sp, letterSpacing = 0.1.sp, fontWeight = FontWeight.Medium)
@@ -290,6 +382,16 @@ private fun AddButton(label: String, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(MikaIcons.Plus, label, Modifier.size(16.dp), tint = MikaTheme.colors.accent)
+    }
+}
+
+@Composable
+private fun IconAction(icon: ImageVector, label: String, onClick: () -> Unit) {
+    Box(
+        Modifier.size(30.dp).clip(CircleShape).clickable(onClickLabel = label, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, label, Modifier.size(16.dp), tint = MikaTheme.colors.ink3)
     }
 }
 

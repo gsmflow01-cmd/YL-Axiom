@@ -17,12 +17,12 @@ Status values: `planned` (not yet written) · `applied` (in the tree) · `remove
 | S6 | `app/build.gradle.kts` | `applicationId` reads the optional `forkAppId` property, default unchanged | `FORK(pc-bridge)` | applied |
 | S7 | `gradle.properties` | one key `forkAppId=com.wangzan101.mika.forkdev` | `FORK(pc-bridge)` | applied |
 | S8 | `app/src/main/java/com/wangzan101/mika/chat/ui/ChatDrawer.kt` | Chat / Code switch under the brand and a `codingSlot` that replaces the chat list (no coding page) | `FORK(pc-bridge)` | applied |
-| S9 | `app/src/main/java/com/wangzan101/mika/chat/ui/ChatWithDrawer.kt` | holds the tab state and builds `codingSlot` from the view model, the workspace store and the paired computers | `FORK(pc-bridge)` | applied |
+| S9 | `app/src/main/java/com/wangzan101/mika/chat/ui/ChatWithDrawer.kt` | holds the tab state and builds `codingSlot` from the view model, the workspace store and the paired computers; a device workspace folder is a child of the picked device root (`DeviceRoot`) | `FORK(pc-bridge)` | applied |
 | S10 | `app/src/main/java/com/wangzan101/mika/ui/MainActivity.kt` | `PairComputer` branch only; the coding route and its two call sites are gone | `FORK(pc-bridge)` | applied |
 | S11 | `app/src/main/java/com/wangzan101/mika/cap/sandbox/SandboxDirs.kt` | optional context, and `workspace(key)` asks `DeviceFolders` first so a device workspace can bind a phone folder | `FORK(coding)` | applied |
-| S12 | `app/src/main/java/com/wangzan101/mika/MikaApp.kt` | startup step: `DeviceFolders.restore` re-lists workspace folders on shared storage | `FORK(coding)` | applied |
+| S12 | `app/src/main/java/com/wangzan101/mika/MikaApp.kt` | startup step: `DeviceFolders.restore` re-lists workspace folders on shared storage; `CodingGitSetup.ensure` writes the sandbox git defaults (name, email, `main`) | `FORK(coding)` | applied |
 | S13 | `app/src/main/java/com/wangzan101/mika/task/TaskRun.kt` | `liveEvents` shows a device workspace path as the real phone folder (`DeviceFolders.displayPath`) | `FORK(coding)` | applied |
-| S14 | `app/src/main/java/com/wangzan101/mika/task/RunPrepStages.kt` | `assemblePrompt` appends the coding system prompt for a Code-tab chat (no prefilled message) | `FORK(coding)` | applied |
+| S14 | `app/src/main/java/com/wangzan101/mika/task/RunPrepStages.kt` | `assemblePrompt` appends the coding system prompt for a Code-tab chat (no prefilled message) and ensures the sandbox git defaults | `FORK(coding)` | applied |
 
 Total: **9 upstream files**, each with a small seam. If a seam grows into a screen, the design is
 wrong — move the logic into a new file under `app/.../fork/` and reduce the seam instead.

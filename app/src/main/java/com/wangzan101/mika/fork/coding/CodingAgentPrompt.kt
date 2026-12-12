@@ -77,6 +77,17 @@ object CodingAgentPrompt {
                 "root ($root) or into another workspace folder: those are not yours. If a path would leave " +
                 "/workspace, stop and use /workspace instead.",
             "- /opt/mika/skills is read-only." + naming,
+            "- Shell: run_command runs one `/bin/sh -lc` command per call. Each call starts in " +
+                "/workspace and keeps no state, so put the `cd` in the same command or use cwd. " +
+                "git, python3, node, npm, curl, zip, unzip and jq are installed.",
+            "- Files: write_file and edit_file make the folders they need. Use run_command only for " +
+                "things those two cannot do (delete, move, run a tool), and prefer edit_file over " +
+                "rewriting a whole file.",
+            "- Git: run `git status --short` before you edit and `git diff --stat` before you report. " +
+                "A new folder is not a repository yet: run `git init -b main` when the task needs " +
+                "history. Commit only when the user asks. Never force push, never `git reset --hard`.",
+            "- Clone, pip and npm need the sandbox network on. If a command says the network is off, " +
+                "tell the user to turn on network for scripts and do the rest that needs none.",
             "- Attach: this phone only. No computer is attached to this workspace, so the pc_* tools " +
                 "do not point here; do not use them for this work.",
         ).joinToString("\n") + clone

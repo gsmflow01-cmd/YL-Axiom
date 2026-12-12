@@ -26,6 +26,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.wangzan101.mika.fork.coding.CodingWorkspaceStore
 import com.wangzan101.mika.fork.coding.DeviceFolders
+import com.wangzan101.mika.fork.coding.DeviceRoot
 import com.wangzan101.mika.fork.coding.GitRepoCheck
 import com.wangzan101.mika.ui.components.MikaDialog
 import com.wangzan101.mika.ui.components.MikaTextField
@@ -158,7 +159,10 @@ fun CodingProjectDialog(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text("Phone folder", style = MikaType.Caption, color = c.ink2)
-                        Text(DeviceFolders.previewPath(name), style = MikaType.Hint, color = c.ink3)
+                        Text(
+                            DeviceFolders.previewPath(name, DeviceRoot.folder(context)),
+                            style = MikaType.Hint, color = c.ink3,
+                        )
                         Text(
                             "This folder is on shared storage, so it stays when you uninstall Mika.",
                             style = MikaType.Hint, color = c.ink3,

@@ -17,6 +17,11 @@ dist/
 # 给 AI 编程助手的本地规则,只留在本机
 CLAUDE.md
 
+# 本地 Agent 的 MCP 配置(里面有访问 token,只留在本机)
+.agents/
+opencode.json
+mcp_servers.json
+
 # Computer CLI build and test artifacts
 __pycache__/
 *.py[cod]

@@ -790,6 +790,8 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             // FORK(coding): re-list the device workspace folders on shared storage (a fresh install has no rows).
             runCatching { com.wangzan101.mika.fork.coding.DeviceFolders.restore(this@MikaApp) }
                 .onFailure { MikaLog.w("MikaCoding", "Could not restore device workspace folders", it) }
+            // FORK(coding): git defaults in the sandbox home, so a commit needs no author prompt.
+            com.wangzan101.mika.fork.coding.CodingGitSetup.ensure(this@MikaApp)
             // 离线语音包:上次没下完的 staging、旧版本、清单里已没有的包
             runCatching {
                 // 和语音目录用同一份存放和清单(见 VoiceModelEnvironment)

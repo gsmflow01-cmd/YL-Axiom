@@ -47,8 +47,12 @@ object DeviceFolders {
     /** `/storage/emulated/0/Mika/workspaces` (the same tree `/sdcard/Mika/workspaces` names). */
     fun base(): File = File(Environment.getExternalStorageDirectory(), "$APP_FOLDER/$WORKSPACES")
 
-    /** The path shown in the form before the folder exists. */
-    fun previewPath(name: String): String = "/sdcard/$APP_FOLDER/$WORKSPACES/${safeName(name)}"
+    /** The path shown in the form before the folder exists. The root folder wins when it is set. */
+    fun previewPath(name: String, root: File? = null): String = if (root != null) {
+        File(root, safeName(name)).path
+    } else {
+        "/sdcard/$APP_FOLDER/$WORKSPACES/${safeName(name)}"
+    }
 
     /** Android 11 and later: the all files switch. Android 10: the read/write permission pair. */
     fun granted(context: Context): Boolean =
@@ -66,8 +70,8 @@ object DeviceFolders {
      * Create the folder for a new workspace. A second workspace with the same name gets `-2`,
      * `-3` and so on; it never writes into a folder it did not make.
      */
-    fun create(name: String): File {
-        val base = base()
+    fun create(name: String, root: File? = null): File {
+        val base = root ?: base()
         base.mkdirs()
         var folder = File(base, safeName(name))
         var suffix = 2
