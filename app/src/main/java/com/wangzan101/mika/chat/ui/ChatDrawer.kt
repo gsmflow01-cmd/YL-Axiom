@@ -1,6 +1,8 @@
 package com.wangzan101.mika.chat.ui
 
 
+import androidx.compose.foundation.layout.Spacer
+import com.wangzan101.mika.ui.components.SquircleShape
 import com.wangzan101.mika.R
 // FORK(ui): visible brand name.
 import com.wangzan101.mika.fork.ui.ForkBrand
@@ -52,6 +54,7 @@ import dev.chrisbanes.haze.hazeSource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.wangzan101.mika.chat.ConversationSearch
 import com.wangzan101.mika.settings.Prerequisites
 import androidx.compose.ui.geometry.Rect
@@ -162,17 +165,21 @@ fun ChatDrawer(
             .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.navigationBars))
             .testTag("drawer"),
     ) {
+        // 刊头:logo 和「Mika」是要看的,不加底,下面留空和功能列表分开;设置是要按的,做成玻璃圆,在底部「新对话」正上方
         Row(
-            Modifier.fillMaxWidth().height(60.dp).padding(start = 22.dp, end = 8.dp),
+            Modifier.fillMaxWidth().height(68.dp).padding(start = DrawerEdge, end = DrawerRowOuter),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            MikaLogo(34.dp, corner = 10.dp)
-            Text(ForkBrand.NAME, Modifier.weight(1f), style = MikaType.Title.copy(fontWeight = WordmarkWeight), color = c.ink) // FORK(ui): display brand
+            MikaLogo(28.dp, shape = SquircleShape)
+            Spacer(Modifier.width(10.dp))
+            // 系统字、中等字重:署名只做一个标记,不抢下面的功能
+            Text(ForkBrand.NAME, style = MikaType.Title.copy(fontSize = 20.sp, fontWeight = WordmarkWeight), color = c.ink) // FORK(ui): display brand
+            Spacer(Modifier.weight(1f))
             // 多选从长按菜单进;进去以后这里换成「取消」,返回键同样能退出
             if (selecting) HeaderAction(stringResource(R.string.cancel), "drawer-select-cancel", c.ink2, onExitSelect)
-            else SettingsButton(dot = aboutDot || !readiness(check).second, onClick = onSettings)
+            else SettingsButton(haze, dot = aboutDot || !readiness(check).second, onClick = onSettings)
         }
+        Spacer(Modifier.height(10.dp))
         if (codingSlot != null) { // FORK(pc-bridge): Chat / Code switch
             com.wangzan101.mika.fork.ui.CodingModeSwitch(
                 code = codeMode,

@@ -22,6 +22,20 @@ import com.wangzan101.mika.ui.theme.MikaShapes
 internal const val MENU_IN_MS = 200
 internal const val MENU_OUT_MS = 140
 internal val DrawerWidth = 360.dp
+// FORK(ui): ported from upstream 91d033a9d so the ported drawer pieces share one set of sizes.
+internal val DrawerEdge = 24.dp
+internal val DrawerTextLine = 60.dp
+/** 图标列宽度;图标放在 [DrawerEdge] 起的这一列里,文字从 [DrawerTextLine] 起。 */
+internal val DrawerIconColumn = 20.dp
+internal val DrawerIconGap = DrawerTextLine - DrawerEdge - DrawerIconColumn
+/** 列表框离左右边;搜索框和设置/新对话玻璃块的外沿和它对齐。 */
+internal val DrawerRowOuter = 12.dp
+internal val DrawerRowInner = DrawerEdge - DrawerRowOuter
+internal val DrawerRowHeight = 36.dp
+internal val DrawerNavRowHeight = 40.dp
+internal val DrawerSectionTop = 24.dp
+internal val DrawerBottomHeight = 48.dp
+internal val ProjectRowIndent = DrawerTextLine - DrawerEdge
 
 /** 卡片先纵向缩短,轮廓在屏幕上仍保持圆弧,不把上下角压成椭圆。 */
 internal class DrawerCardShape(private val progress: Float) : Shape {
