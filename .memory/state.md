@@ -44,6 +44,16 @@ phone setup guide, permissions page, sidebar and settings rewrites, channels, ca
 reasons: [`docs/fork/upstream-picks.md`](../docs/fork/upstream-picks.md). The prompt-size golden was
 regenerated for our tree; that is the only upstream golden touched.
 
+**Code sidebar (2026-12-14, after the picks).** Three groups now work the same way: **Sandbox**
+(workspaces whose folder is Mika's app storage — no permission, no computer), **Device workspaces**
+(shared-storage folder under the picked root) and **Remote** (paired computers). Each group has a
+`+` that opens the empty / clone-from-git form; a sandbox workspace is a `CodingKind.DEVICE` row with
+an empty `folder`, so the sandbox binds the project's own folder. The fold state of every group and
+workspace is saved in prefs (`CodingSidebarState`, `mika_fork_coding` / `sidebar_blocks`,
+`sidebar_workspaces`), so it survives an app restart. The paperclip "Add files" button is gone from
+the rows. The Explorer entry needs a real phone folder, so a sandbox workspace does not show it.
+Built and installed; the screens were not looked at.
+
 **PC bridge / Workspace-Coding addon** — Phase 1 complete. **Coding is no longer a page**: `Route.Coding` and `CodingRoute.kt` are gone; the sidebar has a **Chat | Code** switch (`ChatDrawer` + `CodingSidebar`). Code tab groups: **Device default** (shared phone workspace, no project), **Device workspaces** (projects with their own phone sandbox folder — work with no computer), **Remote** (one block per paired computer). Each group folds, each workspace folds into its session list, and a `+` opens `CodingProjectDialog` with two tabs: Empty (name + optional description) and Clone from Git (URL, name filled from URL and editable). A clone does not run in the dialog: the chat hint tells the agent to run `git clone --depth 1 <url> .` in `/workspace` (git is in the runtime package list). Workspace metadata (`CodingKind`, computer id, description, git URL) lives in `files/coding/coding-v1.json` (`CodingWorkspaceStore`), not in the upstream project file. Group headers are text only (small caps title + fold chevron, no folder icon or box), so a group never reads as a workspace folder. **Device workspaces have one root folder** (`DeviceRoot`, prefs `mika_fork_coding` / `device_root`): the first `+` opens `CodingRootDialog`, which explains the step and opens the system folder picker (`OpenDocumentTree`). The picked tree URI becomes a real path (`<volume>:<path>` → `/storage/emulated/0/<path>`), and every later workspace is created as a child of that root. Without a root, workspaces fall back to `/sdcard/Mika/workspaces`. Phase 2 code complete (fork files + seams S4/S5 + Settings). `ForkFeatures.pcBridge` is now **true** (2026-12-09, so the pairing screen is reachable on a real device); the APK is installed on the test phone as `com.wangzan101.mika.forkdev`. The phone leg is now proven over Wi-Fi (2026-12-09): the companion listed the phone's tools and ran a real task end to end. The in-app pairing screen is not yet clicked through.
 **Clone from Git (2026-12-14, proven on the phone):** two faults stopped the first clone into a phone
 workspace folder. (1) `DeviceFolders.create` writes `.mika-workspace.json`, and `git clone … .` refuses

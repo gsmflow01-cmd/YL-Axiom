@@ -538,8 +538,11 @@ fun ChatScreen(
                                 onGit = ({ openGitScreen = true }).takeIf {
                                     codingWorkspace?.kind == com.wangzan101.mika.fork.coding.CodingKind.DEVICE
                                 },
+                                // FORK(coding): the Explorer reads a real folder, so a sandbox workspace
+                                // (no phone folder) does not offer it.
                                 onExplorer = ({ openExplorerScreen = true }).takeIf {
-                                    codingWorkspace?.kind == com.wangzan101.mika.fork.coding.CodingKind.DEVICE
+                                    codingWorkspace?.kind == com.wangzan101.mika.fork.coding.CodingKind.DEVICE &&
+                                        codingWorkspace?.folder?.isNotBlank() == true
                                 },
                                 bare = true,
                             )

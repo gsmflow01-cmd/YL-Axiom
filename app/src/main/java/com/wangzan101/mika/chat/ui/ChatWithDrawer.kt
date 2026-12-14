@@ -472,10 +472,11 @@ fun ChatWithDrawer(
                             } },
                             // FORK(coding): a Code chat opens empty; the coding system prompt carries the workspace.
                             onNewSession = { pid -> close { newCodingChat(vm, context, pid); onRegularChat() } },
-                            onCreate = create@{ name, kind, computerId, description, gitUrl, onLog ->
+                            onCreate = create@{ name, kind, computerId, sandbox, description, gitUrl, onLog ->
                                 // FORK(coding): a device workspace gets a phone folder, so the code stays
-                                // after the app is uninstalled (shared storage is not removed).
-                                val folder = if (kind == com.wangzan101.mika.fork.coding.CodingKind.DEVICE) {
+                                // after the app is uninstalled (shared storage is not removed). A sandbox
+                                // workspace keeps the project's own folder in Mika's app storage.
+                                val folder = if (kind == com.wangzan101.mika.fork.coding.CodingKind.DEVICE && !sandbox) {
                                     if (!com.wangzan101.mika.fork.coding.DeviceFolders.granted(context)) {
                                         return@create "Turn on All files access first, so the workspace folder stays on the phone."
                                     }

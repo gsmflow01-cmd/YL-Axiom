@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -19,15 +20,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.listSaver
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -39,34 +36,31 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import com.wangzan101.mika.chat.ConversationSummary
 import com.wangzan101.mika.chat.Project
-import com.wangzan101.mika.fork.coding.CodingFilePicker
 import com.wangzan101.mika.fork.coding.CodingKind
 import com.wangzan101.mika.fork.coding.DeviceFolders
-import com.wangzan101.mika.fork.coding.CodingWorkspace
 import com.wangzan101.mika.fork.coding.DeviceRoot
+import com.wangzan101.mika.fork.coding.CodingWorkspace
 import com.wangzan101.mika.settings.McpServerConfig
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaShapes
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * The Code side of the sidebar. It is not a separate page: the chat screen stays the same and only
- * the list changes. Three groups, top to bottom:
+ * the list changes. Three groups, top to bottom, and every group works the same way — a "+" that
+ * opens the empty / clone-from-git form, workspace rows, and one new-chat button per workspace:
  *
- * - **Device default** — the shared workspace on this phone. It always exists; a new chat here
- *   works in the conversation's own folder. No project, no computer.
- * - **Device workspaces** — chat projects created from this tab. Each one has its own folder in the
- *   phone sandbox, so coding works with no paired computer.
+ * - **Sandbox** — workspaces whose folder is the app's own sandbox. They always work, need no
+ *   permission and no computer. This is the first group, so a new user can code at once.
+ * - **Device workspaces** — workspaces with a folder on this phone's shared storage, under the root
+ *   folder the user picked. The code stays after an uninstall.
  * - **Remote** — one block per paired computer, with the workspaces created for it. Those chats use
  *   the `pc_*` tools of that computer.
  *
- * Every group folds, every workspace folds into its own session list, and each group has its own
- * "+" button that opens the empty / clone-from-git form. Type sizes match the chat drawer: group
- * and workspace names use the body size, sessions use the conversation title size.
+ * The fold state of the groups and of each workspace is saved ([CodingSidebarState]), so it comes
+ * back after the app restarts. Type sizes match the chat drawer: group and workspace names use the
+ * body size, sessions use the conversation title size.
  */
 @Composable
 fun CodingSidebar(
@@ -76,31 +70,29 @@ fun CodingSidebar(
     computers: List<McpServerConfig>,
     onOpenSession: (String) -> Unit,
     onNewSession: (projectId: String?) -> Unit,
-    onCreate: suspend (name: String, kind: CodingKind, computerId: String, description: String, gitUrl: String, onLog: (String) -> Unit) -> String?,
+    onCreate: suspend (name: String, kind: CodingKind, computerId: String, sandbox: Boolean, description: String, gitUrl: String, onLog: (String) -> Unit) -> String?,
     modifier: Modifier = Modifier,
 ) {
     val c = MikaTheme.colors
+    val context = LocalContext.current
     val projectById = remember(projects) { projects.associateBy { it.id } }
     val active = remember(sessions) { sessions.filter { it.archivedAt == null } }
     val ungrouped = remember(active) {
         active.filter { it.projectId == null }.sortedByDescending { it.updatedAt }
     }
-    val deviceWorkspaces = remember(workspaces, projectById) {
-        workspaces.filter { it.kind == CodingKind.DEVICE }.filter { projectById[it.projectId] != null }
+    // A workspace row without its project is not shown: the project is what the chat opens into.
+    val known = remember(workspaces, projectById) { workspaces.filter { projectById[it.projectId] != null } }
+    // Sandbox workspaces keep the project's own app-storage folder (empty `folder`); device
+    // workspaces have a real folder on shared storage.
+    val sandboxWorkspaces = remember(known) {
+        known.filter { it.kind == CodingKind.DEVICE && it.folder.isBlank() }
     }
-    // Folded groups and workspaces survive a rotation: they are UI state, not page state.
-    val openBlocks = rememberSaveable(
-        saver = listSaver<androidx.compose.runtime.MutableState<List<String>>, String>(
-            save = { it.value }, restore = { mutableStateOf(it) },
-        ),
-    ) { mutableStateOf(listOf(DEFAULT_BLOCK, DEVICE_BLOCK, REMOTE_BLOCK)) }
-    val openWorkspaces = rememberSaveable(
-        saver = listSaver<androidx.compose.runtime.MutableState<List<String>>, String>(
-            save = { it.value }, restore = { mutableStateOf(it) },
-        ),
-    ) { mutableStateOf(emptyList<String>()) }
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+    val deviceWorkspaces = remember(known) {
+        known.filter { it.kind == CodingKind.DEVICE && it.folder.isNotBlank() }
+    }
+    // Folded groups and workspaces are saved, so they survive an app restart as well as a rotation.
+    var openBlocks by remember { mutableStateOf(CodingSidebarState.blocks(context, DEFAULT_BLOCKS)) }
+    var openWorkspaces by remember { mutableStateOf(CodingSidebarState.workspaces(context)) }
     var creating by remember { mutableStateOf<CreateTarget?>(null) }
     // Root folder of the device workspaces. No root means the first "+" asks for one.
     var rootPath by remember { mutableStateOf(DeviceRoot.folder(context)?.path) }
@@ -126,38 +118,14 @@ fun CodingSidebar(
         else creating = CreateTarget(CodingKind.DEVICE, "", "Device workspace")
     }
 
-    // "Add files": pick files from the phone and put them straight into the workspace folder, so
-    // the agent reads them with its normal tools and no message is needed.
-    var pickingFor by remember { mutableStateOf<String?>(null) }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-        val projectId = pickingFor
-        pickingFor = null
-        if (projectId == null || uris.isEmpty()) return@rememberLauncherForActivityResult
-        val folder = DeviceFolders.root(projectId)
-        if (folder == null) {
-            Toast.makeText(context, "This workspace has no phone folder.", Toast.LENGTH_SHORT).show()
-            return@rememberLauncherForActivityResult
-        }
-        scope.launch {
-            val result = withContext(Dispatchers.IO) {
-                runCatching { CodingFilePicker.copy(context.contentResolver, folder, uris) }.getOrNull()
-            }
-            val message = when {
-                result == null -> "Could not add the files."
-                result.added.isEmpty() -> "Could not copy ${result.failed} file(s)."
-                result.failed == 0 -> "Added ${result.added.size} file(s) to ${folder.name}."
-                else -> "Added ${result.added.size} file(s), ${result.failed} failed."
-            }
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-        }
-    }
-
     fun toggleBlock(key: String) {
-        openBlocks.value = if (key in openBlocks.value) openBlocks.value - key else openBlocks.value + key
+        openBlocks = if (key in openBlocks) openBlocks - key else openBlocks + key
+        CodingSidebarState.setBlocks(context, openBlocks)
     }
 
     fun toggleWorkspace(key: String) {
-        openWorkspaces.value = if (key in openWorkspaces.value) openWorkspaces.value - key else openWorkspaces.value + key
+        openWorkspaces = if (key in openWorkspaces) openWorkspaces - key else openWorkspaces + key
+        CodingSidebarState.setWorkspaces(context, openWorkspaces)
     }
 
     fun sessionsOf(projectId: String) =
@@ -243,12 +211,6 @@ fun CodingSidebar(
                     Text("Git", style = MikaType.Hint, color = c.ink2)
                 }
             }
-            if (workspace.kind == CodingKind.DEVICE && workspace.folder.isNotBlank()) {
-                IconAction(MikaIcons.Paperclip, "Add files to $name") {
-                    pickingFor = workspace.projectId
-                    picker.launch(arrayOf("*/*"))
-                }
-            }
             AddButton("New chat in $name") { onNewSession(workspace.projectId) }
         }
     }
@@ -271,53 +233,63 @@ fun CodingSidebar(
         }
     }
 
+    /** A workspace row plus its session list when it is unfolded. */
+    fun LazyListScope.WorkspaceBlock(workspace: CodingWorkspace, subtitle: String, keyPrefix: String) {
+        val open = workspace.projectId in openWorkspaces
+        item("$keyPrefix:${workspace.projectId}") { WorkspaceRow(workspace, subtitle) }
+        if (open) {
+            val rows = sessionsOf(workspace.projectId)
+            if (rows.isEmpty()) item("$keyPrefix:empty:${workspace.projectId}") { Note("No chat yet in this workspace.") }
+            items(rows.size, key = { "$keyPrefix:${workspace.projectId}:${rows[it].id}" }) { index ->
+                SessionRow(rows[index])
+            }
+        }
+    }
+
     gitFor?.let { id ->
         GitSheet(id, projectById[id]?.name ?: "workspace", onDismiss = { gitFor = null })
     }
 
     LazyColumn(modifier.fillMaxWidth().testTag("coding-sidebar")) {
-        item("block:default") {
+        item("block:sandbox") {
             BlockHeader(
-                "Device default", "Shared workspace on this phone",
-                DEFAULT_BLOCK in openBlocks.value, { toggleBlock(DEFAULT_BLOCK) },
+                "Sandbox", "Workspaces in Mika's own storage",
+                SANDBOX_BLOCK in openBlocks, { toggleBlock(SANDBOX_BLOCK) },
+                addLabel = "New sandbox workspace",
+                onAdd = { creating = CreateTarget(CodingKind.DEVICE, "", "Sandbox", sandbox = true) },
             )
         }
-        if (DEFAULT_BLOCK in openBlocks.value) {
+        if (SANDBOX_BLOCK in openBlocks) {
+            if (sandboxWorkspaces.isEmpty()) item("sandbox:empty") { Note("No sandbox workspace yet. Tap + to create one.") }
+            sandboxWorkspaces.forEach { workspace ->
+                WorkspaceBlock(workspace, "Mika app storage", "sandbox")
+            }
+            // A plain Code chat with no project still works: it uses the shared sandbox folder.
             item("default:new") {
-                NewSessionRow("New chat in the default workspace") { onNewSession(null) }
+                NewSessionRow("New chat without a workspace") { onNewSession(null) }
             }
             if (ungrouped.isEmpty()) {
-                item("default:empty") { Note("No chat yet in the default workspace.") }
+                item("sandbox:none") { Note("No chat yet outside a workspace.") }
             }
-            items(ungrouped.size, key = { "default:${ungrouped[it].id}" }) { index -> SessionRow(ungrouped[index]) }
+            items(ungrouped.size, key = { "sandbox:${ungrouped[it].id}" }) { index -> SessionRow(ungrouped[index]) }
         }
 
         item("block:device") {
             BlockHeader(
                 "Device workspaces",
                 rootPath ?: "No root folder yet",
-                DEVICE_BLOCK in openBlocks.value, { toggleBlock(DEVICE_BLOCK) },
+                DEVICE_BLOCK in openBlocks, { toggleBlock(DEVICE_BLOCK) },
                 addLabel = "New device workspace",
                 onAdd = { startDeviceCreate() },
             )
         }
-        if (DEVICE_BLOCK in openBlocks.value) {
+        if (DEVICE_BLOCK in openBlocks) {
             if (rootPath.isNullOrBlank()) {
                 item("device:root") { NewSessionRow("Set root folder for device workspaces") { askingRoot = true } }
             }
             if (deviceWorkspaces.isEmpty()) item("device:empty") { Note("No device workspace yet. Tap + to create one.") }
             deviceWorkspaces.forEach { workspace ->
-                val open = workspace.projectId in openWorkspaces.value
-                item("device:${workspace.projectId}") {
-                    WorkspaceRow(workspace, workspace.folder.ifBlank {
-                        workspace.description.ifBlank { "Phone sandbox" }
-                    })
-                }
-                if (open) {
-                    val rows = sessionsOf(workspace.projectId)
-                    if (rows.isEmpty()) item("device:empty:${workspace.projectId}") { Note("No chat yet in this workspace.") }
-                    items(rows.size, key = { "ds:${workspace.projectId}:${rows[it].id}" }) { index -> SessionRow(rows[index]) }
-                }
+                WorkspaceBlock(workspace, workspace.folder.ifBlank { workspace.description.ifBlank { "Phone storage" } }, "device")
             }
         }
 
@@ -325,12 +297,12 @@ fun CodingSidebar(
             BlockHeader(
                 "Remote computers",
                 if (computers.isEmpty()) "No paired computer" else "${computers.size} paired",
-                REMOTE_BLOCK in openBlocks.value, { toggleBlock(REMOTE_BLOCK) },
+                REMOTE_BLOCK in openBlocks, { toggleBlock(REMOTE_BLOCK) },
             )
         }
-        if (REMOTE_BLOCK in openBlocks.value) {
+        if (REMOTE_BLOCK in openBlocks) {
             if (computers.isEmpty()) {
-                item("remote:none") { Note("Pair a computer in Settings > Computers. Device workspaces work without one.") }
+                item("remote:none") { Note("Pair a computer in Settings > Computers. Sandbox workspaces work without one.") }
             }
             computers.forEach { server ->
                 item("remote:${server.id}:head") { ComputerHeader(server) }
@@ -338,15 +310,7 @@ fun CodingSidebar(
                     .filter { projectById[it.projectId] != null }
                 if (rows.isEmpty()) item("remote:empty:${server.id}") { Note("No workspace yet on this computer.") }
                 rows.forEach { workspace ->
-                    val open = workspace.projectId in openWorkspaces.value
-                    item("remote:${server.id}:${workspace.projectId}") {
-                        WorkspaceRow(workspace, workspace.description.ifBlank { server.name })
-                    }
-                    if (open) {
-                        val list = sessionsOf(workspace.projectId)
-                        if (list.isEmpty()) item("remote:empty:${server.id}:${workspace.projectId}") { Note("No chat yet in this workspace.") }
-                        items(list.size, key = { "rs:${workspace.projectId}:${list[it].id}" }) { index -> SessionRow(list[index]) }
-                    }
+                    WorkspaceBlock(workspace, workspace.description.ifBlank { server.name }, "remote:${server.id}")
                 }
             }
         }
@@ -365,9 +329,10 @@ fun CodingSidebar(
         CodingProjectDialog(
             targetLabel = target.label,
             remote = target.kind == CodingKind.REMOTE,
+            sandbox = target.sandbox,
             onDismiss = { creating = null },
             onCreate = { name, description, gitUrl, onLog ->
-                val error = onCreate(name, target.kind, target.computerId, description, gitUrl, onLog)
+                val error = onCreate(name, target.kind, target.computerId, target.sandbox, description, gitUrl, onLog)
                 if (error == null) creating = null
                 error
             },
@@ -375,9 +340,10 @@ fun CodingSidebar(
     }
 }
 
-private const val DEFAULT_BLOCK = "default"
+private const val SANDBOX_BLOCK = "sandbox"
 private const val DEVICE_BLOCK = "device"
 private const val REMOTE_BLOCK = "remote"
+private val DEFAULT_BLOCKS = listOf(SANDBOX_BLOCK, DEVICE_BLOCK, REMOTE_BLOCK)
 private const val MAX_SESSIONS = 30
 
 /**
@@ -393,7 +359,13 @@ private val WorkspaceTitle = MikaType.Body.copy(fontSize = 15.sp, letterSpacing 
 /** Session title: the same size as a conversation title in the upstream drawer. */
 private val SessionTitle = MikaType.Body.copy(fontSize = 15.sp, letterSpacing = 0.1.sp)
 
-private data class CreateTarget(val kind: CodingKind, val computerId: String, val label: String)
+/** FORK(coding): [sandbox] is a workspace whose folder is Mika's app storage, not shared storage. */
+private data class CreateTarget(
+    val kind: CodingKind,
+    val computerId: String,
+    val label: String,
+    val sandbox: Boolean = false,
+)
 
 @Composable
 private fun AddButton(label: String, onClick: () -> Unit) {
@@ -403,16 +375,6 @@ private fun AddButton(label: String, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(MikaIcons.Plus, label, Modifier.size(16.dp), tint = MikaTheme.colors.accent)
-    }
-}
-
-@Composable
-private fun IconAction(icon: ImageVector, label: String, onClick: () -> Unit) {
-    Box(
-        Modifier.size(30.dp).clip(CircleShape).clickable(onClickLabel = label, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, label, Modifier.size(16.dp), tint = MikaTheme.colors.ink3)
     }
 }
 

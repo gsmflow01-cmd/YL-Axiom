@@ -37,7 +37,7 @@ object CodingAgentPrompt {
         val computer = workspace?.computerId?.takeIf { it.isNotBlank() }
             ?.let { id -> app.pairComputers.store.servers.value.firstOrNull { it.id == id }?.name }
         return section(
-            workspaceName = workspace?.name ?: "Device default",
+            workspaceName = workspace?.name ?: "Sandbox",
             description = workspace?.description.orEmpty(),
             gitUrl = workspace?.gitUrl.orEmpty(),
             folder = if (remote) "" else workspace?.folder.orEmpty(),

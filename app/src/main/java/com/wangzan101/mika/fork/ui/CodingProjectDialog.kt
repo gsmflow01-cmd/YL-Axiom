@@ -47,6 +47,9 @@ import kotlinx.coroutines.launch
  *   checks the repository, makes the workspace, and clones into it before the dialog closes. A
  *   small log shows the clone as it runs, so nothing is left for the first chat message to do.
  *
+ * A **sandbox** workspace ([sandbox]) is the same form without the phone-folder part: its folder is
+ * Mika's own app storage, so it needs no permission and no root folder.
+ *
  * Everything uses the app's own parts: [MikaDialog], [MikaTextField], [SegmentedControl] and the
  * dialog action row. [onCreate] returns an error message, or null when the workspace was created.
  */
@@ -54,6 +57,7 @@ import kotlinx.coroutines.launch
 fun CodingProjectDialog(
     targetLabel: String,
     remote: Boolean,
+    sandbox: Boolean = false,
     onDismiss: () -> Unit,
     onCreate: suspend (name: String, description: String, gitUrl: String, onLog: (String) -> Unit) -> String?,
 ) {
@@ -86,7 +90,7 @@ fun CodingProjectDialog(
             else -> null
         }
         if (error != null) return
-        if (!remote && !granted) {
+        if (!remote && !sandbox && !granted) {
             error = "Turn on All files access first, so the workspace folder stays on the phone."
             return
         }
@@ -171,7 +175,7 @@ fun CodingProjectDialog(
                     enabled = !checking,
                     modifier = Modifier.fillMaxWidth().testTag("coding-project-description"),
                 )
-                if (!remote) {
+                if (!remote && !sandbox) {
                     Column(
                         Modifier.fillMaxWidth().clip(MikaShapes.Chip).background(c.fill).padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -199,12 +203,13 @@ fun CodingProjectDialog(
                 }
                 Text(
                     when {
-                        tab == 1 -> if (remote) {
-                            "Only GitHub repositories. The phone checks the repository first. The chat then asks the agent to create the workspace on the computer and to run git clone there."
-                        } else {
-                            "Only GitHub repositories. The phone checks the repository, makes the workspace and clones into it before the dialog closes."
+                        tab == 1 -> when {
+                            remote -> "Only GitHub repositories. The phone checks the repository first. The chat then asks the agent to create the workspace on the computer and to run git clone there."
+                            sandbox -> "Only GitHub repositories. The phone checks the repository and clones it into Mika's app storage before the dialog closes."
+                            else -> "Only GitHub repositories. The phone checks the repository, makes the workspace and clones into it before the dialog closes."
                         }
                         remote -> "The chat asks the agent to create this workspace on the paired computer."
+                        sandbox -> "The workspace gets its own folder in Mika's app storage. No permission and no computer are needed."
                         else -> "The workspace gets its own folder on this phone. No computer is needed."
                     },
                     style = MikaType.Caption, color = c.ink3,
