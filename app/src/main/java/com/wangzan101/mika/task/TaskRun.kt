@@ -486,14 +486,11 @@ class TaskRun(
         override fun event(e: RunEvent) {
             when {
                 e is RunEvent.Activity -> synchronized(service.taskState.shownLock) {
-                    // FORK(coding): a workspace shows its real folder, not /workspace/... — the phone
-                    // folder for a device workspace, the app-storage project folder for a sandbox one.
-                    com.wangzan101.mika.fork.coding.DeviceFolders.attach(service)
-                    val projectId = (service.applicationContext as? com.wangzan101.mika.MikaApp)
-                        ?.workspaceResolver?.projectIdOf(conversationId)
+                    // FORK(coding): a workspace shows its real folder, not /workspace/... — the folder
+                    // of the resolved workspace key, so the path is never hardcoded here.
                     val shown = e.copy(
                         target = e.target?.let {
-                            com.wangzan101.mika.fork.coding.DeviceFolders.displayPath(service, projectId, it)
+                            com.wangzan101.mika.fork.coding.WorkspacePaths.real(service, conversationId, it)
                         },
                     )
                     val n = synchronized(runState.activityLog) { runState.activityLog += shown; runState.activityLog.size }

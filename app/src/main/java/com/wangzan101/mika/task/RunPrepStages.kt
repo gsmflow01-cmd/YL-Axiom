@@ -85,7 +85,9 @@ internal suspend fun TaskRun.assembleRecord(a: RunAssembly): RunRecord {
     val trace = record?.takeIf { traceTicket != null }?.let { run ->
         resources.acquire(Dispatchers.IO, traces.store::finish) { traces.start(traceTicket, run.runId) }
     }
-    return RunRecord(sink, trace)
+    // FORK(coding): the record keeps the real workspace folder in every activity target, so the run
+    // report shows the same path as the Explorer and Git (see WorkspacePaths).
+    return RunRecord(com.wangzan101.mika.fork.coding.WorkspacePaths.sink(sink, service, conversationId), trace)
 }
 
 internal suspend fun TaskRun.assembleMemory(m: RunModels, ph: RunPhone): RunMemory {

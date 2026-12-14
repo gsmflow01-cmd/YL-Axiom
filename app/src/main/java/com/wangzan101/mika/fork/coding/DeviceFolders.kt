@@ -152,19 +152,14 @@ object DeviceFolders {
      * and not `/workspace/...`.
      */
     fun displayPath(context: Context?, projectId: String?, path: String): String {
-        val rel = when {
-            path == "/workspace" -> ""
-            path.startsWith("/workspace/") -> path.removePrefix("/workspace/")
-            else -> return path
-        }
         val id = projectId?.takeIf { it.isNotBlank() } ?: return path
         val folder = root(id) ?: context?.let {
             runCatching {
                 com.wangzan101.mika.cap.sandbox.SandboxDirs(it)
                     .workspace(com.wangzan101.mika.cap.sandbox.WorkspaceKey.Project(id))
             }.getOrNull()
-        } ?: return path
-        return if (rel.isEmpty()) folder.path else File(folder, rel).path
+        }
+        return WorkspacePaths.map(folder, path)
     }
 
     /** Load the rows saved in [CodingWorkspaceStore] once per process. */

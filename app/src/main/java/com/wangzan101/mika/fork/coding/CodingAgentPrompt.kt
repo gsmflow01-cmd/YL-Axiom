@@ -37,16 +37,10 @@ object CodingAgentPrompt {
         val computer = workspace?.computerId?.takeIf { it.isNotBlank() }
             ?.let { id -> app.pairComputers.store.servers.value.firstOrNull { it.id == id }?.name }
         val folder = if (remote) "" else workspace?.folder.orEmpty()
-        // A workspace with no phone folder is a sandbox workspace: its real folder is the project's
-        // folder in Mika's app storage, and the agent must write that path, not /workspace/...
-        val realFolder = if (remote) "" else folder.ifEmpty {
-            workspace?.projectId?.let { id ->
-                runCatching {
-                    com.wangzan101.mika.cap.sandbox.SandboxDirs(context)
-                        .workspace(com.wangzan101.mika.cap.sandbox.WorkspaceKey.Project(id)).path
-                }.getOrNull()
-            }.orEmpty()
-        }
+        // The real folder comes from the workspace group that the sandbox binds at /workspace: the
+        // phone folder for a device workspace, the project or conversation folder in app storage
+        // otherwise. Nothing here is hardcoded, and the agent must write this path, not /workspace/...
+        val realFolder = if (remote) "" else WorkspacePaths.rootOf(context, conversationId)?.path.orEmpty()
         return section(
             workspaceName = workspace?.name ?: "Sandbox",
             description = workspace?.description.orEmpty(),
@@ -95,7 +89,8 @@ object CodingAgentPrompt {
         val root = if (!shared) "Mika's app storage" else "/sdcard/${DeviceFolders.APP_FOLDER}/${DeviceFolders.WORKSPACES}"
         val naming = if (realFolder.isEmpty()) "" else
             "\n- Tool calls take sandbox paths (/workspace/src/app.ts). In your replies, TODO items and " +
-                "summaries write the real path ($realFolder/src/app.ts), so the user can find the file."
+                "summaries write the real path ($realFolder/src/app.ts), so the user can find the file. " +
+                "Never write /workspace in a reply: the user sees the real folder."
         // The repository is cloned when the workspace is made (see the Code tab), so the first
         // message finds files and a working tree, not an empty folder.
         val clone = if (gitUrl.isBlank()) {
@@ -112,7 +107,8 @@ object CodingAgentPrompt {
                 "/workspace, stop and use /workspace instead.",
             "- /opt/mika/skills is read-only." + naming,
             "- Shell: run_command runs one `/bin/sh -lc` command per call. Each call starts in " +
-                "/workspace and keeps no state, so put the `cd` in the same command or use cwd. " +
+                "/workspace" + (if (realFolder.isEmpty()) "" else " (the real folder $realFolder)") +
+                " and keeps no state, so put the `cd` in the same command or use cwd. " +
                 "git, python3, node, npm, curl, zip, unzip and jq are installed.",
             "- Files: write_file and edit_file make the folders they need. Use run_command only for " +
                 "things those two cannot do (delete, move, run a tool), and prefer edit_file over " +
