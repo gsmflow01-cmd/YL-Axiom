@@ -51,6 +51,9 @@ internal fun ChatMoreMenu(
     onTasks: () -> Unit,
     onCallSettings: () -> Unit,
     onExport: (() -> Unit)? = null,
+    // FORK(coding): the code-chat screens for a device workspace.
+    onGit: (() -> Unit)? = null,
+    onExplorer: (() -> Unit)? = null,
     /** 放在顶栏共用的玻璃块里:只画图标,不自带底。 */
     bare: Boolean = false,
 ) {
@@ -74,6 +77,9 @@ internal fun ChatMoreMenu(
             MenuRow(R.string.voicecall_records, MikaIcons.Clock, "chat-menu-records") { open = false; onRecords() }
             MenuRow(R.string.chat_menu_tasks, MikaIcons.ListChecks, "chat-menu-tasks") { open = false; onTasks() }
             MenuRow(R.string.voicecall_settings, MikaIcons.Handset, "chat-menu-call-settings") { open = false; onCallSettings() }
+            // FORK(coding): Git and Explorer open as full screens, only inside a code workspace.
+            onGit?.let { git -> MenuRow("GitHub", MikaIcons.Code, "chat-menu-git") { open = false; git() } }
+            onExplorer?.let { explorer -> MenuRow("Explorer", MikaIcons.Folder, "chat-menu-explorer") { open = false; explorer() } }
             onExport?.let { export -> MenuRow(R.string.export_conversation, MikaIcons.Share, "chat-menu-export") { open = false; export() } }
         }
     }
@@ -106,6 +112,17 @@ internal fun TopBarIcon(
             )
         }
     }
+}
+
+// FORK(coding): the same row with a plain string, for names that have no string resource.
+@Composable
+private fun MenuRow(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, tag: String, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(text) },
+        leadingIcon = { Icon(icon, null, Modifier.size(18.dp)) },
+        onClick = onClick,
+        modifier = Modifier.testTag(tag),
+    )
 }
 
 @Composable

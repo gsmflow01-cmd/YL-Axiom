@@ -8,6 +8,7 @@ import com.wangzan101.mika.core.screen.observation.Place
 import com.wangzan101.mika.core.prompt.Prompts
 import com.wangzan101.mika.core.tool.AgentTool
 import com.wangzan101.mika.core.tool.Args
+import com.wangzan101.mika.core.action.Risk as ApprovalRisk // FORK(git): approval risk for a git command
 import com.wangzan101.mika.core.tool.Concurrency
 import com.wangzan101.mika.core.tool.EvidenceLog
 import com.wangzan101.mika.core.tool.Risk
@@ -68,6 +69,10 @@ internal object RunCommand : SandboxTool {
         ), listOf("command"))
 
     override suspend fun execute(a: Args, ctx: ToolContext) = ctx.sandboxRunner!!.run { ws, _ -> runCommand(a, ws, ctx.callId, ctx.sub, ctx.tools) }
+    // FORK(git): `git push`/`git pull` leave this phone and `reset --hard`/`clean -f` cannot be undone, so
+    // those commands ask first even though the tool itself only writes the workspace (plan 2026-12-12).
+    override fun approvalRisk(args: JsonObject): ApprovalRisk? =
+        com.wangzan101.mika.core.fork.git.GitShellPolicy.riskOf((args["command"] as? JsonPrimitive)?.contentOrNull.orEmpty())
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext) = o.argStr("command")
     override fun observations(o: JsonObject, r: ToolExecution, log: EvidenceLog) =
         // 命令是助手自己写的:放在来处里,不当证据;输出里原样是命令里的字的行(echo 回显)也不算

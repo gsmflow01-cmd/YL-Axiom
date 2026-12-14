@@ -45,8 +45,17 @@ Plan these serve: `docs/design/plans/2026-12-08-pc-bridge-and-fork-layer.md`.
       box and send button are still coordinates. Not run on a device yet.
 - [ ] `[coding]` A device workspace cannot use an arbitrary phone folder as its root: the sandbox
       binds no `/storage`. Fix needs a sandbox bind of granted folders (SAF), then a folder picker.
-- [ ] `[coding]` Clone-from-Git is a hint the agent runs (`git clone --depth 1 <url> .`), not a
-      create-time action. Decide whether to run it directly and show progress in the dialog.
+- [x] `[coding]` Clone-from-Git at create: `ChatWithDrawer` clones before the chat, rolls the
+      folder/project/row back on failure, and `CodingProjectDialog` shows `coding-clone-log`.
+      Fixed 2026-12-14: the marker file and `--link2symlink` (DELTA S27) were the two faults; the
+      user then cloned a real repo by hand in the app and it worked.
+- [x] `[coding]` Git / Explorer as full screens: `CodingFullScreen` + `CodingExplorerScreen`
+      (`fork/ui/CodingScreens.kt`), `GitSheet(fullScreen = true)`, and two ⋯ menu rows in a code
+      chat (`chat-menu-git`, `chat-menu-explorer`). Built only; not looked at on a device yet.
+- [x] `[coding]` Conflict hand-off: `GitSheet` shows `ConflictCard` and "Ask Mika to fix the
+      conflict" sends the prompt into the open chat; `pull` now runs with `--rebase --autostash`.
+- [x] `[ui]` `MikaDialog` now uses the app surface/radius/insets instead of the Material dialog
+      box, so every form (new workspace, Git, rename) shares one look.
 - [ ] `[coding]` Delete a coding workspace from the Code tab: the upstream project menu deletes the
       project and folder, but the `CodingWorkspaceStore` row stays. Remove the row on project delete.
 - [ ] `[i18n]` The Code tab strings are English literals (`CodingSidebar`, `CodingProjectDialog`).
@@ -59,8 +68,41 @@ Plan these serve: `docs/design/plans/2026-12-08-pc-bridge-and-fork-layer.md`.
 - [ ] `[test]` Wire `CodingPrompt.TEXT` into the agent system prompt, then the hint is not typed
       text but a real instruction; `test_coding_flow.py` stays valid either way.
 
+## Next — Git / GitHub (plan 2026-12-12)
+
+Plan: `docs/design/plans/2026-12-12-git-github-login.md`. Seams S15–S18 are `planned` in `DELTA.md`.
+
+- [x] `[git]` Written (backend): `core/fork/git/` — `GitStatusParser`, `GitShellPolicy`, `GitPlan` + 21 tests.
+- [x] `[git]` Written (app): `GitLoginStore` (KeyCipher), `GitHubApi` (verify, device flow, PR), `AndroidGit`
+      (status/diff/log/commit/push via the sandbox, askpass deleted after every push), `GitSheet` panel,
+      `Git` row in each device workspace.
+- [x] `[git]` Permission seam S19: `run_command` asks for `git push`/`pull`/`fetch`, refuses-by-ask for
+      force push, `reset --hard`, `clean -f`, `branch -D`.
+- [ ] `[git]` Device-code login has no UI yet: `GitHubApi.startDeviceFlow`/`pollDeviceFlow` exist, the
+      panel only offers a PAT, and `client_id` is not in `BuildConfig`.
+- [x] `[git]` Wired into the agent: `core/fork/git/GitTools.kt` (`git_status`, `git_diff`, `git_log`,
+      `git_show`, `git_branch`, `git_commit`, `git_switch`, `git_push`, `git_pull`) over `GitPort`,
+      `GitCapability` + one row in `TaskTools.kt` (S16) and one argument in `RunToolStage.kt` (S20).
+      `git_push`/`git_pull` ask every time; the sandbox port adds the login for those two calls only.
+      Still behind `ForkFeatures.git`, **currently false**: flip it to `true` to test on the phone.
+      Not run on a device yet.
+- [ ] `[git]` The `git_*` tools are not in `allTools()`, so `knownTools()` and run-record scoring do
+      not know them, and their descriptions are inline English, not `prompts/tools/*.md` (adding a
+      file there changes the `prompt-surface/sizes.txt` golden, which fork rules forbid).
+- [ ] `[git]` Branch flow is a button in the panel; it is not yet automatic at task start
+      (`RunPrepStages` seam).
+- [ ] `[git]` Remote PC workspaces have no Git panel (`pc_shell_run` only).
+- [ ] `[git]` PR helper exists (`GitHubApi.openPullRequest`) but no UI calls it.
+- [ ] `[test]` No device run: the sandbox needs ARM64 (WSA x86_64 cannot run PRoot). `:app:compileDebugKotlin`
+      is the only check so far; the panel was never opened and no push was ever attempted.
+- [ ] `[plan]` Answer the six open questions in §14 of the plan (client_id, panel placement, default
+      checkpoint on/off, remote git, multiple remotes, fine-grained scope check).
+
 ## Backlog / ideas
 
+- [ ] `[coding]` Recorded idea only: **fastshell** (Rust in-process shell) as a fallback backend for
+      devices where PRoot cannot run (x86_64/WSA, low space, failed install). Review, sizes, limits
+      and why it is not a PRoot replacement: `docs/fork/idea-fastshell.md`. Not scheduled.
 - [ ] `[test]` Implement `ForkDeltaTest` (markers ↔ `docs/fork/DELTA.md` both directions) when the
       first seam lands — it is meaningless while everything is `planned`.
 - [ ] `[docs]` Read `docs/dev/roadmap.md` fully and align this list with the maintainers' roadmap.

@@ -56,7 +56,13 @@ object ProcRunner {
         if (pty && ptySizePath != null) addAll(listOf("--pty-size", ptySizePath.path))
         add("--")
         add(dirs.lib("libproot.so").path)
-        addAll(listOf("--kill-on-exit", "--link2symlink", "-0", "-r", dirs.rootfs.path))
+        add("--kill-on-exit")
+        // FORK(coding): PRoot's --link2symlink fakes hard links with symlinks. A phone workspace
+        // folder is on shared storage, which has no symlinks, so the fake link leaves git without
+        // its temp file ("unable to write file .git/objects/...: No such file or directory").
+        // Keep real link() there; the app's own file system supports it, so the flag stays.
+        if (workspace.path.startsWith(dirs.root.path)) add("--link2symlink")
+        addAll(listOf("-0", "-r", dirs.rootfs.path))
         addAll(devices)
         addAll(listOf("-b", "/proc", "-b", "/sys"))
         for (s in standIns) addAll(listOf("-b", "${File(dirs.procStandIns, s).path}:/proc/$s"))

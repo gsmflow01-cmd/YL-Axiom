@@ -28,6 +28,7 @@ import com.wangzan101.mika.fork.coding.CodingWorkspaceStore
 import com.wangzan101.mika.fork.coding.DeviceFolders
 import com.wangzan101.mika.fork.coding.DeviceRoot
 import com.wangzan101.mika.fork.coding.GitRepoCheck
+import com.wangzan101.mika.fork.git.GitHubApi
 import com.wangzan101.mika.ui.components.MikaDialog
 import com.wangzan101.mika.ui.components.MikaTextField
 import com.wangzan101.mika.ui.components.SegmentedControl
@@ -41,9 +42,10 @@ import kotlinx.coroutines.launch
  *
  * - **Empty folder** — a name and an optional description. The workspace starts with an empty
  *   folder.
- * - **Clone from Git** — the repository URL and the project name filled from it. The name stays
- *   editable, so a long repository URL can still give a short name. On create, the phone asks the
- *   Git host whether the repository exists; a missing repository stops the create with a message.
+ * - **Clone from Git** — a GitHub repository URL and the project name filled from it. The name
+ *   stays editable, so a long repository URL can still give a short name. On create, the phone
+ *   checks the repository, makes the workspace, and clones into it before the dialog closes. A
+ *   small log shows the clone as it runs, so nothing is left for the first chat message to do.
  *
  * Everything uses the app's own parts: [MikaDialog], [MikaTextField], [SegmentedControl] and the
  * dialog action row. [onCreate] returns an error message, or null when the workspace was created.
@@ -53,7 +55,7 @@ fun CodingProjectDialog(
     targetLabel: String,
     remote: Boolean,
     onDismiss: () -> Unit,
-    onCreate: (name: String, description: String, gitUrl: String) -> String?,
+    onCreate: suspend (name: String, description: String, gitUrl: String, onLog: (String) -> Unit) -> String?,
 ) {
     val c = MikaTheme.colors
     val scope = rememberCoroutineScope()
@@ -68,6 +70,8 @@ fun CodingProjectDialog(
     var nameEdited by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var checking by remember { mutableStateOf(false) }
+    // Mini log of the clone, so the user sees it work and sees where it stopped.
+    var logs by remember { mutableStateOf<List<String>>(emptyList()) }
 
     fun submit() {
         if (checking) return
@@ -78,6 +82,7 @@ fun CodingProjectDialog(
             trimmed.length > 80 -> "Name is too long"
             tab == 1 && url.isEmpty() -> "Git URL is required"
             tab == 1 && !CodingWorkspaceStore.isValidGitUrl(url) -> "Use a full Git URL, for example https://github.com/you/repo.git"
+            tab == 1 && GitHubApi.cloneUrl(url) == null -> "Use a GitHub repository, for example https://github.com/you/repo"
             else -> null
         }
         if (error != null) return
@@ -85,21 +90,34 @@ fun CodingProjectDialog(
             error = "Turn on All files access first, so the workspace folder stays on the phone."
             return
         }
-        if (tab == 0) {
-            error = onCreate(trimmed, description, "")
-            return
-        }
-        // Clone tab: ask the host first, so a typo does not create an empty workspace.
         checking = true
         error = null
+        logs = emptyList()
         scope.launch {
-            val result = GitRepoCheck.check(url)
-            checking = false
-            when (result) {
-                GitRepoCheck.Result.Exists -> error = onCreate(trimmed, description, url)
-                GitRepoCheck.Result.NotFound ->
-                    error = "No repository found at this URL. Check the spelling, and make sure the repository is public."
-                is GitRepoCheck.Result.Problem -> error = result.message
+            try {
+                if (tab == 1) {
+                    // Ask the host first, so a typo does not create an empty workspace.
+                    logs = listOf("Checking the repository…")
+                    when (val result = GitRepoCheck.check(url)) {
+                        GitRepoCheck.Result.Exists -> Unit
+                        GitRepoCheck.Result.NotFound -> {
+                            error = "No repository found at this URL. Check the spelling, and make sure the repository is public."
+                            return@launch
+                        }
+                        is GitRepoCheck.Result.Problem -> {
+                            error = result.message
+                            return@launch
+                        }
+                    }
+                }
+                error = onCreate(trimmed, description, if (tab == 1) url else "") { line ->
+                    logs = (logs + line.trim()).takeLast(6)
+                }
+            } catch (e: Throwable) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                error = e.message ?: "Could not create the workspace."
+            } finally {
+                checking = false
             }
         }
     }
@@ -182,21 +200,30 @@ fun CodingProjectDialog(
                 Text(
                     when {
                         tab == 1 -> if (remote) {
-                            "The phone checks the repository first. The chat then asks the agent to create the workspace on the computer and to run git clone there."
+                            "Only GitHub repositories. The phone checks the repository first. The chat then asks the agent to create the workspace on the computer and to run git clone there."
                         } else {
-                            "The phone checks the repository first. The chat then starts empty and the agent runs git clone in the workspace (git is in the sandbox)."
+                            "Only GitHub repositories. The phone checks the repository, makes the workspace and clones into it before the dialog closes."
                         }
                         remote -> "The chat asks the agent to create this workspace on the paired computer."
                         else -> "The workspace gets its own folder on this phone. No computer is needed."
                     },
                     style = MikaType.Caption, color = c.ink3,
                 )
+                if (logs.isNotEmpty()) {
+                    Text(logs.joinToString("\n"), style = MikaType.Hint, color = c.ink3, modifier = Modifier.testTag("coding-clone-log"))
+                }
                 error?.let { Text(it, style = MikaType.Caption, color = c.bad) }
             }
         },
         confirmButton = {
             TextButton({ submit() }, Modifier.testTag("coding-project-create"), enabled = !checking) {
-                Text(if (checking) "Checking repository…" else "Create")
+                Text(
+                    when {
+                        !checking -> "Create"
+                        tab == 1 -> "Cloning…"
+                        else -> "Creating…"
+                    },
+                )
             }
         },
         dismissButton = { TextButton(onDismiss, enabled = !checking) { Text("Cancel") } },

@@ -76,7 +76,7 @@ fun CodingSidebar(
     computers: List<McpServerConfig>,
     onOpenSession: (String) -> Unit,
     onNewSession: (projectId: String?) -> Unit,
-    onCreate: (name: String, kind: CodingKind, computerId: String, description: String, gitUrl: String) -> String?,
+    onCreate: suspend (name: String, kind: CodingKind, computerId: String, description: String, gitUrl: String, onLog: (String) -> Unit) -> String?,
     modifier: Modifier = Modifier,
 ) {
     val c = MikaTheme.colors
@@ -105,6 +105,8 @@ fun CodingSidebar(
     // Root folder of the device workspaces. No root means the first "+" asks for one.
     var rootPath by remember { mutableStateOf(DeviceRoot.folder(context)?.path) }
     var askingRoot by remember { mutableStateOf(false) }
+    // 打开中面板的工作区项目编号;null 时面板不显示。
+    var gitFor by remember { mutableStateOf<String?>(null) }
 
     val rootPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -226,6 +228,21 @@ fun CodingSidebar(
                 Text(name, style = WorkspaceTitle, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(subtitle, style = MikaType.Hint, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+            if (workspace.kind == CodingKind.DEVICE) {
+                // FORK(git): the Git panel entry for a device workspace (S17); a chip, not bare text,
+                // so it reads as a button.
+                Row(
+                    Modifier.clip(MikaShapes.Pill).background(c.fill)
+                        .clickable { gitFor = workspace.projectId }
+                        .padding(start = 8.dp, end = 9.dp, top = 3.dp, bottom = 3.dp)
+                        .testTag("coding-git-open"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(MikaIcons.Code, null, Modifier.size(11.dp), tint = c.ink2)
+                    Text("Git", style = MikaType.Hint, color = c.ink2)
+                }
+            }
             if (workspace.kind == CodingKind.DEVICE && workspace.folder.isNotBlank()) {
                 IconAction(MikaIcons.Paperclip, "Add files to $name") {
                     pickingFor = workspace.projectId
@@ -252,6 +269,10 @@ fun CodingSidebar(
                 creating = CreateTarget(CodingKind.REMOTE, server.id, server.name)
             }
         }
+    }
+
+    gitFor?.let { id ->
+        GitSheet(id, projectById[id]?.name ?: "workspace", onDismiss = { gitFor = null })
     }
 
     LazyColumn(modifier.fillMaxWidth().testTag("coding-sidebar")) {
@@ -345,8 +366,8 @@ fun CodingSidebar(
             targetLabel = target.label,
             remote = target.kind == CodingKind.REMOTE,
             onDismiss = { creating = null },
-            onCreate = { name, description, gitUrl ->
-                val error = onCreate(name, target.kind, target.computerId, description, gitUrl)
+            onCreate = { name, description, gitUrl, onLog ->
+                val error = onCreate(name, target.kind, target.computerId, description, gitUrl, onLog)
                 if (error == null) creating = null
                 error
             },

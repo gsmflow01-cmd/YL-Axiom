@@ -28,6 +28,14 @@ android {
         // 关于页版本号后的 Beta 标记;出正式版时改成 false
         buildConfigField("boolean", "BETA", "true")
         buildConfigField("boolean", "ADB_LOGS", "false")
+        // FORK(git): GitHub OAuth app for the device-code login. Set it in gradle.properties
+        // (`githubClientId=...`) or in the environment (`MIKA_GITHUB_CLIENT_ID`); empty hides that
+        // login method and the token method stays.
+        buildConfigField(
+            "String", "GITHUB_CLIENT_ID",
+            "\"" + (providers.gradleProperty("githubClientId").orNull
+                ?: providers.environmentVariable("MIKA_GITHUB_CLIENT_ID").orNull ?: "") + "\"",
+        )
     }
 
     // 沙箱程序只有 arm64 版本(jniLibs/arm64-v8a);APK 不限 ABI,别的设备照常安装、显示「此设备不支持沙箱」。

@@ -174,6 +174,15 @@ fun ChatScreen(
     val ui by vm.ui.collectAsState()
     val projects by vm.projects.collectAsState()
     val currentProject = remember(projects, ui.projectId) { ui.projectId?.let { pid -> projects.firstOrNull { it.id == pid } } }
+    // FORK(coding): the workspace behind this chat, so the ⋯ menu can open its Git and file screens.
+    val codingContext = androidx.compose.ui.platform.LocalContext.current
+    val codingWorkspace = remember(currentProject?.id) {
+        currentProject?.id?.let {
+            com.wangzan101.mika.fork.coding.CodingWorkspaceStore(java.io.File(codingContext.filesDir, "coding")).get(it)
+        }
+    }
+    var openGitScreen by remember { mutableStateOf(false) }
+    var openExplorerScreen by remember { mutableStateOf(false) }
     var deviceBrowserConversation by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(ui.conversationId, deviceBrowserConversation) {
         if (deviceBrowserConversation != null && deviceBrowserConversation != vm.ui.value.conversationId) deviceBrowserConversation = null
@@ -525,9 +534,35 @@ fun ChatScreen(
                                 onTasks = { showTasks = true },
                                 onCallSettings = openCallSettings,
                                 onExport = { showExport = true }.takeIf { ui.conversationId != null && ui.exchanges.isNotEmpty() },
+                                // FORK(coding): only a device workspace has a folder on this phone.
+                                onGit = ({ openGitScreen = true }).takeIf {
+                                    codingWorkspace?.kind == com.wangzan101.mika.fork.coding.CodingKind.DEVICE
+                                },
+                                onExplorer = ({ openExplorerScreen = true }).takeIf {
+                                    codingWorkspace?.kind == com.wangzan101.mika.fork.coding.CodingKind.DEVICE
+                                },
                                 bare = true,
                             )
                         }
+                    }
+                }
+                // FORK(coding): the Git and Explorer screens open over this chat.
+                codingWorkspace?.let { workspace ->
+                    if (openGitScreen) {
+                        com.wangzan101.mika.fork.ui.GitSheet(
+                            workspace.projectId,
+                            workspace.name,
+                            { openGitScreen = false },
+                            fullScreen = true,
+                            onAskAgent = { text -> vm.send(text, check) },
+                        )
+                    }
+                    if (openExplorerScreen) {
+                        com.wangzan101.mika.fork.ui.CodingExplorerScreen(
+                            workspace.folder,
+                            workspace.name,
+                            { openExplorerScreen = false },
+                        )
                     }
                 }
                 if (currentProject != null) {

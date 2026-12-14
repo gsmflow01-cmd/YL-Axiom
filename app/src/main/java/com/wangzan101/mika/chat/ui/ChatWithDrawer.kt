@@ -472,7 +472,7 @@ fun ChatWithDrawer(
                             } },
                             // FORK(coding): a Code chat opens empty; the coding system prompt carries the workspace.
                             onNewSession = { pid -> close { newCodingChat(vm, context, pid); onRegularChat() } },
-                            onCreate = create@{ name, kind, computerId, description, gitUrl ->
+                            onCreate = create@{ name, kind, computerId, description, gitUrl, onLog ->
                                 // FORK(coding): a device workspace gets a phone folder, so the code stays
                                 // after the app is uninstalled (shared storage is not removed).
                                 val folder = if (kind == com.wangzan101.mika.fork.coding.CodingKind.DEVICE) {
@@ -495,6 +495,23 @@ fun ChatWithDrawer(
                                 } else {
                                     codingStore?.create(project.id, project.name, kind, computerId, description, gitUrl, folder?.path.orEmpty())
                                     folder?.let { com.wangzan101.mika.fork.coding.DeviceFolders.remember(project.id, it.path) }
+                                    // FORK(git): clone now, not in the first chat. A failed clone takes the
+                                    // new empty workspace back, so the user sees the reason and nothing
+                                    // half-made stays behind.
+                                    if (kind == com.wangzan101.mika.fork.coding.CodingKind.DEVICE && gitUrl.isNotBlank()) {
+                                        val login = com.wangzan101.mika.fork.git.GitLoginStore(java.io.File(context.filesDir, "coding")).default()
+                                        val token = login?.let { com.wangzan101.mika.fork.git.GitLoginStore(java.io.File(context.filesDir, "coding")).token(it.id) }
+                                        val wire = com.wangzan101.mika.cap.sandbox.WorkspaceKey.Project(project.id).wire
+                                        val run = com.wangzan101.mika.fork.git.AndroidGit(context).clone(wire, gitUrl, token) { line -> onLog(line) }
+                                        if (!run.ok) {
+                                            folder?.deleteRecursively()
+                                            codingStore?.delete(project.id)
+                                            vm.deleteProject(project.id)
+                                            return@create run.note.ifBlank {
+                                                run.output.lineSequence().lastOrNull() ?: "git clone failed."
+                                            }
+                                        }
+                                    }
                                     // FORK(coding): no prefilled message; the new chat gets the coding system prompt.
                                     close { newCodingChat(vm, context, project.id); onRegularChat() }
                                     null

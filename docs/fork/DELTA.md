@@ -23,6 +23,23 @@ Status values: `planned` (not yet written) · `applied` (in the tree) · `remove
 | S12 | `app/src/main/java/com/wangzan101/mika/MikaApp.kt` | startup step: `DeviceFolders.restore` re-lists workspace folders on shared storage; `CodingGitSetup.ensure` writes the sandbox git defaults (name, email, `main`) | `FORK(coding)` | applied |
 | S13 | `app/src/main/java/com/wangzan101/mika/task/TaskRun.kt` | `liveEvents` shows a device workspace path as the real phone folder (`DeviceFolders.displayPath`) | `FORK(coding)` | applied |
 | S14 | `app/src/main/java/com/wangzan101/mika/task/RunPrepStages.kt` | `assemblePrompt` appends the coding system prompt for a Code-tab chat (no prefilled message) and ensures the sandbox git defaults | `FORK(coding)` | applied |
+| S15 | `app/src/main/java/com/wangzan101/mika/task/OriginCapabilities.kt` | one row: a Code-tab run gets the `git_*` tool group | `FORK(git)` | planned |
+| S16 | `core/src/main/kotlin/com/wangzan101/mika/core/assembly/TaskTools.kt` | one parameter `git: GitPort?` and one provider row: register the fork `git_*` group (null keeps it out) | `FORK(git)` | applied |
+| S17 | `app/src/main/java/com/wangzan101/mika/chat/ui/ChatWithDrawer.kt` | one line: the Git panel entry for a Code conversation | `FORK(git)` | removed — the entry is a chip in `fork/ui/CodingSidebar.kt`, a fork file; upstream keeps no edit |
+| S18 | `app/src/main/java/com/wangzan101/mika/MikaApp.kt` | lazy delegates `gitLogins` and `gitBindings` (fork stores) | `FORK(git)` | removed — the panel builds `GitLoginStore` from `context.filesDir` itself; a device workspace needs no extra store |
+| S19 | `core/src/main/kotlin/com/wangzan101/mika/core/cap/sandbox/SandboxGroup.kt` | `RunCommand.approvalRisk(args)`: a `git push`/`pull` asks, a force push or `reset --hard` is irreversible (`GitShellPolicy`) | `FORK(git)` | applied |
+| S20 | `app/src/main/java/com/wangzan101/mika/task/RunToolStage.kt` | one argument: `git = CodingGitTools.port(...)`, so only a Code-tab chat gets the group | `FORK(git)` | applied |
+| S21 | `app/src/main/java/com/wangzan101/mika/ui/components/Dialog.kt` | container only: app surface, radius and insets in place of the Material dialog box; same parameters, so every form changes at once | `FORK(ui)` | applied |
+| S22 | `app/src/main/java/com/wangzan101/mika/chat/ui/ChatMoreMenu.kt` | two optional rows, GitHub and Explorer, plus a plain-string `MenuRow`; both are null unless a code workspace is open | `FORK(coding)` | applied |
+| S23 | `app/src/main/java/com/wangzan101/mika/chat/ui/ChatScreen.kt` | reads the workspace behind the chat and hosts the two full screens over it (three small spots) | `FORK(coding)` | applied |
+| S24 | `app/src/main/java/com/wangzan101/mika/fork/git/GitHubApi.kt` | two read-only list calls, `listPullRequests` and `listIssues`, plus the raw body on `Reply`; no existing call changes shape | `FORK(coding)` | applied |
+| S25 | `app/src/main/java/com/wangzan101/mika/fork/ui/GitSheet.kt` | the repo half is now tabbed (Changes, Branches, History, Pull requests, Issues) and draws the diff with `GitDiffView`; git calls and login state are unchanged | `FORK(coding)` | applied |
+| S26 | `app/src/main/java/com/wangzan101/mika/fork/ui/CodingScreens.kt` | keeps only the full-screen shell and the round close button; the Explorer moved to `CodingExplorer.kt` | `FORK(coding)` | applied |
+| S27 | `app/src/main/java/com/wangzan101/mika/cap/sandbox/ProcRunner.kt` | `--link2symlink` only for a workspace inside the app sandbox: a phone folder (shared storage) has no symlinks, and the emulated `link()` lost git's object files ("unable to write file .git/objects/…: No such file or directory") | `FORK(coding)` | applied |
+
+Note: S15 is not needed. The gate is "this conversation is a Code-tab chat" (`CodingGitTools`), not
+the run origin, so `OriginCapabilities` keeps its table. The capability is also dropped by the
+assembler for child, condition-check and guest runs, which only allow `web`, `sandbox` and `miniapp`.
 
 Total: **9 upstream files**, each with a small seam. If a seam grows into a screen, the design is
 wrong — move the logic into a new file under `app/.../fork/` and reduce the seam instead.

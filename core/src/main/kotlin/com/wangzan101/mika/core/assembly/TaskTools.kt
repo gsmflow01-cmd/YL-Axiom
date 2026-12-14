@@ -203,6 +203,8 @@ fun toolDispatcher(
     miniapps: com.wangzan101.mika.core.miniapp.MiniAppPort? = null,
     /** 下载别人分享的技能;给了才提供 skill_import。 */
     skillFetch: com.wangzan101.mika.core.learn.skills.SkillFetch? = null,
+    /** FORK(git): 工作区的 git 工具;为空时不装这一组(计划 2026-12-12,G2)。 */
+    git: com.wangzan101.mika.core.fork.git.GitPort? = null,
 ): ToolDispatcher {
     val attendedUi = runSpec.provenance.origin == RunOrigin.Ui && runSpec.provenance.attendance != Attendance.Unattended
     val helper = deviceFiles?.takeIf { attendedUi && (runSpec.capabilities == null || DEVICE_FILES in runSpec.capabilities) }
@@ -291,6 +293,13 @@ fun toolDispatcher(
         object : CapabilityProvider {
             override val id = "plugin"
             override fun open(spec: RunSpec) = PluginCapability(pluginTools.map { PluginScriptTool(it, runner, pluginArgsDir) })
+        }
+    }
+    // FORK(git): one row for the fork `git_*` group; no port means it is not assembled.
+    ) + listOfNotNull(git?.let { port ->
+        object : CapabilityProvider {
+            override val id = com.wangzan101.mika.core.fork.git.GIT
+            override fun open(spec: RunSpec) = com.wangzan101.mika.core.fork.git.GitCapability(port)
         }
     }) + mcpServers.map(::McpClientProvider)
     return RunAssembler(providers).assemble(runSpec, config, stableRefs, FORMER_PREFIX, RENAMED, RETIRED, MOVED)

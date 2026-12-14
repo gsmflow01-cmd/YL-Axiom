@@ -1,6 +1,6 @@
 # State
 
-**Last updated:** 2026-12-12 (session 17 — group headers are text-only, device workspaces get a picked root folder; coding is a Code tab of the chat sidebar, not a page)
+**Last updated:** 2026-12-14 (session 18 — clone from Git works again in a phone workspace folder; two faults fixed, a device test guards them, and the user cloned by hand in the app)
 **Updated by:** build session. Phase 1 (PC serves its workspaces) is complete and committed.
 
 Rewritten each session — this is a snapshot, not history. History: [`log/`](log/).
@@ -33,6 +33,17 @@ It points here, so the two must stay consistent.
 ## Active work
 
 **PC bridge / Workspace-Coding addon** — Phase 1 complete. **Coding is no longer a page**: `Route.Coding` and `CodingRoute.kt` are gone; the sidebar has a **Chat | Code** switch (`ChatDrawer` + `CodingSidebar`). Code tab groups: **Device default** (shared phone workspace, no project), **Device workspaces** (projects with their own phone sandbox folder — work with no computer), **Remote** (one block per paired computer). Each group folds, each workspace folds into its session list, and a `+` opens `CodingProjectDialog` with two tabs: Empty (name + optional description) and Clone from Git (URL, name filled from URL and editable). A clone does not run in the dialog: the chat hint tells the agent to run `git clone --depth 1 <url> .` in `/workspace` (git is in the runtime package list). Workspace metadata (`CodingKind`, computer id, description, git URL) lives in `files/coding/coding-v1.json` (`CodingWorkspaceStore`), not in the upstream project file. Group headers are text only (small caps title + fold chevron, no folder icon or box), so a group never reads as a workspace folder. **Device workspaces have one root folder** (`DeviceRoot`, prefs `mika_fork_coding` / `device_root`): the first `+` opens `CodingRootDialog`, which explains the step and opens the system folder picker (`OpenDocumentTree`). The picked tree URI becomes a real path (`<volume>:<path>` → `/storage/emulated/0/<path>`), and every later workspace is created as a child of that root. Without a root, workspaces fall back to `/sdcard/Mika/workspaces`. Phase 2 code complete (fork files + seams S4/S5 + Settings). `ForkFeatures.pcBridge` is now **true** (2026-12-09, so the pairing screen is reachable on a real device); the APK is installed on the test phone as `com.wangzan101.mika.forkdev`. The phone leg is now proven over Wi-Fi (2026-12-09): the companion listed the phone's tools and ran a real task end to end. The in-app pairing screen is not yet clicked through.
+**Clone from Git (2026-12-14, proven on the phone):** two faults stopped the first clone into a phone
+workspace folder. (1) `DeviceFolders.create` writes `.mika-workspace.json`, and `git clone … .` refuses
+a target with any file — `AndroidGit.clone` now hides the marker for the call (`DeviceFolders.hideMarker`
+/ `restoreMarker`) and adds it to `.git/info/exclude` after a good clone, so `git status` stays clean.
+(2) PRoot's `--link2symlink` faked `link()` with a symlink on shared storage, where symlinks are
+refused: git lost its temp files ("unable to write file .git/objects/…: No such file or directory").
+`ProcRunner.argv` now passes the flag only for a workspace inside `files/sandbox` (DELTA S27).
+`app/src/androidTest/.../fork/git/CloneProbeDeviceTest.kt` covers both folder kinds (2 tests, OK on the
+phone: branch `master`, `dirty=false`). The dialog path is confirmed too: the user made a workspace
+with **Clone from Git** by hand in the app on the phone and it worked. Driving that form with
+`adb input text` stays unreliable (the Compose URL field duplicated and reordered text).
 - Plan: `docs/design/plans/2026-12-08-pc-bridge-and-fork-layer.md`
 - Fork policy: `docs/fork/README.md` · Ledger: `docs/fork/DELTA.md` (still 5 planned seams; none landed)
 - `companions/mika-pc/` is a runnable loopback/LAN MCP server: `mcp_http.py` (modern `2026-07-28` and

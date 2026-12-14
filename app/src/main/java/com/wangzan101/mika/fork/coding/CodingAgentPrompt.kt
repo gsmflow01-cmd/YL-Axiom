@@ -16,6 +16,17 @@ import com.wangzan101.mika.MikaApp
  * of telling the agent to connect one.
  */
 object CodingAgentPrompt {
+    /**
+     * True when [conversationId] started in the Code tab: it has a stored workspace, or the default
+     * device workspace marked the chat. Also gates the `git_*` tools (see `CodingGitTools`).
+     */
+    fun isCoding(context: Context, conversationId: String): Boolean {
+        if (conversationId.isBlank()) return false
+        val app = context.applicationContext as? MikaApp ?: return false
+        val projectId = app.workspaceResolver.projectIdOf(conversationId)
+        return app.codingWorkspaces.get(projectId) != null || CodingSessions.isMarked(context, conversationId)
+    }
+
     /** The section for [conversationId], or null when this is not a coding conversation. */
     fun forConversation(context: Context, conversationId: String): String? {
         val app = context.applicationContext as? MikaApp ?: return null
@@ -65,11 +76,14 @@ object CodingAgentPrompt {
         val naming = if (folder.isEmpty()) "" else
             "\n- Tool calls take sandbox paths (/workspace/src/app.ts). In your replies, TODO items and " +
                 "summaries write the phone path ($folder/src/app.ts), so the user can find the file."
+        // The repository is cloned when the workspace is made (see the Code tab), so the first
+        // message finds files and a working tree, not an empty folder.
         val clone = if (gitUrl.isBlank()) {
             "\n- An empty folder at the start is normal."
         } else {
-            "\n- The folder starts empty. Clone the repository once with `git clone --depth 1 $gitUrl .` " +
-                "in /workspace, then list the files."
+            "\n- The repository $gitUrl was cloned into /workspace when the workspace was made, " +
+                "so a working tree and `.git` are already there. Run `git status` and `git log --oneline -5` " +
+                "to see where it is before you change anything; do not clone again."
         }
         return "### Workspace\n" + listOf(
             place,

@@ -191,6 +191,8 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         workspacePath = web?.let { { p: String -> sandbox.uploadCheck(workspaceKey, p) } },
         // 同项目对话共用 p:<projectId>,其余按对话隔离
         sandbox = sandbox, workspace = { workspaceKey.wire },
+        // FORK(git): a Code-tab chat gets the structured git_* tools over the same sandbox workspace.
+        git = com.wangzan101.mika.fork.coding.CodingGitTools.port(service, sandbox, workspaceKey.wire, conversationId),
         sandboxBudgetMs = sandboxBudgetMs,
         deviceFiles = if (deviceImports != null && FeatureFlags.get(service).deviceFiles()) {
             AndroidDeviceFiles(phoneServices.hub, com.wangzan101.mika.settings.DeviceDirectoryStore.get(service), deviceImports)

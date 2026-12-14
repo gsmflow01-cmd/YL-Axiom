@@ -110,6 +110,39 @@ object DeviceFolders {
     fun root(projectId: String): File? = roots[projectId]?.takeIf { it.isDirectory }
 
     /**
+     * FORK(coding): `git clone` refuses a target that is not empty, and every workspace folder
+     * carries [MARKER]. Take the marker out for the clone; [restoreMarker] puts it back. Returns the
+     * marker text, or null when there is nothing to hide.
+     */
+    fun hideMarker(projectId: String): String? = runCatching {
+        val file = root(projectId)?.let { File(it, MARKER) } ?: return@runCatching null
+        if (!file.isFile) return@runCatching null
+        val text = file.readText()
+        if (file.delete()) text else null
+    }.getOrNull()
+
+    /** Write the marker hidden by [hideMarker] back into the folder. */
+    fun restoreMarker(projectId: String, text: String?) {
+        if (text == null) return
+        runCatching { root(projectId)?.let { File(it, MARKER).writeText(text) } }
+    }
+
+    /**
+     * FORK(coding): keep the marker out of a repository cloned into the folder. It goes into
+     * `.git/info/exclude`, so the status stays clean and the repo's own `.gitignore` is left alone.
+     */
+    fun excludeMarkerFromGit(projectId: String) {
+        runCatching {
+            val folder = root(projectId) ?: return@runCatching
+            val exclude = File(folder, ".git/info/exclude")
+            if (!exclude.isFile) return@runCatching
+            val text = exclude.readText()
+            if (text.lineSequence().any { it.trim() == MARKER }) return@runCatching
+            exclude.appendText((if (text.isEmpty() || text.endsWith("\n")) "" else "\n") + MARKER + "\n")
+        }
+    }
+
+    /**
      * The phone path that the user sees for a sandbox path of this workspace. Outside the sandbox
      * workspace (`/workspace/a.txt`) the path comes back unchanged. No path is written here: the
      * folder comes from the workspace rows, so a renamed or moved folder still shows as it is.
