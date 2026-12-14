@@ -177,7 +177,7 @@ fun ChatDrawer(
             Spacer(Modifier.weight(1f))
             // 多选从长按菜单进;进去以后这里换成「取消」,返回键同样能退出
             if (selecting) HeaderAction(stringResource(R.string.cancel), "drawer-select-cancel", c.ink2, onExitSelect)
-            else SettingsButton(haze, dot = aboutDot || !readiness(check).second, onClick = onSettings)
+            else NewChatButton(haze, onClick = onNew)
         }
         Spacer(Modifier.height(10.dp))
         if (codingSlot != null) { // FORK(pc-bridge): Chat / Code switch
@@ -361,7 +361,8 @@ fun ChatDrawer(
                     onQueryChange("")
                     focusManager.clearFocus()
                 },
-                onNew = onNew,
+                settingsDot = aboutDot || !readiness(check).second,
+                onSettings = onSettings,
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
