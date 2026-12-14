@@ -20,9 +20,21 @@ class CodingAgentPromptTest {
     @Test
     fun deviceSectionWithoutFolderStaysInTheSandbox() {
         val text = CodingAgentPrompt.section(workspaceName = "phone-demo")
-        assertTrue(text.contains("Its folder is /workspace"))
+        assertTrue(text.contains("sandbox workspace"))
+        assertTrue(text.contains("/workspace"))
         assertFalse(text.contains("/sdcard/Mika/workspaces"))
         assertTrue(text.contains("No computer is attached"))
+    }
+
+    @Test
+    fun sandboxSectionNamesTheRealAppStorageFolder() {
+        val text = CodingAgentPrompt.section(
+            workspaceName = "demo",
+            realFolder = "/data/user/0/com.wangzan101.mika.forkdev/files/sandbox/work/p-1",
+        )
+        assertTrue(text.contains("/data/user/0/com.wangzan101.mika.forkdev/files/sandbox/work/p-1"))
+        assertTrue(text.contains("write the real path"))
+        assertFalse(text.contains("/sdcard/Mika/workspaces"))
     }
 
     @Test
@@ -54,7 +66,10 @@ class CodingAgentPromptTest {
             workspaceName = "w", folder = "/sdcard/Mika/workspaces/w",
             gitUrl = "https://github.com/me/w.git",
         )
-        assertFalse(plain.contains("git clone"))
-        assertTrue(withGit.contains("git clone --depth 1 https://github.com/me/w.git ."))
+        // A device workspace is cloned when it is made, so the section says so and forbids a second
+        // clone; the `git clone --depth 1` line belongs to the remote section only.
+        assertFalse(plain.contains("was cloned into /workspace"))
+        assertTrue(withGit.contains("The repository https://github.com/me/w.git was cloned into /workspace"))
+        assertFalse(withGit.contains("git clone --depth 1"))
     }
 }

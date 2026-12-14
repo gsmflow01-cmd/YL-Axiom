@@ -36,46 +36,66 @@ object CodingAgentPrompt {
         val remote = workspace?.kind == CodingKind.REMOTE
         val computer = workspace?.computerId?.takeIf { it.isNotBlank() }
             ?.let { id -> app.pairComputers.store.servers.value.firstOrNull { it.id == id }?.name }
+        val folder = if (remote) "" else workspace?.folder.orEmpty()
+        // A workspace with no phone folder is a sandbox workspace: its real folder is the project's
+        // folder in Mika's app storage, and the agent must write that path, not /workspace/...
+        val realFolder = if (remote) "" else folder.ifEmpty {
+            workspace?.projectId?.let { id ->
+                runCatching {
+                    com.wangzan101.mika.cap.sandbox.SandboxDirs(context)
+                        .workspace(com.wangzan101.mika.cap.sandbox.WorkspaceKey.Project(id)).path
+                }.getOrNull()
+            }.orEmpty()
+        }
         return section(
             workspaceName = workspace?.name ?: "Sandbox",
             description = workspace?.description.orEmpty(),
             gitUrl = workspace?.gitUrl.orEmpty(),
-            folder = if (remote) "" else workspace?.folder.orEmpty(),
+            folder = folder,
+            realFolder = realFolder,
             computerName = if (remote) computer?.ifBlank { null } ?: "computer" else null,
         )
     }
 
     /**
-     * [folder] is the workspace's real folder on the phone (empty when it uses the app sandbox
-     * folder); [computerName] is set only for a workspace on a paired computer.
+     * [folder] is the workspace's folder on shared storage (empty when it uses the app sandbox
+     * folder); [realFolder] is the folder the user can find on the phone either way;
+     * [computerName] is set only for a workspace on a paired computer.
      */
     fun section(
         workspaceName: String,
         description: String = "",
         gitUrl: String = "",
         folder: String = "",
+        realFolder: String = "",
         computerName: String? = null,
     ): String {
         val head = "## Coding session\nYou are the coding agent of this conversation. " +
             "Do the engineering work in the project; the chat page and its tools are the same as always."
         val where = if (computerName != null) remote(workspaceName, computerName, gitUrl)
-        else device(workspaceName, folder.trim(), gitUrl)
+        else device(workspaceName, folder.trim(), gitUrl, realFolder.trim())
         val goal = description.trim().takeIf { it.isNotEmpty() }?.let { "\n- The workspace is for: $it." }.orEmpty()
         return listOf(head, where + goal, WORK, FINISH).joinToString("\n\n")
     }
 
-    private fun device(name: String, folder: String, gitUrl: String): String {
-        val place = if (folder.isEmpty()) {
-            "- This is the device workspace \"$name\". Its folder is /workspace in the sandbox, " +
-                "and only this workspace uses it."
+    private fun device(name: String, folder: String, gitUrl: String, realFolder: String): String {
+        val shared = folder.isNotEmpty()
+        val place = if (!shared) {
+            if (realFolder.isEmpty()) {
+                "- This is the sandbox workspace \"$name\". Its folder is the project's folder in " +
+                    "Mika's app storage, and only this workspace uses it. The sandbox binds it at /workspace."
+            } else {
+                "- This is the sandbox workspace \"$name\". Its real folder is $realFolder in Mika's " +
+                    "app storage, and only this workspace uses it. The sandbox binds it at /workspace."
+            }
         } else {
             "- This is the device workspace \"$name\". Its real folder on this phone is $folder. " +
                 "The sandbox binds exactly that folder at /workspace, so a tool path never names the phone path."
         }
-        val root = if (folder.isEmpty()) "the app sandbox folder" else "/sdcard/${DeviceFolders.APP_FOLDER}/${DeviceFolders.WORKSPACES}"
-        val naming = if (folder.isEmpty()) "" else
+        val root = if (!shared) "Mika's app storage" else "/sdcard/${DeviceFolders.APP_FOLDER}/${DeviceFolders.WORKSPACES}"
+        val naming = if (realFolder.isEmpty()) "" else
             "\n- Tool calls take sandbox paths (/workspace/src/app.ts). In your replies, TODO items and " +
-                "summaries write the phone path ($folder/src/app.ts), so the user can find the file."
+                "summaries write the real path ($realFolder/src/app.ts), so the user can find the file."
         // The repository is cloned when the workspace is made (see the Code tab), so the first
         // message finds files and a working tree, not an empty folder.
         val clone = if (gitUrl.isBlank()) {

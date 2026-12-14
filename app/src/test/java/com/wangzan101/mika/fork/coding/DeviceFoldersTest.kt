@@ -41,9 +41,9 @@ class DeviceFoldersTest {
         val dir = Files.createTempDirectory("phone-demo").toFile()
         try {
             DeviceFolders.remember("p-demo", dir.path)
-            assertEquals(File(dir, "test.txt").path, DeviceFolders.displayPath("p-demo", "/workspace/test.txt"))
-            assertEquals(dir.path, DeviceFolders.displayPath("p-demo", "/workspace"))
-            assertEquals("/etc/passwd", DeviceFolders.displayPath("p-demo", "/etc/passwd"))
+            assertEquals(File(dir, "test.txt").path, DeviceFolders.displayPath(null, "p-demo", "/workspace/test.txt"))
+            assertEquals(dir.path, DeviceFolders.displayPath(null, "p-demo", "/workspace"))
+            assertEquals("/etc/passwd", DeviceFolders.displayPath(null, "p-demo", "/etc/passwd"))
         } finally {
             DeviceFolders.forget("p-demo")
             dir.deleteRecursively()
@@ -51,6 +51,8 @@ class DeviceFoldersTest {
     }
 
     @Test fun displayPathWithoutAFolderKeepsTheSandboxPath() {
-        assertEquals("/workspace/test.txt", DeviceFolders.displayPath("p-none", "/workspace/test.txt"))
+        // No context and no remembered folder: nothing to map to, so the sandbox path stays.
+        assertEquals("/workspace/test.txt", DeviceFolders.displayPath(null, "p-none", "/workspace/test.txt"))
+        assertEquals("/workspace/test.txt", DeviceFolders.displayPath(null, null, "/workspace/test.txt"))
     }
 }

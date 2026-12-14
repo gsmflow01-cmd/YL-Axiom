@@ -143,17 +143,27 @@ object DeviceFolders {
     }
 
     /**
-     * The phone path that the user sees for a sandbox path of this workspace. Outside the sandbox
+     * The real path that the user sees for a sandbox path of this workspace. Outside the sandbox
      * workspace (`/workspace/a.txt`) the path comes back unchanged. No path is written here: the
      * folder comes from the workspace rows, so a renamed or moved folder still shows as it is.
+     *
+     * A workspace with no phone folder is a sandbox workspace: its real folder is the project's
+     * folder in Mika's app storage (`files/sandbox/work/p-<id>`), so the output names that folder
+     * and not `/workspace/...`.
      */
-    fun displayPath(projectId: String, path: String): String {
-        val folder = root(projectId) ?: return path
+    fun displayPath(context: Context?, projectId: String?, path: String): String {
         val rel = when {
             path == "/workspace" -> ""
             path.startsWith("/workspace/") -> path.removePrefix("/workspace/")
             else -> return path
         }
+        val id = projectId?.takeIf { it.isNotBlank() } ?: return path
+        val folder = root(id) ?: context?.let {
+            runCatching {
+                com.wangzan101.mika.cap.sandbox.SandboxDirs(it)
+                    .workspace(com.wangzan101.mika.cap.sandbox.WorkspaceKey.Project(id))
+            }.getOrNull()
+        } ?: return path
         return if (rel.isEmpty()) folder.path else File(folder, rel).path
     }
 

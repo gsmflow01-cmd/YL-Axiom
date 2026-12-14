@@ -538,11 +538,10 @@ fun ChatScreen(
                                 onGit = ({ openGitScreen = true }).takeIf {
                                     codingWorkspace?.kind == com.wangzan101.mika.fork.coding.CodingKind.DEVICE
                                 },
-                                // FORK(coding): the Explorer reads a real folder, so a sandbox workspace
-                                // (no phone folder) does not offer it.
+                                // FORK(coding): the Explorer reads a real folder; a sandbox workspace
+                                // uses its folder in Mika's app storage.
                                 onExplorer = ({ openExplorerScreen = true }).takeIf {
-                                    codingWorkspace?.kind == com.wangzan101.mika.fork.coding.CodingKind.DEVICE &&
-                                        codingWorkspace?.folder?.isNotBlank() == true
+                                    codingWorkspace?.kind == com.wangzan101.mika.fork.coding.CodingKind.DEVICE
                                 },
                                 bare = true,
                             )
@@ -562,7 +561,12 @@ fun ChatScreen(
                     }
                     if (openExplorerScreen) {
                         com.wangzan101.mika.fork.ui.CodingExplorerScreen(
-                            workspace.folder,
+                            workspace.folder.ifBlank {
+                                runCatching {
+                                    com.wangzan101.mika.cap.sandbox.SandboxDirs(codingContext)
+                                        .workspace(com.wangzan101.mika.cap.sandbox.WorkspaceKey.Project(workspace.projectId)).path
+                                }.getOrDefault("")
+                            },
                             workspace.name,
                             { openExplorerScreen = false },
                         )
