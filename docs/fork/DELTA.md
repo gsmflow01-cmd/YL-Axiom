@@ -62,6 +62,11 @@ T1 is a fork-wide fact, not a pc-bridge one: it lands on `fork/base`, not on `fo
 - Drop S5 entirely by constructing the fork registrations inside `McpRuntime`'s existing wiring.
 - Drop S4 by making the Workspace surface a mode of the existing chat screen.
 
+## Upstream picks
+
+This ledger is about seams we add. Upstream fixes we take into the fork stay in ordinary commits on a
+pick branch, not in this file. List, reasons and skipped items: [`upstream-picks.md`](upstream-picks.md).
+
 ## Removed
 
 _(none yet)_

@@ -115,6 +115,9 @@ Plan: `docs/design/plans/2026-12-12-git-github-login.md`. Seams S15–S18 are `p
 
 - A `:core:test` run on this Windows host is red by default (49 failures): POSIX file modes
   (`unix:` view), symlink creation without elevation, and `/bin/sh`. Triage by those three buckets.
+- `:app:testDebugUnitTest` also has Windows-only red: any test that writes a file twice through
+  `AtomicFiles.Move.Rename` fails, because Windows `renameTo` refuses an existing target. Seen on
+  `RunStoreTest`, `FileChildRunStoreTest`, `RunRecoveryTest` (7 tests). Android is fine.
 
 - `:core` has 568 tests; a full run is slow. Use `--tests "..."` and `:core:repoTest` deliberately.
 - `./gradlew updateReadme` rewrites README generated sections; `ReadmeSectionsTest` enforces sync.

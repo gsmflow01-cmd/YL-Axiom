@@ -12,8 +12,9 @@ Rewritten each session — this is a snapshot, not history. History: [`log/`](lo
 | Product | Mika — Android AI assistant (open source, Apache-2.0), no server, no root |
 | This repo | **A fork**: `origin` = `ylstack1/Private-Mika`, `upstream` = `wangzan101/Mika` (added, fetched) |
 | Branch model | `main` = upstream mirror (fast-forward only) · `fork/base` = fork foundation · `fork/<area>` = one concern per branch. Policy: [`docs/fork/README.md`](../docs/fork/README.md) § Branch model |
-| Base state | `fork/base` at `f955cc0ee` (Phase 1 committed on top of `185e531fe`) |
-| Divergence | 7 commits of our own on `fork/base` (head `05cf383f6`); level with `upstream/main` |
+| Base state | `fork/base` at `2ecddde3e` (clone fix pushed) |
+| Divergence | 9 commits of our own on `fork/base`; `upstream/main` is 233 commits ahead of the merge-base `d477ada4e` |
+| Upstream picks | `sync/pick-2026-12-14`: 15 upstream fixes taken one commit at a time (not pushed). Record: [`docs/fork/upstream-picks.md`](../docs/fork/upstream-picks.md) |
 | Workspace | `E:\ylstack-space\Developments\ai\Agents\Private-Mika` |
 | App version | `versionName = "0.1.56"`, `versionCode = 57`, `BETA = true` (`app/build.gradle.kts`) |
 | Android | `applicationId` = `forkAppId` (`com.wangzan101.mika.forkdev`), upstream default if the property is absent; `minSdk 29`, `targetSdk 35`, `compileSdk 36` |
@@ -31,6 +32,15 @@ Rewritten each session — this is a snapshot, not history. History: [`log/`](lo
 It points here, so the two must stay consistent.
 
 ## Active work
+
+**Upstream picks (`sync/pick-2026-12-14`).** No rebase. 15 upstream commits taken with `git cherry-pick -x`,
+one per commit: model retry and fallback, SSE keep-alive and timeout, MCP image MIME, sub-agent image
+conversion, sandbox download retry, front desk must dispatch (or say it did not), short "ok" starts the
+task, the run/child-run/delivery ledgers, model catalog refresh, and **context compaction**
+(`503ad40a2` summary tail, `46fd75c8b` small-model budget). Skipped: provider catalog and key pages,
+phone setup guide, permissions page, sidebar and settings rewrites, channels, calls, voice. Table and
+reasons: [`docs/fork/upstream-picks.md`](../docs/fork/upstream-picks.md). The prompt-size golden was
+regenerated for our tree; that is the only upstream golden touched.
 
 **PC bridge / Workspace-Coding addon** — Phase 1 complete. **Coding is no longer a page**: `Route.Coding` and `CodingRoute.kt` are gone; the sidebar has a **Chat | Code** switch (`ChatDrawer` + `CodingSidebar`). Code tab groups: **Device default** (shared phone workspace, no project), **Device workspaces** (projects with their own phone sandbox folder — work with no computer), **Remote** (one block per paired computer). Each group folds, each workspace folds into its session list, and a `+` opens `CodingProjectDialog` with two tabs: Empty (name + optional description) and Clone from Git (URL, name filled from URL and editable). A clone does not run in the dialog: the chat hint tells the agent to run `git clone --depth 1 <url> .` in `/workspace` (git is in the runtime package list). Workspace metadata (`CodingKind`, computer id, description, git URL) lives in `files/coding/coding-v1.json` (`CodingWorkspaceStore`), not in the upstream project file. Group headers are text only (small caps title + fold chevron, no folder icon or box), so a group never reads as a workspace folder. **Device workspaces have one root folder** (`DeviceRoot`, prefs `mika_fork_coding` / `device_root`): the first `+` opens `CodingRootDialog`, which explains the step and opens the system folder picker (`OpenDocumentTree`). The picked tree URI becomes a real path (`<volume>:<path>` → `/storage/emulated/0/<path>`), and every later workspace is created as a child of that root. Without a root, workspaces fall back to `/sdcard/Mika/workspaces`. Phase 2 code complete (fork files + seams S4/S5 + Settings). `ForkFeatures.pcBridge` is now **true** (2026-12-09, so the pairing screen is reachable on a real device); the APK is installed on the test phone as `com.wangzan101.mika.forkdev`. The phone leg is now proven over Wi-Fi (2026-12-09): the companion listed the phone's tools and ran a real task end to end. The in-app pairing screen is not yet clicked through.
 **Clone from Git (2026-12-14, proven on the phone):** two faults stopped the first clone into a phone
