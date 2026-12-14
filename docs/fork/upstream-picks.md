@@ -4,7 +4,9 @@ Upstream `wangzan101/Mika` is 233 commits ahead of our base `d477ada4e` (v0.1.56
 A rebase would touch every fork seam. Instead this branch takes **only the fixes that help our
 Coding work**, one upstream commit per commit, with `-x` so `git log` keeps the origin.
 
-Base: `fork/base` at `2ecddde3e`. Branch: `sync/pick-2026-12-14`. Nothing on `fork/base` changed.
+Started from `fork/base` at `2ecddde3e` on branch `sync/pick-2026-12-14`. On 2026-12-14 the user
+accepted the picks and `fork/base` was fast-forwarded to `e71f65a63` (16 commits) and pushed, so the
+picks are now part of the fork base. Nothing was rebased; `2ecddde3e` is still a plain ancestor.
 
 ## Taken (15)
 

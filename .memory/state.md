@@ -12,9 +12,9 @@ Rewritten each session — this is a snapshot, not history. History: [`log/`](lo
 | Product | Mika — Android AI assistant (open source, Apache-2.0), no server, no root |
 | This repo | **A fork**: `origin` = `ylstack1/Private-Mika`, `upstream` = `wangzan101/Mika` (added, fetched) |
 | Branch model | `main` = upstream mirror (fast-forward only) · `fork/base` = fork foundation · `fork/<area>` = one concern per branch. Policy: [`docs/fork/README.md`](../docs/fork/README.md) § Branch model |
-| Base state | `fork/base` at `2ecddde3e` (clone fix pushed) |
-| Divergence | 9 commits of our own on `fork/base`; `upstream/main` is 233 commits ahead of the merge-base `d477ada4e` |
-| Upstream picks | `sync/pick-2026-12-14`: 15 upstream fixes taken one commit at a time (not pushed). Record: [`docs/fork/upstream-picks.md`](../docs/fork/upstream-picks.md) |
+| Base state | `fork/base` at `e71f65a63` (clone fix + 15 upstream picks; merged and pushed 2026-12-14) |
+| Divergence | 37 commits of our own on `fork/base`; `upstream/main` is 233 commits ahead of the merge-base `d477ada4e` |
+| Upstream picks | 15 upstream fixes, one commit each, now **in `fork/base`** (fast-forward from `sync/pick-2026-12-14`, no rebase). Record: [`docs/fork/upstream-picks.md`](../docs/fork/upstream-picks.md) |
 | Workspace | `E:\ylstack-space\Developments\ai\Agents\Private-Mika` |
 | App version | `versionName = "0.1.56"`, `versionCode = 57`, `BETA = true` (`app/build.gradle.kts`) |
 | Android | `applicationId` = `forkAppId` (`com.wangzan101.mika.forkdev`), upstream default if the property is absent; `minSdk 29`, `targetSdk 35`, `compileSdk 36` |
@@ -33,8 +33,10 @@ It points here, so the two must stay consistent.
 
 ## Active work
 
-**Upstream picks (`sync/pick-2026-12-14`).** No rebase. 15 upstream commits taken with `git cherry-pick -x`,
-one per commit: model retry and fallback, SSE keep-alive and timeout, MCP image MIME, sub-agent image
+**Upstream picks — merged into `fork/base` (2026-12-14).** Branch `sync/pick-2026-12-14` was
+fast-forwarded into `fork/base` and pushed (`2ecddde3e..e71f65a63`, 16 commits). Built as
+`app-debug.apk` and installed on the test phone; the user then walked a manual checklist. No rebase.
+15 upstream commits taken with `git cherry-pick -x`, one per commit: model retry and fallback, SSE keep-alive and timeout, MCP image MIME, sub-agent image
 conversion, sandbox download retry, front desk must dispatch (or say it did not), short "ok" starts the
 task, the run/child-run/delivery ledgers, model catalog refresh, and **context compaction**
 (`503ad40a2` summary tail, `46fd75c8b` small-model budget). Skipped: provider catalog and key pages,
