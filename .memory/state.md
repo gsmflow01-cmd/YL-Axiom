@@ -13,7 +13,7 @@ Rewritten each session — this is a snapshot, not history. History: [`log/`](lo
 | This repo | **A fork**: `origin` = `ylstack1/Private-Mika`, `upstream` = `wangzan101/Mika` (added, fetched) |
 | Branch model | `main` = upstream mirror (fast-forward only) · `fork/base` = fork foundation · `fork/<area>` = one concern per branch. Policy: [`docs/fork/README.md`](../docs/fork/README.md) § Branch model |
 | Base state | `fork/base` at `f955cc0ee` (Phase 1 committed on top of `185e531fe`) |
-| Divergence | 6 commits of our own on `fork/base`; level with `upstream/main` |
+| Divergence | 7 commits of our own on `fork/base` (head `05cf383f6`); level with `upstream/main` |
 | Workspace | `E:\ylstack-space\Developments\ai\Agents\Private-Mika` |
 | App version | `versionName = "0.1.56"`, `versionCode = 57`, `BETA = true` (`app/build.gradle.kts`) |
 | Android | `applicationId` = `forkAppId` (`com.wangzan101.mika.forkdev`), upstream default if the property is absent; `minSdk 29`, `targetSdk 35`, `compileSdk 36` |
