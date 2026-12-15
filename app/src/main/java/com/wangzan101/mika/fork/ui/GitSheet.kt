@@ -29,6 +29,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -580,8 +581,8 @@ fun GitSheet(
                                 if (rows.isEmpty()) {
                                     GitEmpty("Nothing to commit. The workspace matches the last commit.")
                                 } else {
-                                    rows.take(40).forEach { (kind, path) ->
-                                        GitChangeRow(kind, path, path == diffPath) {
+                                                                        rows.take(40).forEach { (kind, path) ->
+                                        GitChangeRow(kind, path, path == diffPath, onClick = {
                                             if (!busy) {
                                                 diffPath = path
                                                 act("Loading the diff…") {
@@ -592,7 +593,7 @@ fun GitSheet(
                                                     "Diff of $path."
                                                 }
                                             }
-                                        }
+                                        })
                                     }
                                     if (rows.size > 40) {
                                         GitHint("… and ${rows.size - 40} more", tag = "")
@@ -807,7 +808,7 @@ fun GitSheet(
             onDismiss = onDismiss,
             trailing = { if (busy) StatusPill("working", PillTone.Accent) },
         ) {
-            Box(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+            Box(Modifier.fillMaxSize().padding(horizontal = 16.dp).navigationBarsPadding()) {
                 Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) { bodySlot() }
             }
         }

@@ -265,7 +265,7 @@ class RunTimelineViewModel(
 
         private fun clipSaid(s: String) = if (s.length <= SAID_MAX) s else s.takeWhole(SAID_MAX) + "…"
 
-        private val DETAIL_KEYS = listOf("text", "package", "query", "key", "direction", "ref", "answer", "reason")
+        private val DETAIL_KEYS = listOf("path", "text", "package", "query", "key", "direction", "ref", "answer", "reason")
 
         private fun detailOf(argsJson: String): String? {
             val o = parse(argsJson) ?: return null

@@ -93,4 +93,9 @@
     <string name="timeline_step_limit_value">%1$d / %2$d</string>
     <string name="timeline_token_budget">Token 预算</string>
     <string name="timeline_token_budget_value">%1$s / %2$s</string>
+    <string name="timeline_view_diff">查看差异</string>
+    <string name="timeline_open_explorer">在资源管理器中打开</string>
+    <string name="timeline_diff_disabled">没有 Git 仓库</string>
+    <string name="timeline_diff_unavailable">没有 Git 仓库</string>
+    <string name="timeline_copied_path">路径已复制</string>
 </resources>

@@ -197,19 +197,7 @@ fun CodingSidebar(
                 Text(subtitle, style = MikaType.Hint, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (workspace.kind == CodingKind.DEVICE) {
-                // FORK(git): the Git panel entry for a device workspace (S17); a chip, not bare text,
-                // so it reads as a button.
-                Row(
-                    Modifier.clip(MikaShapes.Pill).background(c.fill)
-                        .clickable { gitFor = workspace.projectId }
-                        .padding(start = 8.dp, end = 9.dp, top = 3.dp, bottom = 3.dp)
-                        .testTag("coding-git-open"),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Icon(MikaIcons.Code, null, Modifier.size(11.dp), tint = c.ink2)
-                    Text("Git", style = MikaType.Hint, color = c.ink2)
-                }
+                // FORK(git): the Git panel entry for a device workspace (S17) — removed.
             }
             AddButton("New chat in $name") { onNewSession(workspace.projectId) }
         }

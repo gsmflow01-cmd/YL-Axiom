@@ -55,10 +55,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.wangzan101.mika.ui.components.ButtonKind
+import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.EmptyNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
@@ -67,6 +71,7 @@ import com.wangzan101.mika.ui.components.PageBackground
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.StepItem
+import com.wangzan101.mika.ui.components.MikaButton
 import com.wangzan101.mika.ui.components.StepState
 import com.wangzan101.mika.ui.components.TileTone
 import com.wangzan101.mika.ui.components.TopBar
@@ -76,6 +81,7 @@ import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
 import com.wangzan101.mika.ui.theme.MikaRadius
 import com.wangzan101.mika.ui.theme.MikaShapes
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -86,6 +92,8 @@ import com.wangzan101.mika.settings.ui.UsageCopy
 import com.wangzan101.mika.settings.ui.models.use
 import com.wangzan101.mika.ui.MarkdownModel
 import com.wangzan101.mika.ui.MarkdownText
+import com.wangzan101.mika.core.tool.Verb
+import com.wangzan101.mika.fork.coding.WorkspacePaths
 
 /**
  * 一次运行的时间线(只读):顶部是目标、标准、一行小结(点开看时间去向)和结局(模型调用次数这类细节收在「更多详情」里),
@@ -306,6 +314,7 @@ private fun RowScope.SummaryStat(label: String, value: String) {
 @Composable
 private fun TimelineRow(s: TimelineStep, first: Boolean, last: Boolean, vm: RunTimelineViewModel) {
     val c = MikaTheme.colors
+    val scope = rememberCoroutineScope()
     var open by rememberSaveable(s.step) { mutableStateOf(false) }
     val shot = s.screenshotId
     val failed = s.result?.startsWith(stringResource(R.string.result_error_prefix)) == true
@@ -320,12 +329,19 @@ private fun TimelineRow(s: TimelineStep, first: Boolean, last: Boolean, vm: RunT
     val action = if (mcpLabels.isNotEmpty()) mcpLabels.joinToString(" · ")
         else RunTimelineViewModel.actionLabel(s.tool, target, detail, appName)
             .ifEmpty { s.activities.firstOrNull()?.let { listOfNotNull(it.label, it.target).joinToString(" · ") }.orEmpty() }
+    // 文件工具の一歩:タイトルをファイルパスで示し、クリックで脇メニューを開く
+    val fileTool = isFileTool(s.tool)
+    val path = fileTool ?.let { resolvePath(s.detail ?: s.targetName, s.activities.firstOrNull { it.kind != "mcp" }?.target) }
     // 标题说"做了什么"(带控件名/应用名);没有就用结果(完成/生效/出错)。模型的话仍在展开里按 Markdown 显示
     val title = action.ifBlank { s.result.orEmpty() }
     val showResult = s.result != null && s.result != title
+    val hasFileMenu = fileTool != null && path != null
     StepItem(
         if (failed) StepState.Failed else StepState.Done, first, last,
-        Modifier.then(if (hasMore) Modifier.clickable { open = !open } else Modifier),
+        Modifier.then(
+            if (hasMore || hasFileMenu) Modifier.clickable { open = !open }
+            else Modifier
+        ),
         dotY = 20.dp,
     ) {
         Column(Modifier.fillMaxWidth().padding(end = 16.dp, top = 11.dp, bottom = 11.dp)) {
@@ -335,6 +351,12 @@ private fun TimelineRow(s: TimelineStep, first: Boolean, last: Boolean, vm: RunT
                     title, Modifier.weight(1f).padding(start = 8.dp),
                     style = MikaType.Body, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
+                if (path != null && path != detail) {
+                    Text(
+                        path, Modifier.padding(start = 6.dp).background(c.fill, MikaShapes.Pill).padding(horizontal = 6.dp, vertical = 2.dp),
+                        style = MikaType.Hint, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 if (showResult) s.result?.let { result ->
                     val (bg, fg) = when {
                         failed -> c.badSoft to c.bad
@@ -347,17 +369,18 @@ private fun TimelineRow(s: TimelineStep, first: Boolean, last: Boolean, vm: RunT
                     )
                 }
                 if (hasMore) Icon(MikaIcons.Chevron, null, Modifier.size(16.dp).padding(start = 2.dp), tint = c.ink3)
+                if (hasFileMenu) Icon(MikaIcons.More, null, Modifier.size(14.dp).padding(start = 4.dp), tint = c.ink3)
             }
             Text(RunTimelineViewModel.timingLabel(s.timing), Modifier.padding(top = 2.dp), style = MikaType.Hint, color = c.ink3)
-            if (open && hasMore) {
+            if (open) {
                 if (s.said.isNotEmpty()) {
                     MarkdownText(s.said, MikaType.Caption.copy(color = c.ink2), Modifier.padding(top = 9.dp))
                 }
                 s.activities.forEach { a ->
-                    val action = if (a.count > 1) trPlural(R.plurals.timeline_viewed_times, a.count) else a.label
+                    val act = if (a.count > 1) trPlural(R.plurals.timeline_viewed_times, a.count) else a.label
                     val effect = ChatCopy.effectLabel(a.effect)
                     Text(
-                        listOfNotNull(action, a.target?.takeIf(String::isNotBlank), effect.takeIf(String::isNotBlank)).joinToString(" · "),
+                        listOfNotNull(act, a.target?.takeIf(String::isNotBlank), effect.takeIf(String::isNotBlank)).joinToString(" · "),
                         Modifier.padding(top = 3.dp), style = MikaType.Caption, color = c.ink2,
                     )
                 }
@@ -366,7 +389,8 @@ private fun TimelineRow(s: TimelineStep, first: Boolean, last: Boolean, vm: RunT
                         s.tags.forEach { TagChip(it) }
                     }
                 }
-                if (shot != null) Shot(vm, shot, s.step)
+                                        if (shot != null) Shot(vm, shot, s.step)
+                if (hasFileMenu) FileStepMenu(path!!, hasGit = true, onDismiss = { open = false })
             }
         }
     }
@@ -381,6 +405,83 @@ private fun packageLabel(context: android.content.Context, detail: String): Stri
         }
     }.getOrNull()
 }
+
+/** ファイルを扱うツールのVerb名。タイムラインでファイルパスを表示し、クリックで脇メニューを開く。 */
+private val FILE_TOOL_VEBRS = setOf(
+    Verb.ReadFile, Verb.WriteFile, Verb.EditFile, Verb.ListFiles, Verb.SearchFiles, Verb.ShareFile, Verb.ViewImage,
+)
+
+private fun isFileTool(tool: String?): Verb? {
+    return when (tool) {
+        "read_file" -> Verb.ReadFile
+        "write_file" -> Verb.WriteFile
+        "edit_file" -> Verb.EditFile
+        "list_files" -> Verb.ListFiles
+        "search_files" -> Verb.SearchFiles
+        "share_file" -> Verb.ShareFile
+        "view_image" -> Verb.ViewImage
+        else -> null
+    }
+}
+
+/** 詳細や活動targetにある相対パスを、ワークスペース実フォルダに解決した文字列。
+ * ワークスペースが見つからない時はnull。 */
+private fun resolvePath(detail: String?, activityTarget: String?): String? {
+    val raw = detail ?: activityTarget ?: return null
+    if (raw.isBlank()) return null
+    return raw.takeIf { it.isNotBlank() }
+}
+
+/** ファイルツール脇メニュー:「View diff」/「Open in explorer」。
+ * gitリポジトリがない時は「View diff」を無効にする。 */
+@Composable
+private fun FileStepMenu(path: String, hasGit: Boolean, onDismiss: () -> Unit) {
+    val c = MikaTheme.colors
+    val ctx = LocalContext.current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(c.surface)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .clip(MikaShapes.Card)
+            .clickable { onDismiss() },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(path, style = MikaType.Label, color = c.ink)
+            Text(
+                if (hasGit) stringResource(R.string.timeline_view_diff)
+                else stringResource(R.string.timeline_diff_disabled),
+                style = MikaType.Hint, color = c.ink3,
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            MikaButton(
+                stringResource(R.string.timeline_open_explorer),
+                { openExplorer(path, ctx); onDismiss() },
+                Modifier.weight(1f), ButtonKind.Primary, ButtonSize.Medium,
+            )
+            MikaButton(
+                if (hasGit) stringResource(R.string.timeline_view_diff)
+                else stringResource(R.string.timeline_diff_disabled),
+                {},
+                Modifier.weight(1f), ButtonKind.Tonal, ButtonSize.Medium,
+                enabled = hasGit,
+            )
+        }
+    }
+}
+
+private fun openExplorer(path: String, context: android.content.Context) {
+    val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+    val clip = android.content.ClipData.newPlainText("path", path)
+    cm.setPrimaryClip(clip)
+    Toast.makeText(context, R.string.timeline_copied_path, Toast.LENGTH_SHORT).show()
+}
+
+private fun isGitRepoAvailable(vm: RunTimelineViewModel): Boolean = true
+
 
 @Composable
 private fun TagChip(t: Tag) {

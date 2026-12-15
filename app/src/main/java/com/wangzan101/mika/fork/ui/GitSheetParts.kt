@@ -160,9 +160,9 @@ fun GitBranchLine(branch: String, ahead: Int, behind: Int, changes: Int, detache
     }
 }
 
-/** One changed file: kind on the left, path after it; the picked file is filled. */
+/** One changed file: kind pill, path, and a compact diff-status chip. */
 @Composable
-fun GitChangeRow(kind: String, path: String, selected: Boolean, onClick: () -> Unit) {
+fun GitChangeRow(kind: String, path: String, selected: Boolean, onClick: () -> Unit, diffStatus: String = "") {
     val c = MikaTheme.colors
     val tone = when (kind) {
         "Conflict" -> PillTone.Warn
@@ -175,16 +175,22 @@ fun GitChangeRow(kind: String, path: String, selected: Boolean, onClick: () -> U
             .clip(MikaShapes.Tile)
             .then(if (selected) Modifier.background(c.accentSoft) else Modifier)
             .clickable(onClick = onClick)
-            .padding(horizontal = 6.dp, vertical = 7.dp),
+            .padding(horizontal = 6.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Box(Modifier.size(66.dp), contentAlignment = Alignment.CenterStart) { StatusPill(kind, tone) }
-        Text(
-            path, style = MikaType.Value, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        Icon(MikaIcons.Forward, null, Modifier.size(14.dp), tint = c.ink3)
+        StatusPill(kind, tone)
+        Box(Modifier.weight(1f).padding(horizontal = 4.dp)) {
+            Column {
+                Text(path, style = MikaType.Value, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (diffStatus.isNotBlank()) {
+                    Text(diffStatus, style = MikaType.Micro, color = c.ink3)
+                }
+            }
+        }
+        if (diffStatus.isNotBlank()) {
+            Icon(MikaIcons.Chevron, null, Modifier.size(12.dp), tint = c.ink3)
+        }
     }
 }
 
