@@ -14,15 +14,11 @@
     <string name="mcp_regenerate_confirm">Thay thế</string>
     <string name="mcp_copy_config">Sao chép cấu hình</string>
     <string name="mcp_copied">Đã sao chép</string>
-    <string name="mcp_notif_title">Truy cập từ máy tính đang bật</string>
-    <string name="mcp_notif_body">Đang lắng nghe trên cổng %1$d qua Wi-Fi và mạng riêng</string>
-    <string name="mcp_turn_off">Tắt</string>
+    <string name="mcp_notif_title">YL Axiom đang hoạt động</string>
     <string name="mcp_usb_title">Kết nối qua USB</string>
     <string name="mcp_usb_off_sub">Đang tắt. Máy tính có gỡ lỗi USB có thể bật nó lên</string>
     <string name="mcp_usb_on">Truy cập USB đã được bật</string>
     <string name="mcp_network_title">Wi-Fi và mạng riêng</string>
-    <string name="mcp_notif_body_usb">Đã kết nối qua USB trên cổng %1$d (chỉ điện thoại này)</string>
-    <string name="mcp_notif_body_both">Cổng %1$d: qua USB, và qua Wi-Fi cùng mạng riêng</string>
     <string name="mcp_choose_client">Dùng từ máy tính của bạn</string>
     <string name="mcp_access_off">Truy cập từ máy tính đang tắt</string>
     <string name="mcp_request_received">Đã nhận yêu cầu từ một máy tính</string>

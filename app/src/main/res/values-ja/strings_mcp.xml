@@ -14,15 +14,11 @@
     <string name="mcp_regenerate_confirm">置き換える</string>
     <string name="mcp_copy_config">設定をコピー</string>
     <string name="mcp_copied">コピーしました</string>
-    <string name="mcp_notif_title">パソコンからのアクセスはオンです</string>
-    <string name="mcp_notif_body">Wi-Fi とプライベートネットワークでポート %1$d を待ち受けています</string>
-    <string name="mcp_turn_off">オフにする</string>
+    <string name="mcp_notif_title">YL Axiom は動作中です</string>
     <string name="mcp_usb_title">USB で接続</string>
     <string name="mcp_usb_off_sub">オフ。USB デバッグ接続したパソコンからオンにできます</string>
     <string name="mcp_usb_on">USB アクセスは有効です</string>
     <string name="mcp_network_title">Wi-Fi とプライベートネットワーク</string>
-    <string name="mcp_notif_body_usb">USB でポート %1$d に接続中(このスマホのみ)</string>
-    <string name="mcp_notif_body_both">ポート %1$d: USB、および Wi-Fi とプライベートネットワーク</string>
     <string name="mcp_choose_client">パソコンから使う</string>
     <string name="mcp_access_off">パソコンからのアクセスはオフです</string>
     <string name="mcp_request_received">パソコンからリクエストを受信しました</string>

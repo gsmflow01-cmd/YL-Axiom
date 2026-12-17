@@ -14,15 +14,11 @@
     <string name="mcp_regenerate_confirm">換</string>
     <string name="mcp_copy_config">複製設定</string>
     <string name="mcp_copied">已複製</string>
-    <string name="mcp_notif_title">電腦連線已開啟</string>
-    <string name="mcp_notif_body">正在 Wi-Fi 和私有網路上監聽連接埠 %1$d</string>
-    <string name="mcp_turn_off">關閉</string>
+    <string name="mcp_notif_title">YL Axiom 正在運行</string>
     <string name="mcp_usb_title">經 USB 連線</string>
     <string name="mcp_usb_off_sub">關著。用 USB 偵錯連著的電腦可以開啟它</string>
     <string name="mcp_usb_on">USB 存取已開啟</string>
     <string name="mcp_network_title">Wi-Fi 和私有網路</string>
-    <string name="mcp_notif_body_usb">經 USB 連線,連接埠 %1$d(只在本機監聽)</string>
-    <string name="mcp_notif_body_both">連接埠 %1$d:經 USB,也在 Wi-Fi 和私有網路上</string>
     <string name="mcp_choose_client">電腦端用法</string>
     <string name="mcp_access_off">電腦存取未開啟</string>
     <string name="mcp_request_received">已收到電腦請求</string>

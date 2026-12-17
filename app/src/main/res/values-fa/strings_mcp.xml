@@ -14,15 +14,11 @@
     <string name="mcp_regenerate_confirm">جایگزینی</string>
     <string name="mcp_copy_config">کپی پیکربندی</string>
     <string name="mcp_copied">کپی شد</string>
-    <string name="mcp_notif_title">دسترسی رایانه روشن است</string>
-    <string name="mcp_notif_body">در حال دریافت درخواست روی پورت %1$d در Wi-Fi و شبکه‌های خصوصی</string>
-    <string name="mcp_turn_off">خاموش کردن</string>
+    <string name="mcp_notif_title">YL Axiom در حال اجراست</string>
     <string name="mcp_usb_title">اتصال از طریق USB</string>
     <string name="mcp_usb_off_sub">خاموش است. رایانه‌ای با اشکال‌زدایی USB می‌تواند آن را روشن کند</string>
     <string name="mcp_usb_on">دسترسی USB فعال است</string>
     <string name="mcp_network_title">Wi-Fi و شبکه‌های خصوصی</string>
-    <string name="mcp_notif_body_usb">اتصال از طریق USB روی پورت %1$d (فقط در این گوشی)</string>
-    <string name="mcp_notif_body_both">پورت %1$d: از طریق USB و در Wi-Fi و شبکه‌های خصوصی</string>
     <string name="mcp_choose_client">استفاده از رایانه</string>
     <string name="mcp_access_off">دسترسی رایانه خاموش است</string>
     <string name="mcp_request_received">درخواستی از رایانه دریافت شد</string>

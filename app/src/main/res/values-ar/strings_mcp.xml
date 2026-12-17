@@ -14,15 +14,11 @@
     <string name="mcp_regenerate_confirm">استبدال</string>
     <string name="mcp_copy_config">نسخ الإعدادات</string>
     <string name="mcp_copied">تم النسخ</string>
-    <string name="mcp_notif_title">الوصول من الكمبيوتر مفعّل</string>
-    <string name="mcp_notif_body">يستمع على المنفذ %1$d عبر Wi-Fi والشبكات الخاصة</string>
-    <string name="mcp_turn_off">إيقاف</string>
+    <string name="mcp_notif_title">YL Axiom يعمل</string>
     <string name="mcp_usb_title">الاتصال عبر USB</string>
     <string name="mcp_usb_off_sub">متوقف. يمكن لكمبيوتر يستخدم تصحيح أخطاء USB تفعيله</string>
     <string name="mcp_usb_on">الوصول عبر USB مفعّل</string>
     <string name="mcp_network_title">Wi-Fi والشبكات الخاصة</string>
-    <string name="mcp_notif_body_usb">متصل عبر USB على المنفذ %1$d (هذا الهاتف فقط)</string>
-    <string name="mcp_notif_body_both">المنفذ %1$d: عبر USB، وكذلك عبر Wi-Fi والشبكات الخاصة</string>
     <string name="mcp_choose_client">الاستخدام من الكمبيوتر</string>
     <string name="mcp_access_off">الوصول من الكمبيوتر متوقف</string>
     <string name="mcp_request_received">تم استلام طلب من كمبيوتر</string>

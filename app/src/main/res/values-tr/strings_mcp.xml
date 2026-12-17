@@ -14,15 +14,11 @@
     <string name="mcp_regenerate_confirm">Değiştir</string>
     <string name="mcp_copy_config">Yapılandırmayı kopyala</string>
     <string name="mcp_copied">Kopyalandı</string>
-    <string name="mcp_notif_title">Bilgisayar erişimi açık</string>
-    <string name="mcp_notif_body">Wi-Fi ve özel ağlarda %1$d portunda dinleniyor</string>
-    <string name="mcp_turn_off">Kapat</string>
+    <string name="mcp_notif_title">YL Axiom çalışıyor</string>
     <string name="mcp_usb_title">USB üzerinden bağlan</string>
     <string name="mcp_usb_off_sub">Kapalı. USB hata ayıklamalı bir bilgisayar onu açabilir</string>
     <string name="mcp_usb_on">USB erişimi etkin</string>
     <string name="mcp_network_title">Wi-Fi ve özel ağlar</string>
-    <string name="mcp_notif_body_usb">USB üzerinden %1$d portunda bağlı (yalnızca bu telefon)</string>
-    <string name="mcp_notif_body_both">%1$d portu: USB üzerinden ve Wi-Fi ile özel ağlarda</string>
     <string name="mcp_choose_client">Bilgisayarınızdan kullanın</string>
     <string name="mcp_access_off">Bilgisayar erişimi kapalı</string>
     <string name="mcp_request_received">Bir bilgisayardan istek alındı</string>

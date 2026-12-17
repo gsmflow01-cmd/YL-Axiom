@@ -14,15 +14,11 @@
     <string name="mcp_regenerate_confirm">Заменить</string>
     <string name="mcp_copy_config">Копировать конфигурацию</string>
     <string name="mcp_copied">Скопировано</string>
-    <string name="mcp_notif_title">Доступ с компьютера включён</string>
-    <string name="mcp_notif_body">Ожидание подключений на порту %1$d в Wi-Fi и частных сетях</string>
-    <string name="mcp_turn_off">Выключить</string>
+    <string name="mcp_notif_title">YL Axiom работает</string>
     <string name="mcp_usb_title">Подключение по USB</string>
     <string name="mcp_usb_off_sub">Выключено. Включить может компьютер с отладкой по USB</string>
     <string name="mcp_usb_on">Доступ по USB включён</string>
     <string name="mcp_network_title">Wi-Fi и частные сети</string>
-    <string name="mcp_notif_body_usb">Подключено по USB через порт %1$d (только этот телефон)</string>
-    <string name="mcp_notif_body_both">Порт %1$d: по USB, а также в Wi-Fi и частных сетях</string>
     <string name="mcp_choose_client">Использовать с компьютера</string>
     <string name="mcp_access_off">Доступ с компьютера выключен</string>
     <string name="mcp_request_received">Получен запрос с компьютера</string>
