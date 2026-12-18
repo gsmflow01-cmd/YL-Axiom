@@ -55,7 +55,7 @@ from the plan is implemented yet" line was stale and was fixed.
   `platforms;android-36`, `build-tools;35.0.0`), `gradle/actions/setup-gradle@v6` with
   `cache-provider: basic`, builds `:app:assembleDebug`, uploads
   `YL-Axiom-debug-<sha>` artifact with SHA256. The user ran it on GitHub Actions on 2026-12-18
-  and reported the build finished. `17d597402` (app id + debug signing) is pushed on 2026-12-18 and waits for the next Action run. Standing user rule (2026-12-18): push after each completed change unless told otherwise.
+  and reported the build finished. `17d597402` (app id + debug signing) is pushed on 2026-12-18. Its Action run was canceled ("Error: The operation was canceled.") because the next push `d6a75d21f` landed while it ran: the workflow used one concurrency group per ref with cancel-in-progress. Fixed: group is now per PR number or per `github.run_id`, like `ci.yml`, and job timeout is 60 min. Standing user rule (2026-12-18): push after each completed change unless told otherwise.
 - **Ledger** `docs/fork/DELTA.md`: rows S28–S51 (brand rename, 24 upstream files) and S52
   (debug signing config), S6/S7 updated for the new id.
 

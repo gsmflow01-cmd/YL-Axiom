@@ -13,15 +13,17 @@ on:
 permissions:
   contents: read
 
+# Cancel only an older run for the same pull request. Each push run gets its own group,
+# so a new push never cancels a running build.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
   debug-apk:
     name: Build YL Axiom debug APK
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
         with:
