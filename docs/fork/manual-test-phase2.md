@@ -10,10 +10,10 @@ Code under test: `app/.../fork/computer/`, seams S4/S5, `companions/mika-pc/`.
 
 ## 0. Before you start
 
-Our builds install under `com.wangzan101.mika.forkdev` (from `forkAppId` in `gradle.properties`), so they
-never clash with the official Mika. The app name and UI stay "Mika". The phone's own MCP files sit under
-`/sdcard/Android/data/com.wangzan101.mika.forkdev/files/`. The `mika connect` helper defaults to the
-official id; pass `--package com.wangzan101.mika.forkdev` when it asks for a package.
+Our builds install under `com.ylaxiom.app` (from `forkAppId` in `gradle.properties`), so they
+never clash with the official Mika. The display name is "YL Axiom". The phone's own MCP files sit under
+`/sdcard/Android/data/com.ylaxiom.app/files/`. The `mika connect` helper defaults to the
+official id; pass `--package com.ylaxiom.app` when it asks for a package.
 
 
 - [ ] Phone and PC are on the same LAN (same Wi-Fi, no client isolation).
@@ -97,11 +97,11 @@ Use the real PC address and the real token from step 2.
 - [ ] Open the entry, or tap into the pairing flow again. Expected: no token text in the clear.
 - [ ] The entry still connects (`Save & test` → `Connected: N tools`).
 - [ ] Check that no secret is in plain config. On the phone, the config file holds the URL only:
-      `adb shell run-as com.wangzan101.mika.forkdev cat files/settings/mcp-servers.json` — look for
+      `adb shell run-as com.ylaxiom.app cat files/settings/mcp-servers.json` — look for
       the entry; the token must not be in it. (Debug build only; `run-as` needs the debuggable flag.
       Use `com.wangzan101.mika` if you built without `forkAppId`.)
 - [ ] The encrypted store exists and is not empty:
-      `adb shell run-as com.wangzan101.mika.forkdev ls -l files/settings/mcp-server-secrets.bin`
+      `adb shell run-as com.ylaxiom.app ls -l files/settings/mcp-server-secrets.bin`
 
 ## 9. Token gate on the computer
 

@@ -16,8 +16,8 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        // FORK(pc-bridge): fork builds use their own id (`forkAppId` in gradle.properties) so they
-        // install beside the official Mika; the UI brand and app_name stay unchanged.
+        // FORK(pc-bridge): YL Axiom builds use their own id (`forkAppId` in gradle.properties) so
+        // they install beside the official Mika and never share its install state.
         applicationId = providers.gradleProperty("forkAppId").orNull ?: "com.wangzan101.mika"
         minSdk = 29
         targetSdk = 35
@@ -79,6 +79,19 @@ android {
 
     // 评测任务集(仓库根目录 eval/tasks)打进测试包的 assets,真机评测跑器从那里读题
     sourceSets.getByName("androidTest").assets.srcDir(rootProject.file("eval/tasks"))
+
+    // FORK(ui): use a fixed debug key committed to the repo. A fresh CI runner would otherwise
+    // make a random debug key on every run, and Android would refuse to update over the previous
+    // install (signature mismatch) until the user uninstalls it. Debug use only.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("signing/yl-axiom-debug.p12")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+            storeType = "PKCS12"
+        }
+    }
 
     buildTypes {
         // 真机验收时并排安装,保留发行版和用户数据;默认构建标识不变。

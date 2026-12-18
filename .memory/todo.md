@@ -10,8 +10,9 @@ Plan these serve: `docs/design/plans/2026-12-08-pc-bridge-and-fork-layer.md`.
       in 824 `app/src/main/res/values*/strings*.xml` files, hard-coded UI copy and prompts.
       Keep internal ids/packages/storage/resource keys/tool names; inventory and rules:
       `.memory/brand-rename.md`. Do it on its own branch.
-- [ ] `[build]` Run `.github/workflows/fork-debug-apk.yml` on a fork branch in Actions and verify
-      the uploaded `YL-Axiom-debug-<sha>` APK (workflow added 2026-12-18, not run yet).
+- [ ] `[build]` After the app id/signing commit is pushed, install the `com.ylaxiom.app` APK once,
+      then confirm a second Action build installs as an update over it without uninstall.
+      (The first workflow run built the APK; user reported `Action build done` 2026-12-18.)
 - [~] `[security]` Phase 0: token redacted in the archived specs (`docs/fork/input/`) and the
       originals are out of the repo root. Remaining: rotate the token if it is still valid (needs
       `mika connect` against the phone), then close this.

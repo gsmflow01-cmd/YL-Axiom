@@ -15,7 +15,7 @@ Status values: `planned` (not yet written) · `applied` (in the tree) · `remove
 | S4 | `app/src/main/java/com/wangzan101/mika/ui/Navigation.kt` | `Route` entry `PairComputer` + branch in `MainActivity` (no coding page: coding is a sidebar tab) | `FORK(ui)` | applied |
 | S5 | `app/src/main/java/com/wangzan101/mika/MikaApp.kt` | lazy delegates `pairComputers` (wraps `McpServerStore`) and `codingWorkspaces` (new store) | `FORK(pc-bridge)` | applied |
 | S6 | `app/build.gradle.kts` | `applicationId` reads the optional `forkAppId` property, default unchanged | `FORK(pc-bridge)` | applied |
-| S7 | `gradle.properties` | one key `forkAppId=com.wangzan101.mika.forkdev` | `FORK(pc-bridge)` | applied |
+| S7 | `gradle.properties` | one key `forkAppId=com.ylaxiom.app` (was `com.wangzan101.mika.forkdev` until 2026-12-18) | `FORK(pc-bridge)` | applied |
 | S8 | `app/src/main/java/com/wangzan101/mika/chat/ui/ChatDrawer.kt` | Chat / Code switch under the brand and a `codingSlot` that replaces the chat list (no coding page) | `FORK(pc-bridge)` | applied |
 | S9 | `app/src/main/java/com/wangzan101/mika/chat/ui/ChatWithDrawer.kt` | holds the tab state and builds `codingSlot` from the view model, the workspace store and the paired computers; a device workspace folder is a child of the picked device root (`DeviceRoot`), and a sandbox workspace (flag from the sidebar) keeps the project's own app-storage folder | `FORK(pc-bridge)` | applied |
 | S10 | `app/src/main/java/com/wangzan101/mika/ui/MainActivity.kt` | `PairComputer` branch only; the coding route and its two call sites are gone | `FORK(pc-bridge)` | applied |
@@ -98,6 +98,7 @@ stays "Mika". Inventory and remaining full-transform list: `.memory/brand-rename
 | S49 | `app/src/main/java/com/wangzan101/mika/capsule/CapsuleCardFrames.kt` | blank task title fallback uses `ForkBrand.NAME` | `FORK(ui)` | applied |
 | S50 | `app/src/main/java/com/wangzan101/mika/task/TaskNotifications.kt` | preparing notification title uses `ForkBrand.NAME` | `FORK(ui)` | applied |
 | S51 | `app/src/main/java/com/wangzan101/mika/task/TaskService.kt` | notice title and idle describe title use `ForkBrand.NAME` | `FORK(ui)` | applied |
+| S52 | `app/build.gradle.kts` | debug signing config uses the committed `app/signing/yl-axiom-debug.p12` (PKCS12), so CI and local debug builds share one key and install as updates | `FORK(ui)` | applied |
 
 ## Removed
 

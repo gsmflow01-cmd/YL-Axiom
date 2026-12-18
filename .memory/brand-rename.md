@@ -18,10 +18,22 @@ resource keys, tools and upstream rebases do not break.
 
 Single source for the display name: `app/src/main/java/com/wangzan101/mika/fork/ui/ForkBrand.kt`.
 
+## Install identity and updates
+
+- Application id: `com.ylaxiom.app` (`forkAppId` in `gradle.properties`), changed from
+  `com.wangzan101.mika.forkdev` on 2026-12-18. It does not clash with the official
+  `com.wangzan101.mika` or older fork installs. Namespace stays `com.wangzan101.mika`.
+- Debug signing key: `app/signing/yl-axiom-debug.p12` (PKCS12, alias `androiddebugkey`,
+  password `android`). It is committed so every GitHub Actions build and local debug build has
+  the same signature; then Android accepts a new APK as an update over the old one. This is a
+  debug-only key and not a secret. Do not use it for release signing.
+- One fresh install is needed after the app id change. After that, later Action builds with the
+  same id and key update in place without uninstall.
+
 ## Kept as Mika on purpose (do not rename without a migration plan)
 
-- Application id, namespace and package names: `com.wangzan101.mika`, `com.wangzan101.mika.forkdev`
-  (`forkAppId`), `MikaApp`, `MikaTheme`, `MikaType`, `MikaIcons`, `MikaLinks`, etc.
+- Namespace and package/class names: `com.wangzan101.mika`, `MikaApp`, `MikaTheme`, `MikaType`,
+  `MikaIcons`, `MikaLinks`, etc. (the application id is different: `com.ylaxiom.app`).
 - Storage folders and markers: `/sdcard/Mika/...`, workspace marker `.mika-workspace.json`,
   preferences keys, `files/...`, `Download/Mika`.
 - Resource keys and XML file names: `app_name`, `welcome_title`, `strings_*.xml`.

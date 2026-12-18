@@ -26,7 +26,7 @@ import sys
 import time
 from pathlib import Path
 
-PACKAGE = "com.wangzan101.mika.forkdev"
+PACKAGE = "com.ylaxiom.app"
 ACTIVITY = f"{PACKAGE}/com.wangzan101.mika.ui.MainActivity"
 
 # Only the two free taps stay coordinates. The rest is found by text or accessibility label.
