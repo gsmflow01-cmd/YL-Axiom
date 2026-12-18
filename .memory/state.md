@@ -13,7 +13,7 @@ Rewritten each session — this is a snapshot, not history. History: [`log/`](lo
 | This repo | `origin` = `https://github.com/gsmflow01-cmd/YL-Axiom.git`; no `upstream` remote is configured in this workspace |
 | Branch model | `main` = upstream mirror · `fork/base` = fork foundation · `fork/<area>` = one concern per branch. Policy: [`docs/fork/README.md`](../docs/fork/README.md) |
 | Base state | `fork/base` at `4107b2152` (2026-12-15: timeline file steps, sidebar/menu, git panel layout). Includes the 15 upstream picks merged 2026-12-14 at `e71f65a63`, then `c1ade4190`, `e97c37414`, `57ecee0b2`, `4107b2152` |
-| Current branch | `fork/yl-axiom-ui` from `fork/base`; pushed commit `88b6c7e4d` (brand + workflow + memory); one newer local commit for app id + debug signing, **not pushed, not merged** |
+| Current branch | `fork/yl-axiom-ui` from `fork/base`; pushed commits `88b6c7e4d` (brand + workflow + memory) and `17d597402` (app id + debug signing), not merged |
 | App version | `versionName = "0.1.56"`, `versionCode = 57`, `BETA = true` (`app/build.gradle.kts`) |
 | Install identity | `applicationId` = `forkAppId` = `com.ylaxiom.app`; namespace stays `com.wangzan101.mika`; `minSdk 29`, `targetSdk 35`, `compileSdk 36` |
 | Signing | Debug/perf builds use the committed debug key `app/signing/yl-axiom-debug.p12` (PKCS12, alias `androiddebugkey`, password `android`). Release signing still uses the local release key and is unchanged |
@@ -55,7 +55,7 @@ from the plan is implemented yet" line was stale and was fixed.
   `platforms;android-36`, `build-tools;35.0.0`), `gradle/actions/setup-gradle@v6` with
   `cache-provider: basic`, builds `:app:assembleDebug`, uploads
   `YL-Axiom-debug-<sha>` artifact with SHA256. The user ran it on GitHub Actions on 2026-12-18
-  and reported the build finished. The app id/signing commit has not run in Actions yet.
+  and reported the build finished. `17d597402` (app id + debug signing) is pushed on 2026-12-18 and waits for the next Action run. Standing user rule (2026-12-18): push after each completed change unless told otherwise.
 - **Ledger** `docs/fork/DELTA.md`: rows S28–S51 (brand rename, 24 upstream files) and S52
   (debug signing config), S6/S7 updated for the new id.
 
