@@ -1,5 +1,7 @@
 package com.wangzan101.mika.task
 
+// FORK(ui): visible brand name.
+import com.wangzan101.mika.fork.ui.ForkBrand
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.i18n.trPlural
 import android.app.Notification
@@ -113,7 +115,7 @@ internal fun TaskService.progressNotification(run: TaskRun, state: TaskState): N
 /** 忙着却还没有任务对象时(收尾被打断等)也得马上进前台。 */
 internal fun TaskService.preparingNotification(): Notification = Notification.Builder(this, CHANNEL_PROGRESS)
     .setSmallIcon(R.drawable.ic_notification)
-    .setContentTitle("Mika")
+    .setContentTitle(ForkBrand.NAME) // FORK(ui): display brand
     .setContentText(PREPARING)
     .setOngoing(true)
     .setOnlyAlertOnce(true)

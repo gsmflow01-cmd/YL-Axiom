@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="welcome_title">سلام، من میکا هستم</string>
+    <!-- FORK(ui): display brand -->
+    <string name="welcome_title">سلام، من YL Axiom هستم</string>
     <string name="welcome_lead">دستیار شخصی شما در گوشی.\nبگویید چه کاری انجام دهم تا آن را در پس‌زمینه انجام دهم.</string>
     <string name="welcome_note">پیش از شروع، یک مدل تنظیم کنید و کنترل گوشی را روشن کنید. حدود ۳ دقیقه طول می‌کشد.</string>
     <string name="welcome_start">شروع</string>

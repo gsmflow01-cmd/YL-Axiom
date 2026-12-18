@@ -3,6 +3,8 @@ package com.wangzan101.mika.capsule
 
 
 
+// FORK(ui): visible brand name.
+import com.wangzan101.mika.fork.ui.ForkBrand
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 import androidx.compose.foundation.background
@@ -78,7 +80,7 @@ internal fun ChatCard(
     CardFrame(height) {
         if (r == null) IdleHeader(card, actions, handle)
         else Header(
-            ScreenCopy.plain(thread?.title ?: r.run.goal).ifBlank { "Mika" },
+            ScreenCopy.plain(thread?.title ?: r.run.goal).ifBlank { ForkBrand.NAME }, // FORK(ui): display brand
             listOfNotNull(CapsuleCards.status(r.kind), elapsed(r.startedAt)).joinToString(" · "),
             actions, handle,
         )

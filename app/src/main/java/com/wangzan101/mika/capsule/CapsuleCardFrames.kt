@@ -6,6 +6,8 @@ import androidx.compose.runtime.produceState
 
 import com.wangzan101.mika.chat.ui.KeptPageCopy
 
+// FORK(ui): visible brand name.
+import com.wangzan101.mika.fork.ui.ForkBrand
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 import android.graphics.Bitmap
@@ -268,7 +270,7 @@ internal fun Detail(
     val r = card.run
     val sub = listOfNotNull(CapsuleCards.status(r.kind), elapsed(r.startedAt)).joinToString(" · ")
     CardFrame(height, fixed = false) {
-        Header(ScreenCopy.plain(r.run.goal).ifBlank { "Mika" }, sub, actions, handle)
+        Header(ScreenCopy.plain(r.run.goal).ifBlank { ForkBrand.NAME }, sub, actions, handle) // FORK(ui): display brand
         val screen = preview?.takeIf { CapsuleCards.showsScreen(card.content) }
         // 步骤那段的高度上限 = 小画面的高;还没有画面时按主屏的宽高比算同样的高,画面来了不跳
         val config = LocalConfiguration.current

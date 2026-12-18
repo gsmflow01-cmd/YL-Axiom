@@ -1,5 +1,7 @@
 package com.wangzan101.mika.capsule
 
+// FORK(ui): visible brand name.
+import com.wangzan101.mika.fork.ui.ForkBrand
 import com.wangzan101.mika.R
 import com.wangzan101.mika.cap.web.KeptPage
 import com.wangzan101.mika.i18n.tr
@@ -212,7 +214,7 @@ object CapsuleCards {
         CapsuleKind.Cancelled -> tr(R.string.capsule_stopped)
         CapsuleKind.KeptPage -> tr(R.string.kept_capsule)
         CapsuleKind.Notice -> tr(R.string.notice_hint_title)
-        CapsuleKind.Idle -> "Mika"
+        CapsuleKind.Idle -> ForkBrand.NAME // FORK(ui): display brand
     }
 
     /** 这种内容旁边放不放虚拟屏小画面(还要那件事真有画面):干活中、要你接管、等条件时放。 */

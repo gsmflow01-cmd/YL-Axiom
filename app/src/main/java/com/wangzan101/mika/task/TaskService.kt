@@ -1,5 +1,7 @@
 package com.wangzan101.mika.task
 
+// FORK(ui): visible brand name.
+import com.wangzan101.mika.fork.ui.ForkBrand
 import com.wangzan101.mika.core.miniapp.PageValues
 import com.wangzan101.mika.i18n.tr
 import android.app.ActivityManager
@@ -358,7 +360,7 @@ class TaskService : Service() {
                     .apply { if (scheduled) applyScheduledQuietHours(context) }
                     .build())
                 is Delivery.Notice -> nm.notify(nextResultId(), Notification.Builder(context, CHANNEL_RESULT)
-                    .setSmallIcon(R.drawable.ic_notification).setContentTitle("Mika")
+                    .setSmallIcon(R.drawable.ic_notification).setContentTitle(ForkBrand.NAME) // FORK(ui): display brand
                     .setContentText(delivery.text).setContentIntent(openApp(context, delivery.threadId)).setAutoCancel(true)
                     .apply { if (scheduled) applyScheduledQuietHours(context) }
                     .build())
@@ -694,7 +696,7 @@ class TaskService : Service() {
 
         /** 通知的标题和正文;[appLabel] 把包名换成 App 名。 */
         internal fun describe(state: TaskState, appLabel: (String) -> String = { it }): Pair<String, String> = when (state) {
-            TaskState.Idle -> "Mika" to ""
+            TaskState.Idle -> ForkBrand.NAME to "" // FORK(ui): display brand
             is TaskState.Running -> tr(R.string.task_running) to (state.progress?.let(StatusCopy::progress) ?: when {
                 state.step == 0 -> state.note
                 else -> tr(R.string.task_step_note, state.step, state.note).trimEnd(':', ' ')

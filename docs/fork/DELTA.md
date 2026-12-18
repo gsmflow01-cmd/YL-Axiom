@@ -67,6 +67,38 @@ T1 is a fork-wide fact, not a pc-bridge one: it lands on `fork/base`, not on `fo
 This ledger is about seams we add. Upstream fixes we take into the fork stay in ordinary commits on a
 pick branch, not in this file. List, reasons and skipped items: [`upstream-picks.md`](upstream-picks.md).
 
+## YL Axiom visible brand (branch `fork/yl-axiom-ui`, all `FORK(ui)`, applied)
+
+Display name only; every internal identifier, storage folder, resource key, tool name and prompt
+stays "Mika". Inventory and remaining full-transform list: `.memory/brand-rename.md`.
+
+| # | File | Change | Marker | Status |
+|---|---|---|---|---|
+| S28 | `app/src/main/res/values/strings.xml` | `app_name` value -> `YL Axiom` | `FORK(ui)` | applied |
+| S29 | `app/src/main/res/values/strings_setup.xml` | `welcome_title` value -> `YL Axiom` | `FORK(ui)` | applied |
+| S30 | `app/src/main/res/values-ar/strings_setup.xml` | `welcome_title` value -> `YL Axiom` | `FORK(ui)` | applied |
+| S31 | `app/src/main/res/values-b+zh+Hant/strings_setup.xml` | `welcome_title` value -> `YL Axiom` | `FORK(ui)` | applied |
+| S32 | `app/src/main/res/values-es/strings_setup.xml` | `welcome_title` value -> `YL Axiom` | `FORK(ui)` | applied |
+| S33 | `app/src/main/res/values-fa/strings_setup.xml` | `welcome_title` value -> `YL Axiom` | `FORK(ui)` | applied |
+| S34 | `app/src/main/res/values-in/strings_setup.xml` | `welcome_title` value -> `YL Axiom` | `FORK(ui)` | applied |
+| S35 | `app/src/main/res/values-ja/strings_setup.xml` | `welcome_title` value -> `YL Axiom` | `FORK(ui)` | applied |
+| S36 | `app/src/main/res/values-ko/strings_setup.xml` | `welcome_title` value -> `YL Axiom` | `FORK(ui)` | applied |
+| S37 | `app/src/main/res/values-pt/strings_setup.xml` | `welcome_title` value -> `YL Axiom` | `FORK(ui)` | applied |
+| S38 | `app/src/main/res/values-ru/strings_setup.xml` | `welcome_title` value -> `YL Axiom` | `FORK(ui)` | applied |
+| S39 | `app/src/main/res/values-tr/strings_setup.xml` | `welcome_title` value -> `YL Axiom` | `FORK(ui)` | applied |
+| S40 | `app/src/main/res/values-vi/strings_setup.xml` | `welcome_title` value -> `YL Axiom` | `FORK(ui)` | applied |
+| S41 | `app/src/main/res/values-zh/strings_setup.xml` | `welcome_title` value -> `YL Axiom` | `FORK(ui)` | applied |
+| S42 | `app/src/main/java/com/wangzan101/mika/chat/ui/ChatDrawer.kt` | drawer wordmark uses `ForkBrand.NAME` (in addition to S8) | `FORK(ui)` | applied |
+| S43 | `app/src/main/java/com/wangzan101/mika/chat/ui/ChatCopy.kt` | `APP_TITLE` uses `ForkBrand.NAME` | `FORK(ui)` | applied |
+| S44 | `app/src/main/java/com/wangzan101/mika/about/ui/AboutScreen.kt` | about title uses `ForkBrand.NAME` | `FORK(ui)` | applied |
+| S45 | `app/src/main/java/com/wangzan101/mika/personal/ui/PersonalAgentScreen.kt` | three wordmarks use `ForkBrand.NAME` | `FORK(ui)` | applied |
+| S46 | `app/src/main/java/com/wangzan101/mika/capsule/CapsuleCardModel.kt` | idle capsule title uses `ForkBrand.NAME` | `FORK(ui)` | applied |
+| S47 | `app/src/main/java/com/wangzan101/mika/capsule/CapsuleContent.kt` | `IDLE` title uses `ForkBrand.NAME` | `FORK(ui)` | applied |
+| S48 | `app/src/main/java/com/wangzan101/mika/capsule/CapsuleChatCard.kt` | blank chat title fallback uses `ForkBrand.NAME` | `FORK(ui)` | applied |
+| S49 | `app/src/main/java/com/wangzan101/mika/capsule/CapsuleCardFrames.kt` | blank task title fallback uses `ForkBrand.NAME` | `FORK(ui)` | applied |
+| S50 | `app/src/main/java/com/wangzan101/mika/task/TaskNotifications.kt` | preparing notification title uses `ForkBrand.NAME` | `FORK(ui)` | applied |
+| S51 | `app/src/main/java/com/wangzan101/mika/task/TaskService.kt` | notice title and idle describe title use `ForkBrand.NAME` | `FORK(ui)` | applied |
+
 ## Removed
 
 _(none yet)_

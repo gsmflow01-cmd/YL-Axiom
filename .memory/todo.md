@@ -6,14 +6,21 @@ Plan these serve: `docs/design/plans/2026-12-08-pc-bridge-and-fork-layer.md`.
 
 ## Now
 
+- [ ] `[brand]` Full visible-name pass from "Mika" to "YL Axiom": remaining ~6,400 occurrences
+      in 824 `app/src/main/res/values*/strings*.xml` files, hard-coded UI copy and prompts.
+      Keep internal ids/packages/storage/resource keys/tool names; inventory and rules:
+      `.memory/brand-rename.md`. Do it on its own branch.
+- [ ] `[build]` Run `.github/workflows/fork-debug-apk.yml` on a fork branch in Actions and verify
+      the uploaded `YL-Axiom-debug-<sha>` APK (workflow added 2026-12-18, not run yet).
 - [~] `[security]` Phase 0: token redacted in the archived specs (`docs/fork/input/`) and the
       originals are out of the repo root. Remaining: rotate the token if it is still valid (needs
       `mika connect` against the phone), then close this.
 - [ ] `[build]` `:core:test` now runs: 5288 tests, 49 failed — all Windows-host (POSIX modes,
       symlinks, `/bin/sh`). `:core:repoTest` is green. Open question: accept the Windows gaps as
       machine-only, or is the fork expected to stay green on Windows? Decide before the next seam.
-- [ ] `[build]` `:app` has never been built here: `:app:assembleDebug` → `:app:testDebugUnitTest` →
-      `:app:lint`. Do it before the first upstream-file seam (S1–S5) lands, not after.
+- [ ] `[build]` The Linux dev VM has no JDK 17 or Android SDK; run `:app:assembleDebug`,
+      `:app:testDebugUnitTest` and `:app:lint` on the Windows toolchain (or CI) for new app
+      changes. Windows builds were proven on 2026-12-14 (`:app:assembleDebug` BUILD SUCCESSFUL).
 
 ## Next — PC bridge plan
 

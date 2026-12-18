@@ -41,7 +41,9 @@ The PC bridge / Workspace-Coding addon. The plan is the authority:
 - `docs/fork/input/` — superseded specs (`PRD.md`, `PRD-PC-BRIDGE.md`, `IMPLEMENTATION_PROMPT.md`).
   **Do not implement from them.** Each carries a banner naming what is still useful and what is wrong.
 
-Nothing from the plan is implemented yet. The seams and phases in it are proposals, not facts.
+The fork layer is implemented (PC bridge Phase 1/2, coding sidebar, Git tools, and on branch
+`fork/yl-axiom-ui` the visible brand "YL Axiom"). The plan's late phases may still be open; the
+current truth is in `.memory/state.md` and `docs/fork/DELTA.md`.
 
 ## Hard rules (enforced by tests — do not work around them)
 

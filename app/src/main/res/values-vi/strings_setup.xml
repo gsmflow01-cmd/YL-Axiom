@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="welcome_title">Xin chào, tôi là Mika</string>
+    <!-- FORK(ui): display brand -->
+    <string name="welcome_title">Xin chào, tôi là YL Axiom</string>
     <string name="welcome_lead">Trợ lý cá nhân trên điện thoại của bạn.\nCứ nói việc cần làm, tôi sẽ xử lý ở chế độ nền.</string>
     <string name="welcome_note">Trước khi bắt đầu: thiết lập một mô hình và bật điều khiển điện thoại. Khoảng 3 phút.</string>
     <string name="welcome_start">Bắt đầu</string>
