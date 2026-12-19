@@ -140,7 +140,7 @@ fun RunTimelineScreen(vm: RunTimelineViewModel, onBack: () -> Unit) {
                         MikaLog.snapshotLogcat()
                         val crashes = runCatching { CrashGuard.records(context.applicationContext as android.app.Application).list().map { it.file } }.getOrDefault(emptyList())
                         val dir = java.io.File(context.cacheDir, "report-share").apply { mkdirs() }
-                        val file = java.io.File(dir, "Mika-run-${vm.runId}.zip")
+                        val file = java.io.File(dir, "YL-Axiom-run-${vm.runId}.zip") // FORK(ui): display brand
                         file.outputStream().use { vm.exportRecord(java.io.File(context.cacheDir, "run-export"), it, MikaLog.files(), crashes) }
                         FileProvider.getUriForFile(context, "${context.packageName}.reportfiles", file)
                     }.onFailure { MikaLog.w("MikaTimeline", "could not export run ${vm.runId}", it) }.getOrNull()

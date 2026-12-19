@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="discord_title">Discord</string>
-    <string name="discord_entry_subtitle">Controla a Mika por DM privado con tu propio bot</string>
-    <string name="discord_intro">Habla con Mika por mensajes privados (DM) de Discord con tu propio bot. Nada pasa por un servidor compartido.</string>
+    <string name="discord_entry_subtitle">Controla a YL Axiom por DM privado con tu propio bot</string>
+    <string name="discord_intro">Habla con YL Axiom por mensajes privados (DM) de Discord con tu propio bot. Nada pasa por un servidor compartido.</string>
     <string name="discord_entry_unbound">Sin conectar</string>
     <string name="discord_entry_paused">En pausa</string>
     <string name="discord_entry_connected">Conectado</string>
@@ -23,7 +23,7 @@
     <string name="discord_open_bot_dm">Abrir DM del bot</string>
     <string name="discord_waiting_pair">Esperando tu DM de vinculación…</string>
     <string name="discord_change_token">Usar otro token</string>
-    <string name="discord_pair_confirmed_reply">¡Vinculado con Mika! Ya puedes enviar tareas e imágenes por este DM.</string>
+    <string name="discord_pair_confirmed_reply">¡Vinculado con YL Axiom! Ya puedes enviar tareas e imágenes por este DM.</string>
     <string name="discord_pair_success">Bot de Discord vinculado</string>
     <string name="discord_status_connected">Conectado</string>
     <string name="discord_status_connected_detail">Escuchando tus mensajes directos privados como %1$s.</string>
@@ -40,11 +40,11 @@
     <string name="discord_receive_title">Recibir mensajes de Discord</string>
     <string name="discord_receive_subtitle">Mantén Discord conectado en segundo plano para recibir tus DMs</string>
     <string name="discord_unlock_title">Desbloqueo remoto de pantalla</string>
-    <string name="discord_unlock_subtitle">Desactivado por defecto. Si tu teléfono está bloqueado cuando escribes por DM a Mika, permite desbloquear la pantalla con tu PIN o contraseña guardados.</string>
+    <string name="discord_unlock_subtitle">Desactivado por defecto. Si tu teléfono está bloqueado cuando escribes por DM a YL Axiom, permite desbloquear la pantalla con tu PIN o contraseña guardados.</string>
     <string name="discord_actions_section">Acciones</string>
     <string name="discord_send_test">Enviar mensaje de prueba</string>
     <string name="discord_sending_test">Enviando prueba…</string>
-    <string name="discord_test_message">¡Hola desde Mika! Tu canal de Discord está conectado y listo.</string>
+    <string name="discord_test_message">¡Hola desde YL Axiom! Tu canal de Discord está conectado y listo.</string>
     <string name="discord_test_sent">Mensaje de prueba enviado</string>
     <string name="discord_test_failed">Error al enviar el mensaje de prueba</string>
     <string name="discord_unbind">Desvincular bot de Discord</string>
@@ -75,11 +75,11 @@
     <string name="discord_cap_long_replies">Respuestas largas (división auto)</string>
     <string name="discord_cap_phone">Tareas remotas del teléfono</string>
     <string name="discord_supported">Compatible</string>
-    <string name="discord_footer">DMs privados: aquí solo tu cuenta vinculada de Discord puede hablar con Mika. Los canales de servidor y otras personas se ignoran, salvo que actives Servidores y grupos. El token del bot se guarda de forma segura en tu teléfono.</string>
+    <string name="discord_footer">DMs privados: aquí solo tu cuenta vinculada de Discord puede hablar con YL Axiom. Los canales de servidor y otras personas se ignoran, salvo que actives Servidores y grupos. El token del bot se guarda de forma segura en tu teléfono.</string>
     <string name="discord_group_step1_title">1. Añade el bot a tu servidor</string>
     <string name="discord_group_step1_sub">Si aún no está, usa el mismo enlace Añadir bot que al vincular y elige ese servidor.</string>
     <string name="discord_group_step2_title">2. Deja que lea y escriba en el canal</string>
     <string name="discord_group_step2_sub">El bot tiene que poder ver el canal y enviar mensajes ahí (ajustes del canal → Permisos). La mayoría de los servidores ya lo permiten.</string>
     <string name="discord_group_step3_title">3. Menciona al bot</string>
-    <string name="discord_group_step3_sub">En ese canal, escribe @tu_bot y lo que necesitas. Mika responde en el canal.</string>
+    <string name="discord_group_step3_sub">En ese canal, escribe @tu_bot y lo que necesitas. YL Axiom responde en el canal.</string>
 </resources>

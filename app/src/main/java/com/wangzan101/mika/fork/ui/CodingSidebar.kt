@@ -241,7 +241,7 @@ fun CodingSidebar(
     LazyColumn(modifier.fillMaxWidth().testTag("coding-sidebar")) {
         item("block:sandbox") {
             BlockHeader(
-                "Sandbox", "Workspaces in Mika's own storage",
+                "Sandbox", "Workspaces in ${ForkBrand.NAME}'s own storage",
                 SANDBOX_BLOCK in openBlocks, { toggleBlock(SANDBOX_BLOCK) },
                 addLabel = "New sandbox workspace",
                 onAdd = { creating = CreateTarget(CodingKind.DEVICE, "", "Sandbox", sandbox = true) },
@@ -250,7 +250,7 @@ fun CodingSidebar(
         if (SANDBOX_BLOCK in openBlocks) {
             if (sandboxWorkspaces.isEmpty()) item("sandbox:empty") { Note("No sandbox workspace yet. Tap + to create one.") }
             sandboxWorkspaces.forEach { workspace ->
-                WorkspaceBlock(workspace, "Mika app storage", "sandbox")
+                WorkspaceBlock(workspace, "${ForkBrand.NAME} app storage", "sandbox")
             }
             // A plain Code chat with no project still works: it uses the shared sandbox folder.
             item("default:new") {

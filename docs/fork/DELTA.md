@@ -99,6 +99,26 @@ stays "Mika". Inventory and remaining full-transform list: `.memory/brand-rename
 | S50 | `app/src/main/java/com/wangzan101/mika/task/TaskNotifications.kt` | preparing notification title uses `ForkBrand.NAME` | `FORK(ui)` | applied |
 | S51 | `app/src/main/java/com/wangzan101/mika/task/TaskService.kt` | notice title and idle describe title use `ForkBrand.NAME` | `FORK(ui)` | applied |
 | S52 | `app/build.gradle.kts` | debug signing config uses the committed `app/signing/yl-axiom-debug.p12` (PKCS12), so CI and local debug builds share one key and install as updates | `FORK(ui)` | applied |
+| S53 | `app/src/main/res/values*/strings*.xml` (835 files, 13 locales) | visible `Mika`/`میکا` text in string/plural/array items -> `YL Axiom` (5,693 elements). Technical text kept: URLs, `mika` command, `mika@…`, `my_mika_bot`, `MIKA_TRANSLATE_KEY`, `mika-<version>-gpl-sources.tar.gz`, `Music/Mika`, `Pictures/Mika`, `Movies/Mika`, `/sdcard/Mika` | `FORK(ui)` | applied |
+| S54 | `brand/yl-axiom-*.svg`, `brand/yl-axiom-*.png`, `app/src/main/res/drawable-nodpi/mika_launcher_art.png`, `app/src/main/res/drawable/ic_notification.xml` | new YL Axiom brand assets: geometric A + amber diamond mark, icon, horizontal logo; launcher art and notification icon replaced | `FORK(ui)` | applied |
+| S55 | `app/src/main/java/com/wangzan101/mika/fork/ui/CodingProjectDialog.kt`, `CodingSidebar.kt`, `GitSheet.kt` | hard-coded Code/Git UI copy uses `ForkBrand.NAME` | no marker needed (fork files) | applied |
+| S56 | `app/src/main/java/com/wangzan101/mika/capsule/CapsuleContent.kt` | `describe()` fallback uses `ForkBrand.NAME` | `FORK(ui)` | applied |
+| S57 | `app/src/main/java/com/wangzan101/mika/chat/ui/MessageMenu.kt`, `self/AndroidSelfPort.kt`, `mcp/ui/McpScreen.kt`, `cap/phonedata/DeviceData.kt`, `cap/phone/shell/ShellService.kt` | clipboard label -> `YL Axiom` | `FORK(ui)` | applied |
+| S58 | `app/src/main/java/com/wangzan101/mika/about/ApkUpdater.kt` | update download notification title -> `YL Axiom <version>` | `FORK(ui)` | applied |
+| S59 | `app/src/main/java/com/wangzan101/mika/about/Diagnostics.kt` | diagnostics header -> `YL Axiom 诊断信息 / YL Axiom diagnostics` | `FORK(ui)` | applied |
+| S60 | `app/src/main/java/com/wangzan101/mika/about/ui/LicensesScreen.kt` | own license entry name -> `YL Axiom` | `FORK(ui)` | applied |
+| S61 | `app/src/main/java/com/wangzan101/mika/backup/BackupEngine.kt` | newer-backup message -> `YL Axiom` | `FORK(ui)` | applied |
+| S62 | `app/src/main/java/com/wangzan101/mika/settings/McpServerStore.kt` | MCP client name and OAuth result page heading -> `YL Axiom` | `FORK(ui)` | applied |
+| S63 | `app/src/main/java/com/wangzan101/mika/mcp/McpRuntime.kt` | MCP client config example key `yl-axiom` | `FORK(ui)` | applied |
+| S64 | `app/src/main/java/com/wangzan101/mika/slack/SlackRuntime.kt`, `slack/ui/SlackSettings.kt` | Slack bot fallback name -> `YL Axiom` | `FORK(ui)` | applied |
+| S65 | `app/src/main/java/com/wangzan101/mika/calls/CallPolicy.kt` | default call greeting -> `YL Axiom`; both old defaults still migrate | `FORK(ui)` | applied |
+| S66 | `app/src/main/java/com/wangzan101/mika/calls/CallHistory.kt` | support summary prefix -> `YL Axiom audio:` | `FORK(ui)` | applied |
+| S67 | `app/src/main/java/com/wangzan101/mika/selfcheck/AndroidSelfCheck.kt` | self-check report details -> `YL Axiom` | `FORK(ui)` | applied |
+| S68 | `core/src/main/kotlin/com/wangzan101/mika/core/selfcheck/SelfCheckReport.kt` | report header -> `YL Axiom self-check`; core test updated | `FORK(ui)` | applied |
+| S69 | `app/src/main/java/com/wangzan101/mika/task/RemoteTaskHub.kt`, `TargetTaskReturn.kt`, `task/ui/RunTimelineScreen.kt`, `task/ui/TaskReportExportMenu.kt` | task failure text and exported report file names -> `YL Axiom` | `FORK(ui)` | applied |
+| S70 | `app/src/main/java/com/wangzan101/mika/media/AndroidVideoGenerationPort.kt` | invalid first-frame error text -> `YL Axiom` | `FORK(ui)` | applied |
+| S71 | `app/src/main/assets/miniapp-lib/1/mika-ui.js`, `app/src/main/assets/selfcheck/page.html`, `page-ar.html` | mini-app fallback strings and self-check page text -> `YL Axiom` | n/a (assets) | applied |
+| S72 | app unit tests + `app/src/androidTest` UI tests expecting the renamed strings | expected text updated to `YL Axiom` | n/a (tests) | applied |
 
 ## Removed
 

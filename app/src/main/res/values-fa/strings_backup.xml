@@ -12,14 +12,14 @@
     <string name="backup_exported_skipped">نسخه پشتیبان ذخیره شد: %1$d فایل. %2$d کلید رمزگشایی نشد و کنار گذاشته شد.</string>
     <string name="backup_export_failed">ذخیره نسخه پشتیبان ممکن نشد.</string>
     <string name="backup_import_failed">وارد کردن این نسخه پشتیبان ممکن نشد.</string>
-    <string name="backup_from_newer_app">این نسخه پشتیبان از نسخه جدیدتر Mika است. لطفاً ابتدا Mika را به‌روزرسانی کنید و سپس وارد کنید.</string>
+    <string name="backup_from_newer_app">این نسخه پشتیبان از نسخه جدیدتر YL Axiom است. لطفاً ابتدا YL Axiom را به‌روزرسانی کنید و سپس وارد کنید.</string>
     <string name="backup_import_confirm_title">داده‌های فعلی جایگزین شود؟</string>
     <string name="backup_import_confirm_body">این گوشی از قبل گفتگوها و ارائه‌دهنده‌هایی دارد. وارد کردن، آن‌ها را جایگزین می‌کند.</string>
     <string name="backup_replace">جایگزینی همه</string>
     <string name="backup_imported_title">نسخه پشتیبان بازیابی شد</string>
     <string name="backup_imported_body">%1$d فایل بازیابی شد.</string>
-    <string name="backup_after_import_body">برای استفاده از داده‌های بازیابی‌شده، Mika را ببندید و دوباره باز کنید. سپس اشکال‌زدایی بی‌سیم را دوباره جفت‌سازی کنید، سرویس دسترس‌پذیری را در تنظیمات Android دوباره روشن کنید و فایل ZIP نسخه پشتیبان را حذف کنید.</string>
-    <string name="backup_close_app">بستن Mika</string>
+    <string name="backup_after_import_body">برای استفاده از داده‌های بازیابی‌شده، YL Axiom را ببندید و دوباره باز کنید. سپس اشکال‌زدایی بی‌سیم را دوباره جفت‌سازی کنید، سرویس دسترس‌پذیری را در تنظیمات Android دوباره روشن کنید و فایل ZIP نسخه پشتیبان را حذف کنید.</string>
+    <string name="backup_close_app">بستن YL Axiom</string>
     <string name="backup_restart_note">پیش از حذف هر چیزی، ابتدا صادر کنید: تنها این نصب می‌تواند داده‌های شما را رمزگشایی کند.</string>
     <string name="storage_label">فضای ذخیره‌سازی</string>
     <string name="storage_measuring">در حال محاسبه…</string>
@@ -39,5 +39,5 @@
     <string name="storage_clear_screens_title">همهٔ اسکرین‌شات‌های اجرا حذف شوند؟</string>
     <string name="storage_clear_screens_body">صفحه‌های ذخیره‌شده در سوابق اجرا حذف می‌شوند. رویدادها و خلاصه‌ها می‌مانند.</string>
     <string name="storage_clear_web_title">داده‌های وب پاک شوند؟</string>
-    <string name="storage_clear_web_body">کوکی‌ها، داده‌های سایت و حافظهٔ پنهان پاک می‌شوند. از همهٔ سایت‌ها خارج می‌شوید، از جمله سایت‌هایی که Mika برای کارها استفاده می‌کند.</string>
+    <string name="storage_clear_web_body">کوکی‌ها، داده‌های سایت و حافظهٔ پنهان پاک می‌شوند. از همهٔ سایت‌ها خارج می‌شوید، از جمله سایت‌هایی که YL Axiom برای کارها استفاده می‌کند.</string>
 </resources>

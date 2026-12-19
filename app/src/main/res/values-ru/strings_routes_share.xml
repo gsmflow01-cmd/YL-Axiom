@@ -12,13 +12,13 @@
     <string name="routes_import_pick_file">Выбрать файл</string>
     <string name="routes_import_read_failed">Не удалось прочитать этот файл</string>
     <string name="routes_import_clipboard_empty">В буфере обмена нет текста</string>
-    <string name="routes_import_not_route">Это не маршрут, которым поделились из Mika. Вставьте весь присланный текст или выберите присланный файл.</string>
-    <string name="routes_import_unsupported">Этот маршрут создан в другой версии Mika, и эта версия не может его прочитать. Обновите Mika и попробуйте снова.</string>
+    <string name="routes_import_not_route">Это не маршрут, которым поделились из YL Axiom. Вставьте весь присланный текст или выберите присланный файл.</string>
+    <string name="routes_import_unsupported">Этот маршрут создан в другой версии YL Axiom, и эта версия не может его прочитать. Обновите YL Axiom и попробуйте снова.</string>
     <string name="routes_import_invalid">Маршрут неполный или был изменён, поэтому его нельзя импортировать:\n%1$s</string>
     <string name="routes_import_add">Добавить маршрут</string>
     <string name="routes_import_phrase">Когда используется</string>
     <string name="routes_import_apps">Приложения</string>
-    <string name="routes_import_privacy">Маршрут хранит только, в каком приложении и куда нажимать. После добавления Mika будет следовать ему, когда вы попросите то же самое, и на каждом шаге проверять экран.</string>
+    <string name="routes_import_privacy">Маршрут хранит только, в каком приложении и куда нажимать. После добавления YL Axiom будет следовать ему, когда вы попросите то же самое, и на каждом шаге проверять экран.</string>
     <string name="routes_import_duplicate_title">Такой маршрут уже есть</string>
     <string name="routes_import_duplicate_body">«%1$s» уже есть в ваших маршрутах. Заменить его или сохранить копию?</string>
     <string name="routes_import_overwrite">Заменить</string>

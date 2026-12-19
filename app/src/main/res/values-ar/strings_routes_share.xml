@@ -12,13 +12,13 @@
     <string name="routes_import_pick_file">اختيار ملف</string>
     <string name="routes_import_read_failed">تعذرت قراءة هذا الملف</string>
     <string name="routes_import_clipboard_empty">لا يوجد نص في الحافظة</string>
-    <string name="routes_import_not_route">هذا ليس مسارًا تمت مشاركته من Mika. الصق النص المُشارَك كاملًا، أو اختر الملف المُشارَك.</string>
-    <string name="routes_import_unsupported">هذا المسار من إصدار مختلف من Mika لا يستطيع هذا الإصدار قراءته. حدّث Mika ثم حاول مجددًا.</string>
+    <string name="routes_import_not_route">هذا ليس مسارًا تمت مشاركته من YL Axiom. الصق النص المُشارَك كاملًا، أو اختر الملف المُشارَك.</string>
+    <string name="routes_import_unsupported">هذا المسار من إصدار مختلف من YL Axiom لا يستطيع هذا الإصدار قراءته. حدّث YL Axiom ثم حاول مجددًا.</string>
     <string name="routes_import_invalid">هذا المسار غير مكتمل أو تم تعديله، لذا لا يمكن استيراده:\n%1$s</string>
     <string name="routes_import_add">إضافة هذا المسار</string>
     <string name="routes_import_phrase">متى يُستخدم</string>
     <string name="routes_import_apps">التطبيقات المعنية</string>
-    <string name="routes_import_privacy">يسجّل المسار فقط التطبيق ومكان النقر. بعد إضافته، يتبعه Mika عندما تطلب الشيء نفسه، مع التحقق من الشاشة في كل خطوة.</string>
+    <string name="routes_import_privacy">يسجّل المسار فقط التطبيق ومكان النقر. بعد إضافته، يتبعه YL Axiom عندما تطلب الشيء نفسه، مع التحقق من الشاشة في كل خطوة.</string>
     <string name="routes_import_duplicate_title">لديك هذا المسار بالفعل</string>
     <string name="routes_import_duplicate_body">«%1$s» موجود بالفعل في مساراتك. هل تريد استبداله أم حفظ نسخة؟</string>
     <string name="routes_import_overwrite">استبدال</string>

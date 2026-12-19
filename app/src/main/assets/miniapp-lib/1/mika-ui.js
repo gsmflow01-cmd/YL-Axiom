@@ -131,10 +131,10 @@
     undo: 'Undo this',
     undone: 'Undone',
     empty: 'No data yet',
-    byMika: 'Added by Mika',
+    byMika: 'Added by YL Axiom',
     auto: 'Added automatically',
     imported: 'Imported',
-    asked: 'Sent to Mika',
+    asked: 'Sent to YL Axiom',
     loadFailed: "Couldn't load",
     failed: 'Failed',
     chooseFile: 'Choose file',
@@ -143,7 +143,7 @@
     nextMonth: 'Next month',
     done: 'Done',
     cannotRun: "This phone can't run scripts",
-    needsTap: 'Tap a button to hand this to Mika',
+    needsTap: 'Tap a button to hand this to YL Axiom',
     busy: 'Still working on the last one, try again in a moment',
     aiTimeout: 'No answer in time, please try again',
   };
@@ -1126,7 +1126,7 @@
       var action = s.actions[name];
       var b = el('button', 'mk-ask');
       b.type = 'button';
-      b.appendChild(el('span', 'mk-ask-mark', 'Mika'));
+      b.appendChild(el('span', 'mk-ask-mark', 'YL Axiom'));
       b.appendChild(el('span', 'mk-ask-title', (action && action.title) || name));
       b.addEventListener('click', function () {
         var params;

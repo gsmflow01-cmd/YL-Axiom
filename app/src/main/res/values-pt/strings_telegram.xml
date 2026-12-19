@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="telegram_title">Telegram</string>
-    <string name="telegram_intro">Converse com a Mika pelo Telegram em qualquer dispositivo usando seu próprio bot privado. Nada passa por um servidor compartilhado.</string>
+    <string name="telegram_intro">Converse com a YL Axiom pelo Telegram em qualquer dispositivo usando seu próprio bot privado. Nada passa por um servidor compartilhado.</string>
 
     <string name="telegram_status_connected">Conectado</string>
     <string name="telegram_status_connecting">Conectando</string>
@@ -41,7 +41,7 @@
     <string name="telegram_open_in_telegram">Abrir no Telegram</string>
     <string name="telegram_copy_pair_link">Copiar link</string>
     <string name="telegram_pair_failed">Falha ou tempo esgotado ao parear. Tente novamente.</string>
-    <string name="telegram_pair_welcome">Conectado à Mika! Envie qualquer tarefa, pergunta ou imagem aqui.</string>
+    <string name="telegram_pair_welcome">Conectado à YL Axiom! Envie qualquer tarefa, pergunta ou imagem aqui.</string>
 
     <string name="telegram_connection">Conexão</string>
     <string name="telegram_receive">Receber mensagens do Telegram</string>
@@ -52,7 +52,7 @@
     <string name="telegram_owner_label">Dono pareado</string>
     <string name="telegram_test_send">Enviar teste</string>
     <string name="telegram_open_bot_chat">Abrir chat</string>
-    <string name="telegram_test_message">Olá da Mika! O envio pelo Telegram está funcionando.</string>
+    <string name="telegram_test_message">Olá da YL Axiom! O envio pelo Telegram está funcionando.</string>
     <string name="telegram_test_ok">Mensagem de teste enviada para o Telegram</string>
     <string name="telegram_unbind">Desvincular bot</string>
     <string name="telegram_unbind_confirm">Remover o token salvo e desvincular sua conta do Telegram? Você pode parear novamente quando quiser.</string>
@@ -64,9 +64,9 @@
     <string name="telegram_cap_images">Enviar e receber imagens</string>
     <string name="telegram_cap_long_replies">Dividir respostas longas (4096+ caracteres)</string>
     <string name="telegram_cap_phone">Automação do celular e desbloqueio remoto</string>
-    <string name="telegram_footer">Chats privados: aqui só sua conta pareada do Telegram pode falar com a Mika. Grupos e outras pessoas são ignorados, a menos que você ligue Servidores e grupos.</string>
+    <string name="telegram_footer">Chats privados: aqui só sua conta pareada do Telegram pode falar com a YL Axiom. Grupos e outras pessoas são ignorados, a menos que você ligue Servidores e grupos.</string>
 
-    <string name="telegram_notif_title">Mika Telegram ativo</string>
+    <string name="telegram_notif_title">YL Axiom Telegram ativo</string>
     <string name="telegram_notif_body">Ouvindo comandos privados da sua conta pareada do Telegram</string>
     <string name="telegram_turn_off">Desativar</string>
     <string name="telegram_image_receive_failed">Não foi possível receber as imagens. Nenhuma tarefa foi iniciada; reenvie menos imagens ou menores.</string>
@@ -75,5 +75,5 @@
     <string name="telegram_group_step2_title">2. Deixe o bot ver as menções</string>
     <string name="telegram_group_step2_sub">Envie /setprivacy para o @BotFather, escolha seu bot e selecione Disable. Ou, em vez disso, torne o bot administrador do grupo.</string>
     <string name="telegram_group_step3_title">3. Mencione o bot</string>
-    <string name="telegram_group_step3_sub">Escreva @seu_bot e o que precisa, ou responda a uma mensagem dele. A Mika responde no grupo.</string>
+    <string name="telegram_group_step3_sub">Escreva @seu_bot e o que precisa, ou responda a uma mensagem dele. A YL Axiom responde no grupo.</string>
 </resources>

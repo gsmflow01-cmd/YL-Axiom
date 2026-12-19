@@ -12,13 +12,13 @@
     <string name="routes_import_pick_file">ファイルを選ぶ</string>
     <string name="routes_import_read_failed">このファイルを読み込めません</string>
     <string name="routes_import_clipboard_empty">クリップボードにテキストがありません</string>
-    <string name="routes_import_not_route">Mika で共有された手順ではありません。共有内容をすべて貼り付けるか、共有されたファイルを選んでください。</string>
-    <string name="routes_import_unsupported">別のバージョンの Mika で作られた手順のため、このバージョンでは読み込めません。Mika を更新してからお試しください。</string>
+    <string name="routes_import_not_route">YL Axiom で共有された手順ではありません。共有内容をすべて貼り付けるか、共有されたファイルを選んでください。</string>
+    <string name="routes_import_unsupported">別のバージョンの YL Axiom で作られた手順のため、このバージョンでは読み込めません。YL Axiom を更新してからお試しください。</string>
     <string name="routes_import_invalid">この手順は不完全か変更されているため、読み込めません:\n%1$s</string>
     <string name="routes_import_add">この手順を追加</string>
     <string name="routes_import_phrase">使う場面</string>
     <string name="routes_import_apps">関係するアプリ</string>
-    <string name="routes_import_privacy">手順に残るのは、どのアプリでどこをタップするかだけです。追加すると、同じことを頼んだときに Mika がこの手順で進め、各ステップで画面を確認します。</string>
+    <string name="routes_import_privacy">手順に残るのは、どのアプリでどこをタップするかだけです。追加すると、同じことを頼んだときに YL Axiom がこの手順で進め、各ステップで画面を確認します。</string>
     <string name="routes_import_duplicate_title">同じ手順がすでにあります</string>
     <string name="routes_import_duplicate_body">「%1$s」はすでに保存されています。上書きしますか、それとも別名で保存しますか?</string>
     <string name="routes_import_overwrite">上書き</string>

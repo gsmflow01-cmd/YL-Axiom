@@ -17,7 +17,7 @@
     <string name="hide">إخفاء</string>
     <string name="show">إظهار</string>
     <string name="model_setup_title">إعداد نموذج</string>
-    <string name="model_setup_lead">يفكر Mika بخدمة النماذج الخاصة بك. ابدأ بتوصيل مزوّد، ثم اختر نموذجًا لكل مهمة.</string>
+    <string name="model_setup_lead">يفكر YL Axiom بخدمة النماذج الخاصة بك. ابدأ بتوصيل مزوّد، ثم اختر نموذجًا لكل مهمة.</string>
     <string name="model_setup_onboarding_note">النموذج الرئيسي وحده مطلوب؛ يمكن تأجيل النموذجين الآخرين.</string>
     <string name="model_kind">نوع واجهة API</string>
     <string name="model_base_url">عنوان URL الأساسي</string>
@@ -32,7 +32,7 @@
     <string name="model_key_website">احصل على مفتاح API</string>
     <string name="model_test_save">اختبار وحفظ</string>
     <string name="model_testing">جارٍ الاختبار…</string>
-    <string name="model_test_catalog_note">يجلب Mika قائمة نماذج المزوّد ويحفظها. إن لم يكن هناك نموذج رئيسي بعد، يطلب من النموذج المقترح استدعاء أداة اختبار مرة واحدة، ولا يجعله رئيسيًا إلا إذا نجح ذلك.</string>
+    <string name="model_test_catalog_note">يجلب YL Axiom قائمة نماذج المزوّد ويحفظها. إن لم يكن هناك نموذج رئيسي بعد، يطلب من النموذج المقترح استدعاء أداة اختبار مرة واحدة، ولا يجعله رئيسيًا إلا إذا نجح ذلك.</string>
     <string name="next">التالي</string>
     <string name="model_failed">فشل الاتصال: %1$s</string>
     <string name="model_list_fail_auth">مفتاح API غير صالح أو لا يملك صلاحية</string>
@@ -65,7 +65,7 @@
     <string name="model_manual_catalog_note">أدخل معرّف النموذج من وثائق المزوّد. بعد الحفظ، يمكنك تحديد دوره في تفاصيل المزوّد.</string>
     <string name="model_save_untested">الحفظ دون اختبار</string>
     <string name="model_save_untested_title">الحفظ دون اختبار؟</string>
-    <string name="model_save_untested_body">سيحفظ Mika هذا المزوّد بالعنوان والمفتاح اللذين أدخلتهما، دون جلب قائمة النماذج أو إجراء استدعاء تجريبي. يحتاج Mika إلى نموذج قادر على استدعاء الأدوات لإنجاز المهام، والنموذج غير المختبر قد لا يتصل أو قد لا يستدعي الأدوات. يمكنك اختباره لاحقًا من صفحة المزوّد.</string>
+    <string name="model_save_untested_body">سيحفظ YL Axiom هذا المزوّد بالعنوان والمفتاح اللذين أدخلتهما، دون جلب قائمة النماذج أو إجراء استدعاء تجريبي. يحتاج YL Axiom إلى نموذج قادر على استدعاء الأدوات لإنجاز المهام، والنموذج غير المختبر قد لا يتصل أو قد لا يستدعي الأدوات. يمكنك اختباره لاحقًا من صفحة المزوّد.</string>
     <string name="model_save_untested_confirm">الحفظ على أي حال</string>
     <string name="model_saved_untested">حُفظ %1$s دون اختبار. يمكنك تحديث قائمة النماذج من صفحة المزوّد.</string>
     <string name="cap_typed">مُدخل يدويًا</string>
@@ -75,7 +75,7 @@
     <string name="model_example_compat">مثال: deepseek-chat</string>
     <string name="model_example_grok">مثال: grok-4</string>
     <string name="model_probe_not_found">النموذج «%1$s» غير موجود. أدخل معرّف النموذج الكامل من وثائق المزوّد (%2$s).</string>
-    <string name="model_probe_no_tools_pick">لم يستدعِ %1$s الأداة. يحتاج Mika إلى نموذج قادر على استدعاء الأدوات لإنجاز المهام؛ اختر نموذجًا رئيسيًا آخر.</string>
+    <string name="model_probe_no_tools_pick">لم يستدعِ %1$s الأداة. يحتاج YL Axiom إلى نموذج قادر على استدعاء الأدوات لإنجاز المهام؛ اختر نموذجًا رئيسيًا آخر.</string>
     <string name="model_preset_match">هذا هو العنوان الرسمي لـ %1$s. يملأ إعداده المسبق العنوان ونوع الواجهة نيابة عنك.</string>
     <string name="model_preset_kind_mismatch">نوع الواجهة غير مطابق أيضًا: يستخدم %1$s واجهة %2$s، لكن المحدد هو %3$s.</string>
     <string name="model_use_preset">استخدام الإعداد المسبق لـ %1$s</string>
@@ -92,7 +92,7 @@
     <string name="model_fallback_backup_badge">احتياطي #%1$d</string>
     <string name="model_fallback_add_first">إضافة نموذج احتياطي</string>
     <string name="model_fallback_add_another">إضافة نموذج احتياطي آخر (%1$d/%2$d)</string>
-    <string name="model_fallback_footer_note">إذا وصل %1$s إلى حد المعدل أو الحصة، ينتقل Mika تلقائياً عبر السلسلة لإنهاء المهام دون انقطاع.</string>
+    <string name="model_fallback_footer_note">إذا وصل %1$s إلى حد المعدل أو الحصة، ينتقل YL Axiom تلقائياً عبر السلسلة لإنهاء المهام دون انقطاع.</string>
     <string name="model_fallback_collapse_hint">سلسلة نشطة · انقر للطي</string>
     <string name="model_keys_title">مفاتيح API</string>
     <string name="model_keys_pool_one">مجموعة مفاتيح API · مفتاح واحد</string>

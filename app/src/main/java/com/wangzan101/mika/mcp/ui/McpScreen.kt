@@ -389,6 +389,7 @@ private fun clock(ms: Long): String =
     ClockFormat.clock(ms, withSeconds = true)
 
 private fun copy(context: Context, text: String) {
-    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Mika", text))
+    // FORK(ui): display brand
+    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("YL Axiom", text))
     Toast.makeText(context, context.getString(R.string.mcp_copied), Toast.LENGTH_SHORT).show()
 }

@@ -12,13 +12,13 @@
     <string name="routes_import_pick_file">انتخاب فایل</string>
     <string name="routes_import_read_failed">این فایل خوانده نشد</string>
     <string name="routes_import_clipboard_empty">کلیپ‌بورد متنی ندارد</string>
-    <string name="routes_import_not_route">این مسیری نیست که از Mika به اشتراک گذاشته شده باشد. کل متن اشتراکی را جای‌گذاری کنید، یا فایل اشتراکی را انتخاب کنید.</string>
-    <string name="routes_import_unsupported">این مسیر از نسخه دیگری از Mika است که این نسخه نمی‌تواند آن را بخواند. Mika را به‌روز کنید و دوباره امتحان کنید.</string>
+    <string name="routes_import_not_route">این مسیری نیست که از YL Axiom به اشتراک گذاشته شده باشد. کل متن اشتراکی را جای‌گذاری کنید، یا فایل اشتراکی را انتخاب کنید.</string>
+    <string name="routes_import_unsupported">این مسیر از نسخه دیگری از YL Axiom است که این نسخه نمی‌تواند آن را بخواند. YL Axiom را به‌روز کنید و دوباره امتحان کنید.</string>
     <string name="routes_import_invalid">این مسیر ناقص است یا تغییر کرده، بنابراین وارد نمی‌شود:\n%1$s</string>
     <string name="routes_import_add">افزودن این مسیر</string>
     <string name="routes_import_phrase">چه زمانی استفاده می‌شود</string>
     <string name="routes_import_apps">برنامه‌های مرتبط</string>
-    <string name="routes_import_privacy">مسیر فقط ثبت می‌کند در کدام برنامه و کجا ضربه بزند. پس از افزودن، وقتی همان کار را بخواهید Mika آن را دنبال می‌کند و در هر گام صفحه را بررسی می‌کند.</string>
+    <string name="routes_import_privacy">مسیر فقط ثبت می‌کند در کدام برنامه و کجا ضربه بزند. پس از افزودن، وقتی همان کار را بخواهید YL Axiom آن را دنبال می‌کند و در هر گام صفحه را بررسی می‌کند.</string>
     <string name="routes_import_duplicate_title">این مسیر را از قبل دارید</string>
     <string name="routes_import_duplicate_body">«%1$s» از قبل در مسیرهای شماست. جایگزین شود یا یک نسخه ذخیره شود؟</string>
     <string name="routes_import_overwrite">جایگزینی</string>

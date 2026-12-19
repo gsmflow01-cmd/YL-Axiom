@@ -6,10 +6,12 @@ Plan these serve: `docs/design/plans/2026-12-08-pc-bridge-and-fork-layer.md`.
 
 ## Now
 
-- [ ] `[brand]` Full visible-name pass from "Mika" to "YL Axiom": remaining ~6,400 occurrences
-      in 824 `app/src/main/res/values*/strings*.xml` files, hard-coded UI copy and prompts.
-      Keep internal ids/packages/storage/resource keys/tool names; inventory and rules:
-      `.memory/brand-rename.md`. Do it on its own branch.
+- [ ] `[build]` Run `:app:assembleDebug`, `:app:testDebugUnitTest` and `:core:test` on the Windows
+      toolchain or CI for the 2026-12-18 full brand pass (resources, Kotlin UI strings, icon/logo,
+      updated tests). Not run here: this VM has no JDK or Android SDK.
+- [ ] `[brand]` On the phone, check the new YL Axiom icon/mark, notification icon and the About /
+      settings / capsule screens. Remaining "Mika" text is internal (prompts, tool hints, storage
+      paths, URLs, resource keys); see `.memory/brand-rename.md`.
 - [ ] `[build]` After the app id/signing commit is pushed, install the `com.ylaxiom.app` APK once,
       then confirm a second Action build installs as an update over it without uninstall.
       (The first workflow run built the APK; user reported `Action build done` 2026-12-18.)

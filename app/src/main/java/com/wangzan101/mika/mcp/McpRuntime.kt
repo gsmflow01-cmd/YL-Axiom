@@ -259,10 +259,11 @@ class McpRuntime(
         fun url(address: String, port: Int) = "http://$address:$port${McpRpc.PATH}"
 
         /** 给电脑上的 MCP 客户端用的配置片段:地址加 Authorization 头。 */
+        // FORK(ui): display brand
         fun clientConfig(url: String, token: String): String = """
             {
               "mcpServers": {
-                "mika": {
+                "yl-axiom": {
                   "type": "http",
                   "url": "$url",
                   "headers": { "Authorization": "Bearer $token" }

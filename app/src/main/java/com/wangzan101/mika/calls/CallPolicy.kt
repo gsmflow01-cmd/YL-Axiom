@@ -165,14 +165,19 @@ internal object CallPolicy {
             ?: "default".takeIf { modes.isEmpty() && noOverride }
     }
 
-    private const val IDENTITY_GREETING = "您好，我是 Mika AI 电话助手。"
+    private const val IDENTITY_GREETING = "您好，我是 YL Axiom AI 电话助手。" // FORK(ui): display brand
     private const val LEGACY_IDENTITY_GREETING = "您好，我是 Mika 的 AI 电话助手。"
+    // FORK(ui): default from before the brand rename, kept only to migrate stored defaults
+    private const val PREVIOUS_IDENTITY_GREETING = "您好，我是 Mika AI 电话助手。"
     private const val INCOMING_GREETING = "请问有什么需要我转告？"
     const val DEFAULT_GREETING = IDENTITY_GREETING + INCOMING_GREETING
     const val TASK_GREETING = IDENTITY_GREETING + "请问现在方便通话吗？"
 
-    fun migrateDefaultGreeting(stored: String): String =
-        if (stored == LEGACY_IDENTITY_GREETING + INCOMING_GREETING) DEFAULT_GREETING else stored
+    fun migrateDefaultGreeting(stored: String): String = when (stored) { // FORK(ui): migrate both old defaults
+        LEGACY_IDENTITY_GREETING + INCOMING_GREETING -> DEFAULT_GREETING
+        PREVIOUS_IDENTITY_GREETING + INCOMING_GREETING -> DEFAULT_GREETING
+        else -> stored
+    }
 
     fun spokenGreeting(configured: String, hasTask: Boolean, languageTag: String? = null): String {
         if (configured.isBlank()) return ""
@@ -184,8 +189,8 @@ internal object CallPolicy {
                     else com.wangzan101.mika.R.string.calls_default_greeting,
                 )
             }.getOrElse {
-                if (hasTask) "Hello, I'm Mika, an AI phone assistant. Is now a good time to talk?"
-                else "Hello, I'm Mika, an AI phone assistant. Is there anything you'd like me to pass along?"
+                if (hasTask) "Hello, I'm YL Axiom, an AI phone assistant. Is now a good time to talk?" // FORK(ui): display brand
+                else "Hello, I'm YL Axiom, an AI phone assistant. Is there anything you'd like me to pass along?" // FORK(ui): display brand
             }
         }
         return if (hasTask && greeting == DEFAULT_GREETING) TASK_GREETING else greeting

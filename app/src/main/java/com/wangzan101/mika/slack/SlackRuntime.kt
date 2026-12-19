@@ -171,7 +171,7 @@ class SlackRuntime(
             botToken = botToken,
             appToken = appToken,
             botUserId = identity.userId,
-            botName = identity.user.ifBlank { "Mika" },
+            botName = identity.user.ifBlank { "YL Axiom" }, // FORK(ui): display brand
             teamId = identity.teamId.ifBlank { message.teamId },
             teamName = identity.team,
             ownerUserId = message.userId,

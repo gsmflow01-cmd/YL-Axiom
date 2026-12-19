@@ -186,12 +186,12 @@ fun CodingProjectDialog(
                             style = MikaType.Hint, color = c.ink3,
                         )
                         Text(
-                            "This folder is on shared storage, so it stays when you uninstall Mika.",
+                            "This folder is on shared storage, so it stays when you uninstall ${ForkBrand.NAME}.",
                             style = MikaType.Hint, color = c.ink3,
                         )
                         if (!granted) {
                             Text(
-                                "All files access is off. Mika cannot make or open this folder without it.",
+                                "All files access is off. ${ForkBrand.NAME} cannot make or open this folder without it.",
                                 style = MikaType.Hint, color = c.bad,
                             )
                             TextButton(
@@ -205,11 +205,11 @@ fun CodingProjectDialog(
                     when {
                         tab == 1 -> when {
                             remote -> "Only GitHub repositories. The phone checks the repository first. The chat then asks the agent to create the workspace on the computer and to run git clone there."
-                            sandbox -> "Only GitHub repositories. The phone checks the repository and clones it into Mika's app storage before the dialog closes."
+                            sandbox -> "Only GitHub repositories. The phone checks the repository and clones it into ${ForkBrand.NAME}'s app storage before the dialog closes."
                             else -> "Only GitHub repositories. The phone checks the repository, makes the workspace and clones into it before the dialog closes."
                         }
                         remote -> "The chat asks the agent to create this workspace on the paired computer."
-                        sandbox -> "The workspace gets its own folder in Mika's app storage. No permission and no computer are needed."
+                        sandbox -> "The workspace gets its own folder in ${ForkBrand.NAME}'s app storage. No permission and no computer are needed."
                         else -> "The workspace gets its own folder on this phone. No computer is needed."
                     },
                     style = MikaType.Caption, color = c.ink3,

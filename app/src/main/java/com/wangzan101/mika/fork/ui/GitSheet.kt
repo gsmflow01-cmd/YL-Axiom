@@ -845,17 +845,17 @@ private fun ConflictCard(paths: List<String>, onAskAgent: ((String) -> Unit)?, o
                 style = MikaType.Hint, color = c.ink2,
             )
             Text(
-                "Mika can merge them for you. It reads both sides and keeps the code from both.",
+                "${ForkBrand.NAME} can merge them for you. It reads both sides and keeps the code from both.",
                 style = MikaType.Caption, color = c.ink3,
             )
             if (onAskAgent != null) {
                 MikaButton(
-                    "Ask Mika to fix the conflict",
+                    "Ask ${ForkBrand.NAME} to fix the conflict",
                     { onAskAgent(prompt); onDismiss() },
                     Modifier.fillMaxWidth(), ButtonKind.Primary, ButtonSize.Medium,
                 )
             } else {
-                GitHint("Open a Code chat in this workspace to let Mika fix it.")
+                GitHint("Open a Code chat in this workspace to let ${ForkBrand.NAME} fix it.")
             }
         }
     }
@@ -909,7 +909,7 @@ private fun SignIn(
         val code = device
         if (code == null) {
             DetailNote(
-                "Mika shows a short code. Open github.com/login/device on any device and type it. " +
+                "${ForkBrand.NAME} shows a short code. Open github.com/login/device on any device and type it. " +
                     "The token is stored encrypted on this phone and never reaches the workspace.",
                 "",
             )
@@ -942,7 +942,7 @@ private fun SignIn(
     } else {
         DetailNote(
             "A fine-grained token needs Contents: read and write on this repository. " +
-                "A classic token needs the repo scope. Mika checks the token with GitHub before saving it.",
+                "A classic token needs the repo scope. ${ForkBrand.NAME} checks the token with GitHub before saving it.",
             "",
         )
         MikaTextField(
