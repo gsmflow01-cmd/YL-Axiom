@@ -69,6 +69,8 @@ from the plan is implemented yet" line was stale and was fixed.
   concurrency group is per PR number or `github.run_id` (new pushes no longer cancel running
   builds), timeout 60 min. The first run (`17d597402`) was canceled by the next push before this
   fix; the run for `e6bd4cf03` and the new brand pass have not been confirmed green.
+  On 2026-12-20 the same workflow file was added to `main` (commit `4a8746c04`, only that file)
+  so the GitHub Actions "Run workflow" button appears; pick branch `fork/yl-axiom-ui` there.
 - **Ledger** `docs/fork/DELTA.md`: rows S28–S52 earlier; S53–S72 added for the full visible
   brand pass, icon/logo and test updates.
 
