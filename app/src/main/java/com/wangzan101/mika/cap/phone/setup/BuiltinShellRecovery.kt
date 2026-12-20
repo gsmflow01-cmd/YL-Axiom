@@ -79,6 +79,7 @@ class BuiltinShellRecovery(
         direct = ::canWriteSecure,
         allowed = { !FeatureFlags.get(app).quitRequested() },
         paused = MikaPause.get(app)::paused,
+        userOff = settings.accessibilityUserOff,
     )
 
     private fun canWriteSecure() =
