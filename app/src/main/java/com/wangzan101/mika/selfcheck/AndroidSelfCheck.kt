@@ -851,7 +851,7 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
         const val SETTINGS_ON_MAIN = "Settings opened on the main screen"
         /** 认系统设置的搜索入口:按资源 id 的末段,或按入口名字(中英文)。 */
         val SETTINGS_SEARCH_IDS = setOf("search", "search_icon", "search_action_bar_title", "search_button")
-        val SETTINGS_SEARCH_LABELS = setOf("Search", "Search settings", "搜索", "搜索设置", "搜尋", "搜尋設定")
+        val SETTINGS_SEARCH_LABELS = setOf("Search", "Search settings", "Search Settings", "搜索", "搜索设置", "搜尋", "搜尋設定")
         /** 熄屏自检:唤醒锁上限(不点亮主屏)、等熄屏锁定的超时、各阶段的总预算。 */
         const val SCREEN_OFF_WAKE_LOCK_MS = 90_000L
         const val SCREEN_OFF_READY_MS = 45_000L
