@@ -138,4 +138,6 @@
     <string name="plans_exit_after_sub">排程任務跑完、沒有別的任務在跑時，YL Axiom 自動退出並停止背景服務（包括電腦連線和微信）。下一個排程任務照常準時執行；打開 YL Axiom 就全部恢復。</string>
     <string name="plans_screen_off_unsupported">這台手機鎖定時無法自動執行（Android 13 以下）。手機步驟會等你解鎖後再做</string>
     <string name="plans_screen_off_unsupported_value">不支援</string>
+    <string name="reminder_notifications_off">提醒通知已關閉。沒有可用的訊息管道時，提醒只會留在對話裡。點此開啟通知設定。</string>
+    <string name="reminder_not_delivered">提醒未送達，請檢查通知設定和訊息管道。</string>
 </resources>

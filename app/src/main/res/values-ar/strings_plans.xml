@@ -143,4 +143,6 @@
     <string name="plans_exit_after_sub">عند انتهاء مهمة مجدولة وعدم وجود مهمة أخرى قيد التشغيل، يخرج YL Axiom ويوقف خدماته في الخلفية، بما فيها الاتصال بالكمبيوتر وWeChat. تعمل المهمة المجدولة التالية في موعدها؛ افتح YL Axiom لاستعادة كل شيء.</string>
     <string name="plans_screen_off_unsupported">لا يمكن لهذا الهاتف العمل وهو مقفل (أقدم من Android 13). تنتظر خطوات الهاتف حتى تفتح القفل</string>
     <string name="plans_screen_off_unsupported_value">غير مدعوم</string>
+    <string name="reminder_notifications_off">إشعارات التذكيرات متوقفة. إذا لم تكن هناك قناة مراسلة متصلة، فلن تظهر التذكيرات إلا في المحادثة. اضغط لفتح إعدادات الإشعارات.</string>
+    <string name="reminder_not_delivered">لم يصل التذكير. تحقّق من الإشعارات وقنوات المراسلة.</string>
 </resources>

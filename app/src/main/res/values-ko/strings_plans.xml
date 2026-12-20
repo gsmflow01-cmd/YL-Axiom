@@ -138,4 +138,6 @@
     <string name="plans_exit_after_sub">예약 작업이 끝나고 다른 작업이 실행 중이 아니면 YL Axiom가 종료되고 백그라운드 서비스(컴퓨터 연결, WeChat 포함)를 중지합니다. 다음 예약 작업은 제시간에 실행됩니다. YL Axiom를 열면 모두 복원됩니다.</string>
     <string name="plans_screen_off_unsupported">이 휴대전화는 잠금 상태에서 자동 실행할 수 없습니다(Android 13 미만). 휴대전화 단계는 잠금을 해제할 때까지 기다립니다</string>
     <string name="plans_screen_off_unsupported_value">지원 안 됨</string>
+    <string name="reminder_notifications_off">미리 알림의 알림 권한이 꺼져 있습니다. 연결된 메시지 채널이 없으면 채팅에만 표시됩니다. 눌러서 알림 설정을 여세요.</string>
+    <string name="reminder_not_delivered">미리 알림이 전달되지 않았습니다. 알림 설정과 메시지 채널을 확인하세요.</string>
 </resources>

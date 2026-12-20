@@ -140,4 +140,6 @@
     <string name="plans_exit_after_sub">Cuando termina una tarea programada y no hay otra en curso, YL Axiom se cierra y detiene sus servicios en segundo plano, incluida la conexión con el ordenador y WeChat. La siguiente tarea programada se ejecuta a su hora; abre YL Axiom para restaurarlo todo.</string>
     <string name="plans_screen_off_unsupported">Este teléfono no puede ejecutarse bloqueado (anterior a Android 13). Los pasos del teléfono esperan a que lo desbloquees</string>
     <string name="plans_screen_off_unsupported_value">No compatible</string>
+    <string name="reminder_notifications_off">Los avisos de recordatorios están desactivados. Sin un canal de mensajería conectado, solo aparecerán en el chat. Toca para abrir los ajustes de notificaciones.</string>
+    <string name="reminder_not_delivered">No se pudo entregar el recordatorio. Revisa las notificaciones y los canales de mensajería.</string>
 </resources>

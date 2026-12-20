@@ -138,4 +138,6 @@
     <string name="plans_exit_after_sub">Khi một tác vụ hẹn giờ xong và không còn tác vụ nào khác đang chạy, YL Axiom sẽ thoát và dừng các dịch vụ nền, kể cả kết nối máy tính và WeChat. Tác vụ hẹn giờ tiếp theo vẫn chạy đúng giờ; mở YL Axiom để khôi phục tất cả.</string>
     <string name="plans_screen_off_unsupported">Điện thoại này không thể tự chạy khi đang khóa (dưới Android 13). Các bước trên điện thoại sẽ chờ bạn mở khóa</string>
     <string name="plans_screen_off_unsupported_value">Không hỗ trợ</string>
+    <string name="reminder_notifications_off">Thông báo nhắc nhở đang tắt. Nếu không có kênh nhắn tin được kết nối, lời nhắc chỉ hiện trong cuộc trò chuyện. Nhấn để mở cài đặt thông báo.</string>
+    <string name="reminder_not_delivered">Không gửi được lời nhắc. Hãy kiểm tra thông báo và các kênh nhắn tin.</string>
 </resources>

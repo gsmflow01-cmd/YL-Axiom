@@ -139,4 +139,6 @@
     <string name="plans_exit_after_sub">When a scheduled task finishes and nothing else is running, YL Axiom quits and stops its background services, including the computer connection and WeChat. The next scheduled task still runs on time; open YL Axiom to bring everything back.</string>
     <string name="plans_screen_off_unsupported">This phone can\'t run while locked (below Android 13). Phone steps wait until you unlock</string>
     <string name="plans_screen_off_unsupported_value">Not supported</string>
+    <string name="reminder_notifications_off">Reminder notifications are off. Without a connected messaging channel, reminders will only appear in chat. Tap to open notification settings.</string>
+    <string name="reminder_not_delivered">Reminder not delivered. Check notifications and messaging channels.</string>
 </resources>
