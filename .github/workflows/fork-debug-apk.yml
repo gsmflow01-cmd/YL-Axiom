@@ -1,0 +1,73 @@
+name: Fork Debug APK
+
+# Build a debug APK from fork branches on push, pull request or on demand.
+on:
+  push:
+    branches:
+      - "fork/**"
+  pull_request:
+    branches:
+      - "fork/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Cancel only an older run for the same pull request. Each push run gets its own group,
+# so a new push never cancels a running build.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  debug-apk:
+    name: Build YL Axiom debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      # Same SDK packages as ci.yml: compileSdk 36, build-tools default for AGP 8.7.3.
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+      - name: Build debug APK
+        run: ./gradlew :app:assembleDebug --stacktrace
+      - name: Prepare download
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/debug-apk
+          apk="YL-Axiom-${GITHUB_SHA::7}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/debug-apk/${apk}"
+          (cd dist/debug-apk && sha256sum *.apk > SHA256SUMS.txt)
+          {
+            printf '%s\n' '## YL Axiom debug APK'
+            printf '%s\n' "Commit: \`${GITHUB_SHA}\`"
+            printf '%s\n' 'Download the artifact below, unzip it, and install the APK.'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: YL-Axiom-debug-${{ github.sha }}
+          path: dist/debug-apk/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload build reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: YL-Axiom-debug-reports-${{ github.sha }}
+          path: |
+            app/build/reports/
+            app/build/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
