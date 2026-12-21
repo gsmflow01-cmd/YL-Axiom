@@ -1,7 +1,7 @@
 # State
 
-**Last updated:** 2026-12-21 (session 22 — merged `fork/yl-axiom-ui` into `fork/base`; added upstream port plan)
-**Updated by:** build session on `fork/base`.
+**Last updated:** 2026-12-21 (session 23 — Phase 1 upstream picks on `sync/pick-2026-12-21`)
+**Updated by:** build session on `sync/pick-2026-12-21`.
 
 Rewritten each session — this is a snapshot, not history. History: [`log/`](log/).
 
@@ -13,7 +13,7 @@ Rewritten each session — this is a snapshot, not history. History: [`log/`](lo
 | This repo | `origin` = `https://github.com/gsmflow01-cmd/YL-Axiom.git`; no `upstream` remote configured in this workspace; analysis ref `up/main` = official `wangzan101/Mika` `04a31fa6e` (v0.1.71) |
 | Branch model | `main` = upstream mirror + workflow copy · `fork/base` = fork foundation · `fork/<area>` = one concern per branch. Policy: [`docs/fork/README.md`](../docs/fork/README.md) |
 | Base state | `fork/base` fast-forwarded to `d9f41eb21` on 2026-12-21 (merged `fork/yl-axiom-ui`); previous base `4107b2152` |
-| Current branch | `fork/base`; new commit adds `docs/fork/port-plan-2026-12-21.md` + memory |
+| Current branch | `sync/pick-2026-12-21` from `fork/base` (`11416d614`); 9 Phase 1 upstream picks + `docs/fork/upstream-picks-2026-12-21.md` |
 | App version | `versionName = "0.1.56"`, `versionCode = 57`, `BETA = true` (`app/build.gradle.kts`) |
 | Install identity | `applicationId` = `forkAppId` = `com.ylaxiom.app`; namespace stays `com.wangzan101.mika`; `minSdk 29`, `targetSdk 35`, `compileSdk 36` |
 | Signing | Debug/perf builds use the committed debug key `app/signing/yl-axiom-debug.p12` (PKCS12, alias `androiddebugkey`, password `android`). Release signing unchanged |
@@ -34,11 +34,13 @@ from the plan is implemented yet" line was stale and was fixed.
 
 - **Plan:** [`docs/fork/port-plan-2026-12-21.md`](../docs/fork/port-plan-2026-12-21.md), committed
   on `fork/base`. Upstream reference `04a31fa6e` (v0.1.71); our base `d477ada4e` (v0.1.56).
-- **Phase 1 (small picks, not started):** `18e5180d5` prompt cache key, `c6a1aec96` fewer vision
-  calls, `6541b96cc` vision override respected, backup fixes (`e175c9889`, `f864dd24a`,
-  `8cf02090a`, `db66393e1`), `9afcf4a86` allow-for-this-task (hand-port), `6b6fb2ebe` quieter MCP
-  notification (hand-port, drop `values-ug*` hunks). Model catalog `96163ebd2` / `#1281` is already
-  in base (`519500342`) and matches upstream.
+- **Phase 1 (applied on `sync/pick-2026-12-21`, not merged to `fork/base`):** 9 upstream commits
+  `bdc6367fe` `cb642c916` `801728820` `5e35bfed6` `7393f967f` `e47fa3bf4` `e1a9693dd` `457fac2ea`
+  `16cc52461`; details in `docs/fork/upstream-picks-2026-12-21.md`. Model catalog `96163ebd2` /
+  `#1281` is already in base (`519500342`) and matches upstream.
+  - `18e5180d5` hand-merged (our base has `onKeyRejected`, no `KeyLedger`; kept `onKeyRejected`).
+  - Backup strings: kept YL Axiom, added new keys in 13 locales.
+  - `6b6fb2ebe`: dropped ug files; `mcp_notif_title` is localized "YL Axiom is running".
 - Earliest report wrote `8f02090a`; real hash is `8cf02090a`.
 - **Phase 2 (lower priority):** scheduled-task fixes, channel fixes, Android 16 / accessibility
   fixes (optional).
@@ -47,7 +49,8 @@ from the plan is implemented yet" line was stale and was fixed.
   `fork/ui-glass`, keep Code tab / PC-bridge seams and YL Axiom brand.
 - **Excluded:** full rebase/merge, MCP rewrite `5c80915d2`, Skydive, Tailscale, Uyghur, call
   persona/templates, upstream removal commits, version bumps, quote/image/video features.
-- **Not applied yet:** no cherry-picks done; working tree clean after plan commit.
+- **Phase 1 checks:** `git diff --check` clean; XML parse 0 errors; i18n unit tests 13/13. No Gradle
+  build/test ran (VM has no JDK/Android SDK). Not merged into `fork/base` yet.
 
 ## Completed work now in `fork/base` (was on `fork/yl-axiom-ui`)
 
