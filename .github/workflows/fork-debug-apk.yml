@@ -1,13 +1,8 @@
 name: Fork Debug APK
 
-# Build a debug APK from fork branches on push, pull request or on demand.
+# Build a YL Axiom debug APK by hand only (Actions > Fork Debug APK > Run workflow).
+# Push checks use the light Fork Compile workflow; they do not build an APK.
 on:
-  push:
-    branches:
-      - "fork/**"
-  pull_request:
-    branches:
-      - "fork/**"
   workflow_dispatch:
 
 permissions:
