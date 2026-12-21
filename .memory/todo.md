@@ -6,6 +6,10 @@ Plan these serve: `docs/design/plans/2026-12-08-pc-bridge-and-fork-layer.md`.
 
 ## Now
 
+- [ ] `[fork]` Start upstream port plan Phase 1 on `sync/pick-2026-12-21` from `fork/base`:
+      `18e5180d5`, `c6a1aec96`, `6541b96cc`, backup fixes (`e175c9889`, `f864dd24a`, `8cf02090a`,
+      `db66393e1`), `9afcf4a86`, `6b6fb2ebe`. Plan: `docs/fork/port-plan-2026-12-21.md`.
+
 - [ ] `[build]` Run `:app:assembleDebug`, `:app:testDebugUnitTest` and `:core:test` on the Windows
       toolchain or CI for the 2026-12-18 full brand pass (resources, Kotlin UI strings, icon/logo,
       updated tests). Not run here: this VM has no JDK or Android SDK.
