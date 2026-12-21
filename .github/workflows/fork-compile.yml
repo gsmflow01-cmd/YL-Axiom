@@ -34,7 +34,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           cache-provider: basic
-      - name: Compile core
-        run: ./gradlew :core:compileKotlin --stacktrace
-      - name: Compile debug app
-        run: ./gradlew :app:compileDebugKotlin --stacktrace
+      - name: Compile core and debug app
+        shell: bash
+        run: |
+          set +e
+          ./gradlew :core:compileKotlin :app:compileDebugKotlin --console=plain > build.log 2>&1
+          code=$?
+          tail -80 build.log
+          grep -E '^e: ' build.log | head -60 | sed 's/%/%25/g' | while IFS= read -r line; do
+            echo "::error::${line}"
+          done
+          exit $code

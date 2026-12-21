@@ -212,7 +212,7 @@ class Locator(private val screen: ScreenPort, private val vision: VisionService,
     private fun coincide(b: Box, e: UiElement) = contains(b, mid(e.bounds[0], e.bounds[2]), mid(e.bounds[1], e.bounds[3]))
 
     /** 能点、能填、能按住的才算控件;纯文字块落在框里不算佐证。 */
-    private val UiElement.actionable: Boolean get() = clickable || editable || longClickable
+    private val UiElement.actionable: Boolean get() = clickable || editable
 
     /** 当前截图和「我现在想做的事」交给视觉模型,原样返回描述。画面拿不到抛 [ScreenUnavailable],模型出错抛 ModelError。 */
     suspend fun describe(task: String): String {

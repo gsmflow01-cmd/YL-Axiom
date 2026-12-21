@@ -16,7 +16,6 @@ import com.wangzan101.mika.task.TaskService
 import com.wangzan101.mika.task.reminderNotificationsOn
 import android.app.NotificationManager
 import com.wangzan101.mika.ui.components.NoticeBanner
-import com.wangzan101.mika.ui.components.TileTone
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
