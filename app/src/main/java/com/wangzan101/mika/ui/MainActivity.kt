@@ -1115,6 +1115,9 @@ private fun MikaRoot(
                 onRegularChat = nav::reset,
                 resetKey = nav.resetSerial,
                 onPersonal = { nav.show(Route.Personal) },
+                onMiniApps = { openFromSidebar(Route.MiniApps) },
+                onFiles = { filesFromDrawer = true; filesConversation = app.chat.ui.value.conversationId; openFromSidebar(Route.Files) },
+                onSavedTasks = { openFromSidebar(Route.Settings) }, // FORK(ui): settings opens on its home; the row is inside
                 onPlans = { openFromSidebar(Route.Plans) },
                 onMemory = { openFromSidebar(Route.Memory) },
                 onBrowser = { openFromSidebar(Route.Browser) },

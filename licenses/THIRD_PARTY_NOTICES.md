@@ -615,7 +615,6 @@ CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFT
 IN THE SOFTWARE.
 ```
 
-
 ## Haze
 
 - Project: https://github.com/chrisbanes/haze

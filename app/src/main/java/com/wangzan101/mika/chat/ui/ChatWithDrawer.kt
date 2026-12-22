@@ -92,6 +92,10 @@ fun ChatWithDrawer(
     /** 侧栏搜索用的索引;没有时侧栏不显示搜索框。 */
     search: ConversationSearch? = null,
     onPersonal: () -> Unit = {},
+    /** 侧栏功能列表里各功能点了做什么。 */
+    onMiniApps: () -> Unit = {},
+    onFiles: () -> Unit = {},
+    onSavedTasks: () -> Unit = {},
     onPlans: () -> Unit = {},
     onMemory: () -> Unit = {},
     onBrowser: () -> Unit = {},
@@ -444,7 +448,9 @@ fun ChatWithDrawer(
                     permanent = permanent,
                     open = open,
                     onShowScreen = if (screenAvailable) ({ preferConversations = false; vm.expandPip() }) else null,
-                    onPersonal = { leave(onPersonal) },
+                    onMiniApps = { leave(onMiniApps) },
+                    onFiles = { leave(onFiles) },
+                    onSavedTasks = { leave(onSavedTasks) },
                     onPlans = { leave(onPlans) },
                     onMemory = { leave(onMemory) },
                     onBrowser = { leave(onBrowser) },
