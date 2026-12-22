@@ -132,4 +132,5 @@
     <string name="licenses_note_onnx">به‌صورت ایستا در sherpa-onnx پیوند خورده؛ موتور استنتاج تشخیص آفلاین. %1$s</string>
     <string name="licenses_note_voice_pack">همراه بسته منتشر نمی‌شود؛ پس از دانلود بسته صدا روی گوشی ذخیره می‌شود. %1$s</string>
     <string name="licenses_note_models_dev">اطلاعات داخلی مدل‌ها (بافت، بینایی، فراخوانی ابزار، استدلال) از داده‌های آن ساخته می‌شود. %1$s</string>
+    <string name="licenses_note_haze">نسخه %1$s؛ جلوه شیشه‌ای کادر جستجو و دکمه گفتگوی جدید را در پایین نوار کناری می‌کشد. %2$s</string>
 </resources>

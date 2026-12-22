@@ -132,4 +132,5 @@
     <string name="licenses_note_onnx">sherpa-onnx に静的リンクされた、オフライン認識の推論エンジン。%1$s</string>
     <string name="licenses_note_voice_pack">パッケージには含まれず、音声パックをダウンロードすると端末に保存されます。%1$s</string>
     <string name="licenses_note_models_dev">内蔵のモデル情報（コンテキスト、画像理解、ツール呼び出し、思考）はこのデータから生成しています。%1$s</string>
+    <string name="licenses_note_haze">バージョン %1$s。サイドバー下部の検索欄と新しいチャットボタンのすりガラス効果を描きます。%2$s</string>
 </resources>

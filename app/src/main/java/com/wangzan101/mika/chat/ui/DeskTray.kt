@@ -54,7 +54,7 @@ import com.wangzan101.mika.R
 import com.wangzan101.mika.core.frontdesk.DeskStep
 import com.wangzan101.mika.core.frontdesk.DeskTaskPhase
 import com.wangzan101.mika.core.frontdesk.DeskTaskView
-import com.wangzan101.mika.ui.components.GlassBackdrop
+import dev.chrisbanes.haze.HazeState
 import com.wangzan101.mika.ui.components.GlassSurface
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaShapes
@@ -83,7 +83,7 @@ internal fun trayOrder(tasks: List<DeskTaskView>): List<DeskTaskView> =
  */
 @Composable
 internal fun DeskTray(
-    tasks: List<DeskTaskView>, reduceMotion: Boolean, backdrop: GlassBackdrop?,
+    tasks: List<DeskTaskView>, reduceMotion: Boolean, haze: HazeState?,
     onStop: (String) -> Unit, onDetail: (String) -> Unit,
     onJump: (String) -> Unit = {},
 ) {
@@ -99,7 +99,7 @@ internal fun DeskTray(
             kotlinx.coroutines.delay(1000)
         }
     }
-    GlassSurface(Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag("desk-tray"), backdrop, TrayShape) {
+    GlassSurface(Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag("desk-tray"), haze, TrayShape) {
         Column(Modifier.fillMaxWidth()) {
             Row(
                 Modifier.fillMaxWidth().height(46.dp)

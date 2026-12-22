@@ -132,4 +132,5 @@
     <string name="licenses_note_onnx">Vinculado estaticamente pelo sherpa-onnx; o mecanismo de inferência do reconhecimento offline. %1$s</string>
     <string name="licenses_note_voice_pack">Não vem no pacote; fica guardado no telefone depois que você baixa o pacote de voz. %1$s</string>
     <string name="licenses_note_models_dev">Os dados de modelos embutidos (contexto, visão, chamadas de ferramentas, raciocínio) são gerados a partir dos dados dele. %1$s</string>
+    <string name="licenses_note_haze">Versão %1$s; desenha o efeito de vidro da busca e do botão de nova conversa na parte inferior da barra lateral. %2$s</string>
 </resources>

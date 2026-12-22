@@ -132,4 +132,5 @@
     <string name="licenses_note_onnx">Enlazado estáticamente por sherpa-onnx; el motor de inferencia del reconocimiento sin conexión. %1$s</string>
     <string name="licenses_note_voice_pack">No se incluye en el paquete; se guarda en el teléfono al descargar el paquete de voz. %1$s</string>
     <string name="licenses_note_models_dev">Los datos de modelos integrados (contexto, visión, llamadas a herramientas, razonamiento) se generan a partir de sus datos. %1$s</string>
+    <string name="licenses_note_haze">Versión %1$s; dibuja el efecto de vidrio del buscador y el botón de nuevo chat en la parte inferior de la barra lateral. %2$s</string>
 </resources>

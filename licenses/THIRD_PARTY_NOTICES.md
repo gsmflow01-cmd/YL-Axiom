@@ -614,3 +614,12 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY
 CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
 IN THE SOFTWARE.
 ```
+
+
+## Haze
+
+- Project: https://github.com/chrisbanes/haze
+- Artifact: `dev.chrisbanes.haze:haze:1.2.2`
+- License: Apache-2.0
+- Usage: 以库的形式依赖,未修改其代码;液态玻璃面(卡片、顶栏、输入栏、浮钮)的背景模糊
+  (`app/src/main/java/com/wangzan101/mika/ui/components/Glass.kt`)。

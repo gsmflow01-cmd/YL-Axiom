@@ -132,4 +132,5 @@
     <string name="licenses_note_onnx">由 sherpa-onnx 静态链接，离线识别的推理引擎。%1$s</string>
     <string name="licenses_note_voice_pack">不随安装包发布，下载语音包后存在手机上。%1$s</string>
     <string name="licenses_note_models_dev">内置的模型资料（上下文、看图、工具调用、思考）由它的数据生成。%1$s</string>
+    <string name="licenses_note_haze">版本 %1$s，画侧栏底部搜索框和新对话的玻璃效果。%2$s</string>
 </resources>
