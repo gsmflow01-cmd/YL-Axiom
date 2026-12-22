@@ -1,6 +1,6 @@
 # State
 
-**Last updated:** 2026-12-22 (session 24 — Phase 3 step 1: liquid-glass engine on `sync/pick-2026-12-21`)
+**Last updated:** 2026-12-22 (session 24 — Phase 3 steps 1–2: glass engine + sidebar redesign on `sync/pick-2026-12-21`)
 **Updated by:** build session on `sync/pick-2026-12-21`.
 
 Rewritten each session — this is a snapshot, not history. History: [`log/`](log/).
@@ -13,7 +13,7 @@ Rewritten each session — this is a snapshot, not history. History: [`log/`](lo
 | This repo | `origin` = `https://github.com/gsmflow01-cmd/YL-Axiom.git`; no `upstream` remote configured in this workspace; analysis ref `up/main` = official `wangzan101/Mika` `04a31fa6e` (v0.1.71) |
 | Branch model | `main` = upstream mirror + workflow copy · `fork/base` = fork foundation · `fork/<area>` = one concern per branch. Policy: [`docs/fork/README.md`](../docs/fork/README.md) |
 | Base state | `fork/base` fast-forwarded to `d9f41eb21` on 2026-12-21 (merged `fork/yl-axiom-ui`); previous base `4107b2152` |
-| Current branch | `sync/pick-2026-12-21` from `fork/base` (`11416d614`); Phase 1 + Phase 2 picks + Phase 3 step 1 glass engine (`9de4eac58`) |
+| Current branch | `sync/pick-2026-12-21` from `fork/base` (`11416d614`); Phase 1 + Phase 2 picks + Phase 3 steps 1–2 (glass engine, sidebar redesign) |
 | App version | `versionName = "0.1.56"`, `versionCode = 57`, `BETA = true` (`app/build.gradle.kts`) |
 | Install identity | `applicationId` = `forkAppId` = `com.ylaxiom.app`; namespace stays `com.wangzan101.mika`; `minSdk 29`, `targetSdk 35`, `compileSdk 36` |
 | Signing | Debug/perf builds use the committed debug key `app/signing/yl-axiom-debug.p12` (PKCS12, alias `androiddebugkey`, password `android`). Release signing unchanged |
@@ -45,9 +45,9 @@ from the plan is implemented yet" line was stale and was fixed.
 - **Phase 2 (lower priority):** scheduled-task fixes, channel fixes, Android 16 / accessibility
   fixes (optional).
 - **Phase 3 (in progress on `sync/pick-2026-12-21`):** step 1 glass engine (`ec6c2d662` ->
-  `9de4eac58`) applied and compile-tested locally. Still open: sidebar (`51172e857` etc.),
-  sidebar entries (`cc1d84457`), settings home (`d3025b546`), empty chat (`8f6a75fc3`). Keep the
-  Code tab / PC-bridge seams and YL Axiom brand.
+  `9de4eac58`) and step 2 sidebar redesign (`51172e857`, `a8e44fe35`, `ce863c1f9`, `358d90596`)
+  applied and compile-tested locally. Still open: sidebar entries (`cc1d84457`), settings home
+  (`d3025b546`), empty chat (`8f6a75fc3`). Keep the Code tab / PC-bridge seams and YL Axiom brand.
 - **Excluded:** full rebase/merge, MCP rewrite `5c80915d2`, Skydive, Tailscale, Uyghur, call
   persona/templates, upstream removal commits, version bumps, quote/image/video features.
 - **Phase 1–2 checks:** `git diff --check` clean; XML parse 0 errors; i18n unit tests 13/13.
@@ -56,8 +56,10 @@ from the plan is implemented yet" line was stale and was fixed.
   restore). `:core:compileKotlin` and `:app:compileDebugKotlin` BUILD SUCCESSFUL locally.
 - **Phase 3 step 1 checks:** `:app:compileDebugKotlin` BUILD SUCCESSFUL; unit tests
   DrawerScrollTest, DeskTaskItemsTest, ChatCopyTest, LicensesTest pass (32 tests, LicensesTest
-  needed the Haze entry); XML parse 0 errors. Not run: assembleDebug, full app unit suite,
-  androidTest, device. Not merged into `fork/base` yet.
+  needed the Haze entry); XML parse 0 errors.
+- **Phase 3 step 2 checks:** `:app:compileDebugKotlin` BUILD SUCCESSFUL; targeted unit tests
+  DrawerNavTest, DrawerScrollTest, LicensesTest, SettingsSearchIndexTest pass. Not run:
+  assembleDebug, full app unit suite, androidTest, device. Not merged into `fork/base` yet.
 
 ## Completed work now in `fork/base` (was on `fork/yl-axiom-ui`)
 
