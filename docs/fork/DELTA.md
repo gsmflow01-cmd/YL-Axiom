@@ -119,6 +119,12 @@ stays "Mika". Inventory and remaining full-transform list: `.memory/brand-rename
 | S70 | `app/src/main/java/com/wangzan101/mika/media/AndroidVideoGenerationPort.kt` | invalid first-frame error text -> `YL Axiom` | `FORK(ui)` | applied |
 | S71 | `app/src/main/assets/miniapp-lib/1/mika-ui.js`, `app/src/main/assets/selfcheck/page.html`, `page-ar.html` | mini-app fallback strings and self-check page text -> `YL Axiom` | n/a (assets) | applied |
 | S72 | app unit tests + `app/src/androidTest` UI tests expecting the renamed strings | expected text updated to `YL Axiom` | n/a (tests) | applied |
+| S73 | `app/src/main/java/com/wangzan101/mika/chat/ui/DrawerNav.kt`, `ChatDrawer.kt`, `ChatWithDrawer.kt` | upstream sidebar order port (`cc1d84457`): `channels`/`browser` first, `RaisedNav` one-time raise, new Channels entry and callback | `FORK(ui)` | applied |
+| S74 | `app/src/main/java/com/wangzan101/mika/settings/ui/SettingsScreen.kt`, `SettingsNavigation.kt` | optional `openPage` argument so the sidebar can open a settings page directly; `SettingsPage` made public; home cards without group labels (`d3025b546`) | `FORK(ui)` | applied |
+| S75 | `app/src/main/java/com/wangzan101/mika/ui/MainActivity.kt` | `openSettingsPage` state; `onChannels` opens Messaging channels | `FORK(ui)` | applied |
+| S76 | `app/src/main/java/com/wangzan101/mika/ui/theme/Icons.kt` | added `Sliders` (`d3025b546`) and `Cup`, `Car`, `Bag`, `Video` (`8f6a75fc3`) | `FORK(ui)` | applied |
+| S77 | `app/src/main/java/com/wangzan101/mika/chat/ui/ChatEmptyState.kt`, `EmptyIdeas.kt`, `IdeaLibrary.kt`, `ChatCopy.kt`, `ChatScreen.kt`, `ChatScreenStyles.kt`, `empty_ideas.json` | quiet empty chat port (`8f6a75fc3`): nebula removed, three idea chips, no `EMPTY_VALUE`/`blurb`, `EmptyIdeaText` | upstream port | applied |
+| S78 | `app/src/test/java/com/wangzan101/mika/chat/ui/DrawerNavTest.kt`, `EmptyIdeasTest.kt`, `IdeaLibraryTest.kt`, `ChatCopyTest.kt`, `app/src/test/java/com/wangzan101/mika/settings/ui/SettingsSearchIndexTest.kt` | upstream tests for the ported UI (`cc1d84457`, `d3025b546`, `8f6a75fc3`), adapted to keep the fork `memory` key | n/a (tests) | applied |
 
 ## Removed
 

@@ -1,7 +1,8 @@
 package com.wangzan101.mika.settings.ui
 
 /** 设置里能进入的子页面;[Home] 是设置首页,[Advanced] 集中放置连接、维护和工程能力。 */
-internal enum class SettingsPage { Home, Advanced, AppAccess, SmsLogin, PhoneOps, Calls, MessagingChannels, Wechat, Telegram, Discord, Slack, DuringWork, AppPace, Capsule, CapsuleEntries, Language, Notifications, Recommendations, Checklists, Workflows, Sandbox, Plugins, EnvVars, Recovery, SelfCheck, ComputerAccess, McpServers, Root, Developer, DeviceDirectories, RunStats, Proactive, Backup, Pause }
+// FORK(ui): public so SettingsScreen can take a requested page.
+enum class SettingsPage { Home, Advanced, AppAccess, SmsLogin, PhoneOps, Calls, MessagingChannels, Wechat, Telegram, Discord, Slack, DuringWork, AppPace, Capsule, CapsuleEntries, Language, Notifications, Recommendations, Checklists, Workflows, Sandbox, Plugins, EnvVars, Recovery, SelfCheck, ComputerAccess, McpServers, Root, Developer, DeviceDirectories, RunStats, Proactive, Backup, Pause }
 
 /**
  * 子页的上一层。顶栏返回按钮和系统返回键都按这张表走,不要在各子页各记一遍——

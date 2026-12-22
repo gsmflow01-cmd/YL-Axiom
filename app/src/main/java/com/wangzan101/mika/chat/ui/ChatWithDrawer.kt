@@ -101,6 +101,7 @@ fun ChatWithDrawer(
     onBrowser: () -> Unit = {},
     onTeach: () -> Unit = {},
     onCalls: () -> Unit = {},
+    onChannels: () -> Unit = {}, // FORK(ui): upstream cc1d84457
     onScreens: () -> Unit = {},
     onSettings: () -> Unit,
     onAbout: () -> Unit = {},
@@ -456,6 +457,7 @@ fun ChatWithDrawer(
                     onBrowser = { leave(onBrowser) },
                     onTeach = { leave(onTeach) },
                     onCalls = { leave(onCalls) },
+                    onChannels = { leave(onChannels) }, // FORK(ui): upstream cc1d84457
                     query = query,
                     onQueryChange = { query = it },
                     search = searchView,

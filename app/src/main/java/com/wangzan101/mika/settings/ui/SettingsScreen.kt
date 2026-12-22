@@ -157,6 +157,9 @@ fun SettingsScreen(
     /** 别处的「去暂停页」(如助手已暂停的提示)直接打开「暂停 Mika」页。 */
     openPause: Boolean = false,
     onPauseOpened: () -> Unit = {},
+    /** FORK(ui): 侧栏的「消息渠道」直接打开设置里对应页,用完清掉。 */
+    openPage: SettingsPage? = null,
+    onPageOpened: () -> Unit = {},
     /** 模型下的子页(用量、语音输入、朗读、通话方式、语音服务、图片/视频模型),由 Activity 路由打开。 */
     onOpenModelRoute: ((SettingsModelRoute) -> Unit)? = null,
 ) {
@@ -192,6 +195,12 @@ fun SettingsScreen(
             page = SettingsPage.Pause
             onPauseOpened()
         }
+    }
+    LaunchedEffect(openPage) { // FORK(ui): open a page asked for by the sidebar
+        val target = openPage ?: return@LaunchedEffect
+        focusHost.clear()
+        page = target
+        onPageOpened()
     }
 
     fun fix(f: Fix) = when (f) {
@@ -668,7 +677,7 @@ internal fun SettingsContent(
 
         StatusSummary(check, onProblem)
 
-        GroupLabel(stringResource(R.string.settings_model))
+        // FORK(ui): 首页不写组名,同类放一张卡、卡与卡之间留空,来自上游 d3025b546
         GroupCard {
             ListRow(MikaIcons.Spark, stringResource(R.string.settings_model), first = true, onClick = onOpenModels) {
                 RowValue(mainModel ?: stringResource(R.string.settings_not_set))
@@ -676,7 +685,7 @@ internal fun SettingsContent(
             }
         }
 
-        GroupLabel(stringResource(R.string.settings_capabilities))
+        CardGap()
         GroupCard {
             ListRow(MikaIcons.Phone, stringResource(R.string.settings_phone_ops), first = true, onClick = onOpenPhoneOps) {
                 PhoneOpsPill(status)
@@ -698,7 +707,7 @@ internal fun SettingsContent(
             }
         }
 
-        GroupLabel(stringResource(R.string.settings_preferences))
+        CardGap()
         GroupCard {
             ListRow(MikaIcons.Moon, stringResource(R.string.settings_during_work), first = true, onClick = onOpenDuringWork) { RowChevron() }
             ListRow(MikaIcons.Message, CapsuleSettingsCopy.TITLE, onClick = onOpenCapsule) {
@@ -736,7 +745,7 @@ internal fun SettingsContent(
             }
         }
 
-        GroupLabel(stringResource(R.string.settings_data))
+        CardGap()
         GroupCard {
             onOpenMemory?.let {
                 ListRow(MikaIcons.Heart, stringResource(R.string.memory_and_skills), first = true, onClick = it) { RowChevron() }
@@ -776,9 +785,9 @@ internal fun SettingsContent(
             ) { MikaSwitch(keepScreens, setKeepScreens, Modifier.testTag("keep-run-screens")) }
         }
 
-        GroupLabel(stringResource(R.string.settings_advanced))
+        CardGap()
         GroupCard {
-            ListRow(MikaIcons.Wrench, stringResource(R.string.settings_advanced), first = true, onClick = onOpenAdvanced) { RowChevron() }
+            ListRow(MikaIcons.Sliders, stringResource(R.string.settings_advanced), first = true, onClick = onOpenAdvanced) { RowChevron() }
         }
         // 暂停是少用的总闸:像「退出 Mika」一样单独一块,放在首页下面
         onOpenPause?.let {
@@ -805,6 +814,10 @@ internal fun SettingsContent(
         }
     }
 }
+
+/** FORK(ui): 首页卡与卡之间的空,来自上游 d3025b546。 */
+@Composable
+private fun CardGap() = Spacer(Modifier.height(12.dp))
 
 /** 高级与其他:网络与连接、维护、开发者三组;各能力仍使用原来的完整子页。 */
 @Composable

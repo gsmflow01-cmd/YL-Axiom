@@ -293,9 +293,6 @@
     <string name="settings_scheduled_quiet_start">Start time</string>
     <string name="settings_scheduled_quiet_end">End time</string>
     <string name="settings_scheduled_quiet_equal">Choose different start and end times to silence notifications.</string>
-    <string name="settings_capabilities">Capabilities</string>
-    <string name="settings_preferences">Preferences</string>
-    <string name="settings_data">Data</string>
     <string name="settings_keep_run_screens">Keep run screenshots</string>
     <string name="settings_keep_run_screens_sub">Run records keep the screens YL Axiom read so you can review a task later. Turn off to stop saving them and delete the ones already saved.</string>
     <string name="settings_extensions">Extensions &amp; connections</string>

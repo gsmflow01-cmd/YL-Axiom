@@ -103,6 +103,16 @@ class SettingsSearchIndexTest {
         assertTrue(sandbox.path.startsWith(ResFileTexts.chinese.strings.getValue("settings_advanced")))
     }
 
+    /** FORK(ui): 首页不写组名,搜索路径也不写,来自上游 d3025b546。 */
+    @Test
+    fun pathsNeverNameHomeGroups() {
+        val groupNames = setOf("能力", "偏好", "数据")
+        for (e in entries) for (id in e.path) {
+            val text = ResFileTexts.chinese.string(id, emptyArray())
+            assertFalse("${e.id}: $text", text in groupNames)
+        }
+    }
+
     private companion object {
         val LANGUAGES = listOf(
             "values" to Locale.ENGLISH,

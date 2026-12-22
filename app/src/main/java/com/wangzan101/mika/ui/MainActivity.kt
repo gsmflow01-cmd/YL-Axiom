@@ -136,6 +136,7 @@ import com.wangzan101.mika.settings.ui.LanguagePromptDialog
 import com.wangzan101.mika.settings.ui.PersonaScreen
 import com.wangzan101.mika.settings.ui.PhoneSetupScreen
 import com.wangzan101.mika.settings.ui.SettingsModelRoute
+import com.wangzan101.mika.settings.ui.SettingsPage
 import com.wangzan101.mika.settings.ui.SettingsScreen
 import com.wangzan101.mika.settings.ui.UsageScreen
 import com.wangzan101.mika.settings.ui.models.ImageModelScreen
@@ -561,6 +562,7 @@ private fun MikaRoot(
     var onboarding by rememberSaveable { mutableStateOf<OnboardingStep?>(null) }
     var openPhoneOps by rememberSaveable { mutableStateOf(false) }
     var openPause by rememberSaveable { mutableStateOf(false) }
+    var openSettingsPage by remember { mutableStateOf<SettingsPage?>(null) } // FORK(ui): sidebar opens a settings page directly
     val onFix: (Fix) -> Unit = { fix ->
         when (fix) {
             Fix.AddModel -> nav.push(Route.Models)
@@ -895,6 +897,7 @@ private fun MikaRoot(
                 onOpenPairComputer = if (com.wangzan101.mika.fork.ForkFeatures.pcBridge) ({ nav.push(Route.PairComputer) }) else null,
                 openPhoneOps = openPhoneOps, onPhoneOpsOpened = { openPhoneOps = false },
                 openPause = openPause, onPauseOpened = { openPause = false },
+                openPage = openSettingsPage, onPageOpened = { openSettingsPage = null }, // FORK(ui)
                 onOpenModelRoute = { route ->
                     nav.push(when (route) {
                         SettingsModelRoute.Usage -> Route.Usage
@@ -1123,6 +1126,7 @@ private fun MikaRoot(
                 onBrowser = { openFromSidebar(Route.Browser) },
                 onTeach = { app.teach.prefill(""); openFromSidebar(Route.Teach) },
                 onCalls = { openFromSidebar(Route.Calls) },
+                onChannels = { openSettingsPage = SettingsPage.MessagingChannels; openFromSidebar(Route.Settings) }, // FORK(ui): upstream cc1d84457
                 frames = if (nav.current == Route.Chat) app.taskState.frames else null,
                 operationRun = app.taskState::run,
                 chatActive = nav.current == Route.Chat || nav.current == Route.Personal,

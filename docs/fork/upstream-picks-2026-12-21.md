@@ -148,3 +148,18 @@ Local checks (2026-12-22):
 - `:app:compileDebugKotlin` BUILD SUCCESSFUL.
 - `:app:testDebugUnitTest` targeted: `DrawerNavTest`, `DrawerScrollTest`, `LicensesTest`, `SettingsSearchIndexTest` pass (18 tests, one failure in `SettingsSearchIndexTest` from duplicated sidebar entries -> removed duplicates, test passes).
 - Not run: `:app:assembleDebug`, androidTest, device.
+
+## Step 3 — sidebar entries, settings home cards, quiet empty chat
+
+Applied on the same branch (`sync/pick-2026-12-21`) as compatible ports (no raw cherry-pick;
+upstream parent differs from this base).
+
+| Upstream | Ported as | Notes |
+|---|---|---|
+| `cc1d84457` | hand port | Sidebar order: channels + browser first, then saved + plans; `RaisedNav` one-time raise in `normalizeNavOrder`; new "Channels" entry opens `SettingsPage.MessagingChannels` through a new optional `openPage` argument on `SettingsScreen` (fork seam). `mcp_title` / `connect_intro_title` rename and the `connect` sidebar entry are NOT ported: this base has no "Use from other AIs" page (`McpScreen` is still "Connect a computer"). `DrawerNavTest` updated (keeps the fork `memory` key). |
+| `d3025b546` | hand port | Settings home: no group labels, cards separated by `CardGap()`; new `MikaIcons.Sliders` icon on the home "Advanced" row; `SettingsSearchIndex` paths drop the home group names (`settings_capabilities`, `settings_preferences`, `settings_data` removed from 13 locales); `pathsNeverNameHomeGroups` test added. Models page "advanced" row icon not changed (base uses a different models screen). |
+| `8f6a75fc3` | file replace + hand edits | `ChatEmptyState.kt`, `EmptyIdeas.kt`, `IdeaLibrary.kt`, `empty_ideas.json` and `EmptyIdeasTest.kt` taken from upstream; `AppNebula.kt`, `NebulaColorTest.kt`, `ic_site_github.xml`, `ic_site_x.xml` removed; `ChatCopy` drops `EMPTY_VALUE` and `blurb`; `ChatScreenStyles` `EmptyLead` -> `EmptyIdeaText`; `Icons` adds `Cup`, `Car`, `Bag`, `Video`; `ChatScreen` drops the fork-only `inputEmpty` argument; 5 strings removed from 13 locales; `ChatCopyTest` updated. |
+
+Docs (`docs/dev/ui.md`, `docs/features*.md`, prototypes) were not updated for the ported commits.
+
+Local checks (2026-12-22): see `.memory/log/2026-12-22.md`.

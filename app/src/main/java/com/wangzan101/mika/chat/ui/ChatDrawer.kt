@@ -100,6 +100,8 @@ fun ChatDrawer(
     onBrowser: () -> Unit = {},
     onTeach: () -> Unit = {},
     onCalls: () -> Unit = {},
+    /** 消息渠道:和设置里进去的是同一页。 */
+    onChannels: () -> Unit = {}, // FORK(ui): upstream cc1d84457
     onScreens: () -> Unit = {},
     onSettings: () -> Unit,
     onOpen: (DrawerConversation) -> Unit,
@@ -192,6 +194,8 @@ fun ChatDrawer(
         } else {
         // 用户自己的东西和常用功能;设置里只放配置
         val entries = listOf(
+            // FORK(ui): upstream cc1d84457, messaging channels at the top; the "connect" entry waits for its page
+            DrawerEntry("channels", MikaIcons.Chats, stringResource(R.string.messaging_channels_title), "drawer-channels", onChannels),
             DrawerEntry("saved", MikaIcons.Star, stringResource(R.string.recommendations_title), "drawer-saved-tasks", onSavedTasks),
             DrawerEntry("plans", MikaIcons.Clock, stringResource(R.string.drawer_plans), "drawer-plans", onPlans),
             DrawerEntry("files", MikaIcons.Folder, stringResource(R.string.file_library_title), "drawer-files", onFiles),
