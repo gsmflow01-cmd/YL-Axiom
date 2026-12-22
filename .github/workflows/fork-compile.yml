@@ -38,7 +38,9 @@ jobs:
         shell: bash
         run: |
           set +e
-          ./gradlew :core:compileKotlin :app:compileDebugKotlin --console=plain > build.log 2>&1
+          ./gradlew :core:compileKotlin :app:compileDebugKotlin --console=plain \
+            -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" \
+            -Dkotlin.daemon.jvm.options="-Xmx3g" > build.log 2>&1
           code=$?
           tail -80 build.log
           grep -E '^e: ' build.log | head -60 | sed 's/%/%25/g' | while IFS= read -r line; do
