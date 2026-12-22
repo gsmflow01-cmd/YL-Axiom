@@ -124,3 +124,27 @@ Local checks (2026-12-22, VM with JDK 17 + Android SDK):
 
 Still open in Phase 3: sidebar/drawer (`51172e857` + `a8e44fe35`, `ce863c1f9`, `358d90596`),
 sidebar entries (`cc1d84457`), settings home (`d3025b546`), empty chat (`8f6a75fc3`).
+
+## Step 2 — sidebar redesign (`51172e857`, `a8e44fe35`, `ce863c1f9`, `358d90596`)
+
+Applied on the same branch after the engine:
+
+| Upstream | Commit on branch | Notes |
+|---|---|---|
+| `51172e857` | `e820fa2bc` | Feature list (`DrawerNav.kt`), floating glass bottom bar (`DrawerGlass.kt`), header with settings gear, `DrawerShortcuts.kt` removed, settings index/strings. |
+| `a8e44fe35` | `87d6bdf9c` | Masthead: squircle logo, `SquircleShape` in `Logo.kt`, glass settings button. |
+| `ce863c1f9` | `dfb69beab` | Search field / new-chat white glass. |
+| `358d90596` | `a458514df` | Settings moves to the bottom-right next to search, new chat to the top-right. |
+
+Fork and base resolutions:
+- `ChatDrawer.kt`: upstream body kept; Code tab seam re-added (`codeTab`/`onCodeTab`/`codingSlot`, `CodingModeSwitch`, Code tab replaces the chat list only) and the masthead wordmark is `ForkBrand.NAME`.
+- `ChatWithDrawer.kt`: keeps `onPersonal`; adds `onMiniApps`/`onFiles`/`onSavedTasks` callbacks. `MainActivity` wires `onMiniApps` and `onFiles`; `onSavedTasks` opens Settings home for now (no direct `Route.Recommendations`).
+- `DrawerStyles.kt`: backported the size constants from upstream `91d033a9d` (`DrawerEdge`, `DrawerTextLine`, `DrawerRowOuter`, `DrawerBottomHeight`, ...) that the ported drawer files use.
+- Upstream `UpdateButton` (from `3db8acd39`, not picked) is not added; the header shows the new-chat glass button only.
+- Settings home keeps our older group layout (`settings_capabilities`); upstream `settings_connections` / `SYSTEM` path / duplicate sidebar entries in `SettingsSearchIndex` were not taken because our settings pages still list plans/files/memory rows. `settings_path_sidebar` string was not kept (unused).
+- Fixed the duplicated `haze` catalog alias / build dependency and duplicate `licenses_note_haze` string entries from overlapping picks.
+
+Local checks (2026-12-22):
+- `:app:compileDebugKotlin` BUILD SUCCESSFUL.
+- `:app:testDebugUnitTest` targeted: `DrawerNavTest`, `DrawerScrollTest`, `LicensesTest`, `SettingsSearchIndexTest` pass (18 tests, one failure in `SettingsSearchIndexTest` from duplicated sidebar entries -> removed duplicates, test passes).
+- Not run: `:app:assembleDebug`, androidTest, device.

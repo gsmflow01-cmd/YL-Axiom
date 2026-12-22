@@ -132,5 +132,4 @@
     <string name="licenses_note_onnx">Статически скомпонован в sherpa-onnx; движок вывода для офлайн-распознавания. %1$s</string>
     <string name="licenses_note_voice_pack">Не входит в пакет; хранится на телефоне после загрузки голосового пакета. %1$s</string>
     <string name="licenses_note_models_dev">Встроенные сведения о моделях (контекст, зрение, вызов инструментов, рассуждение) созданы из его данных. %1$s</string>
-    <string name="licenses_note_haze">Версия %1$s; рисует эффект матового стекла у поиска и кнопки нового чата внизу боковой панели. %2$s</string>
 </resources>

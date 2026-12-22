@@ -17,8 +17,6 @@ internal object SettingsSearchIndex {
     private val PREFERENCES = R.string.settings_preferences
     private val DATA = R.string.settings_data
     private val ADVANCED = R.string.settings_advanced
-    /** 侧栏功能列表里的功能不在设置里,搜索照样能找到,位置写「侧栏」。 */
-    private val SIDEBAR = R.string.settings_path_sidebar
 
     private fun pageItem(
         page: SettingsPage,
@@ -156,16 +154,7 @@ internal object SettingsSearchIndex {
         SettingsSearchEntry("run_stats", Page(SettingsPage.RunStats), R.string.metrics_title, listOf(ADVANCED, R.string.settings_developer), SettingsRequirement.Developer),
         SettingsSearchEntry("quit", SettingsDestination.Quit, R.string.quit_title, listOf(ADVANCED)),
 
-        SettingsSearchEntry("about", SettingsDestination.About, R.string.settings_about, listOf(SYSTEM)),
-
-        // 侧栏功能列表里的功能,和侧栏默认顺序一样
-        SettingsSearchEntry("plans", SettingsDestination.Plans, R.string.drawer_plans, listOf(SIDEBAR)),
-        SettingsSearchEntry("miniapps", SettingsDestination.MiniApps, R.string.miniapp_flag_title, listOf(SIDEBAR)),
-        SettingsSearchEntry("files", SettingsDestination.Files, R.string.file_library_title, listOf(SIDEBAR)),
-        SettingsSearchEntry("recommendations", Page(SettingsPage.Recommendations), R.string.recommendations_title, listOf(SIDEBAR)),
-        SettingsSearchEntry("checklists", Page(SettingsPage.Checklists), R.string.checklists_title, listOf(SIDEBAR, R.string.recommendations_title)),
-        SettingsSearchEntry("workflows", Page(SettingsPage.Workflows), R.string.workflows_title, listOf(SIDEBAR, R.string.recommendations_title)),
-        SettingsSearchEntry("memory", SettingsDestination.Memory, R.string.memory_and_skills, listOf(SIDEBAR), SettingsRequirement.Memory),
+        SettingsSearchEntry("about", SettingsDestination.About, R.string.settings_about),
     )
 
     /** 设置里有、但不进搜索的子页,和不登记的原因。 */

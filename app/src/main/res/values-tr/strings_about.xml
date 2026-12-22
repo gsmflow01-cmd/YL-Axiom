@@ -132,5 +132,4 @@
     <string name="licenses_note_onnx">sherpa-onnx tarafından statik olarak bağlanır; çevrimdışı tanımanın çıkarım motoru. %1$s</string>
     <string name="licenses_note_voice_pack">Pakete dahil değildir; ses paketini indirdikten sonra telefonda saklanır. %1$s</string>
     <string name="licenses_note_models_dev">Yerleşik model bilgileri (bağlam, görsel anlama, araç çağırma, akıl yürütme) bunun verilerinden üretilir. %1$s</string>
-    <string name="licenses_note_haze">Sürüm %1$s; kenar çubuğunun altındaki arama kutusu ve yeni sohbet düğmesinin cam efektini çizer. %2$s</string>
 </resources>
