@@ -68,7 +68,7 @@ from the plan is implemented yet" line was stale and was fixed.
 - **CI compile fix (2026-12-22):** `fork-compile.yml` used the wrong flag
   `-Dkotlin.daemon.jvm.options`; now `-Pkotlin.daemon.jvmargs="-Xmx4g"`, and
   `gradle.properties` `kotlin.daemon.jvmargs=-Xmx4g`. Local compile with that flag passed
-  (1m29s, Kotlin daemon confirmed `-Xmx4g`). CI result after push not yet checked.
+  (1m29s, Kotlin daemon confirmed `-Xmx4g`). CI run 51183972029 on `689aea797` passed (success).
 
 ## Completed work now in `fork/base` (was on `fork/yl-axiom-ui`)
 
