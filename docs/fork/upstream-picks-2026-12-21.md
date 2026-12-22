@@ -82,3 +82,45 @@ locales; ug folders dropped.
 - `git diff --check`: clean. XML parse of all strings: 0 errors. i18n tests 13/13 OK.
 - Not started: Phase 3 (liquid glass UI) — planned hand-port on `fork/ui-glass`, followed by the
   compile check in CI.
+
+---
+
+# Phase 3 — liquid-glass UI (step 1: engine, applied on same branch)
+
+Upstream reference same `04a31fa6e`. Branch `sync/pick-2026-12-21`.
+
+## Step 1 — glass engine (`ec6c2d662` -> `9de4eac58`)
+
+| Upstream | Scope | Resolution |
+|---|---|---|
+| `ec6c2d662` | Unified liquid-glass engine: new `ui/components/Glass.kt`, `RefractionShader.kt`, `Surfaces.kt`, `Theme.kt`; 14 files | Hand-merged on our base (which is before the upstream sidebar/glass work). |
+
+What we took:
+- `Glass.kt` (Haze-backed `MikaGlass`, `GlassMaterial`, `LocalGlassHaze`, `LocalGlassBackdrop`),
+  `RefractionShader.kt`, `Theme.kt` provides `LocalGlassHaze`, `Surfaces.kt` (`PageBackground`
+  haze source, `cardSurface` glass, `GlassBar`/`GlassSurface` on `MikaGlass`),
+  `ScrollToBottom.kt`, `VoiceHold.kt`, `CapsuleChatCard.kt`, `UpdateGlassSurface.kt` (shader moved
+  to `RefractionShader.kt`).
+- `ChatComposer.kt`, `ChatMoreMenu.kt`, `ChatScreen.kt`, `DeskTray.kt`: only `backdrop: GlassBackdrop?`
+  became `haze: HazeState?`; our fork args (`ChatMoreMenu` `onNew`/`onGit`/`onExplorer`, `DeskTray`,
+  the project pill, the scroll-to-bottom padding) are kept. We do not have `DeskPill`/`DeskTaskParts`.
+
+What we did differently:
+- Dropped `DrawerGlass.kt` from the pick: it belongs to the sidebar redesign, which is not ported
+  yet. Our base has no `DrawerGlass.kt`.
+- Added `haze = "1.2.2"` to `gradle/libs.versions.toml`, `implementation(libs.haze)` to
+  `app/build.gradle.kts`, a Haze entry to `licenses/THIRD_PARTY_NOTICES.md`, the Haze entry to
+  `LicensesScreen.kt` and `licenses_note_haze` in 13 locales (English text says "surfaces across
+  the app", not the sidebar).
+- Kept `GlassBackdrop` / `rememberGlassBackdrop` / `glassSource` in `Surfaces.kt`; `MainActivity`
+  and `UpdateGlassSurface` still use them for the update capsule.
+
+Local checks (2026-12-22, VM with JDK 17 + Android SDK):
+- `:app:compileDebugKotlin` BUILD SUCCESSFUL.
+- `:app:testDebugUnitTest --tests DrawerScrollTest/DeskTaskItemsTest/ChatCopyTest/LicensesTest`:
+  32 tests, 1 failed first (LicensesTest missing Haze entry) -> fixed, `LicensesTest` 4/4 passes.
+- XML parse of all `values*/strings*.xml`: 0 errors.
+- Not run: `:app:assembleDebug`, `:core:test`, `:app:testDebugUnitTest` (full), androidTest, device.
+
+Still open in Phase 3: sidebar/drawer (`51172e857` + `a8e44fe35`, `ce863c1f9`, `358d90596`),
+sidebar entries (`cc1d84457`), settings home (`d3025b546`), empty chat (`8f6a75fc3`).

@@ -1,6 +1,6 @@
 # State
 
-**Last updated:** 2026-12-21 (session 23 — Phase 2 upstream picks + compile workflow on `sync/pick-2026-12-21`)
+**Last updated:** 2026-12-22 (session 24 — Phase 3 step 1: liquid-glass engine on `sync/pick-2026-12-21`)
 **Updated by:** build session on `sync/pick-2026-12-21`.
 
 Rewritten each session — this is a snapshot, not history. History: [`log/`](log/).
@@ -13,12 +13,12 @@ Rewritten each session — this is a snapshot, not history. History: [`log/`](lo
 | This repo | `origin` = `https://github.com/gsmflow01-cmd/YL-Axiom.git`; no `upstream` remote configured in this workspace; analysis ref `up/main` = official `wangzan101/Mika` `04a31fa6e` (v0.1.71) |
 | Branch model | `main` = upstream mirror + workflow copy · `fork/base` = fork foundation · `fork/<area>` = one concern per branch. Policy: [`docs/fork/README.md`](../docs/fork/README.md) |
 | Base state | `fork/base` fast-forwarded to `d9f41eb21` on 2026-12-21 (merged `fork/yl-axiom-ui`); previous base `4107b2152` |
-| Current branch | `sync/pick-2026-12-21` from `fork/base` (`11416d614`); Phase 1 + Phase 2 upstream picks + `docs/fork/upstream-picks-2026-12-21.md` |
+| Current branch | `sync/pick-2026-12-21` from `fork/base` (`11416d614`); Phase 1 + Phase 2 picks + Phase 3 step 1 glass engine (`9de4eac58`) |
 | App version | `versionName = "0.1.56"`, `versionCode = 57`, `BETA = true` (`app/build.gradle.kts`) |
 | Install identity | `applicationId` = `forkAppId` = `com.ylaxiom.app`; namespace stays `com.wangzan101.mika`; `minSdk 29`, `targetSdk 35`, `compileSdk 36` |
 | Signing | Debug/perf builds use the committed debug key `app/signing/yl-axiom-debug.p12` (PKCS12, alias `androiddebugkey`, password `android`). Release signing unchanged |
 | Brand assets | `brand/yl-axiom-icon.svg/.png`, `brand/yl-axiom-mark.svg/.png`, `brand/yl-axiom-logo.svg/.png`; app icon art `app/src/main/res/drawable-nodpi/mika_launcher_art.png` (1254x1254); notification vector `app/src/main/res/drawable/ic_notification.xml` |
-| Toolchain | Kotlin 2.1.20, AGP 8.7.3, Compose BOM 2024.12.01, JVM toolchain 17 |
+| Toolchain | Kotlin 2.1.20, AGP 8.7.3, Compose BOM 2024.12.01, JVM toolchain 17, Haze 1.2.2 (glass engine) |
 | Modules | `:core` (pure Kotlin/JVM), `:app` (Android host) — see [`project.md`](project.md) |
 | Fork flags | `ForkFeatures.pcBridge = true`, `ForkFeatures.git = false` |
 | CI | `ci.yml`, `test-apk.yml`, `feishu-connector.yml`, `pr-maintainer-edits.yml`, `fork-debug-apk.yml` (manual only), `fork-compile.yml` (push compile) |
@@ -44,13 +44,20 @@ from the plan is implemented yet" line was stale and was fixed.
 - Earliest report wrote `8f02090a`; real hash is `8cf02090a`.
 - **Phase 2 (lower priority):** scheduled-task fixes, channel fixes, Android 16 / accessibility
   fixes (optional).
-- **Phase 3 (planned project):** liquid glass engine (`ec6c2d662`) + sidebar
-  (`51172e857` etc.), settings home regroup, empty-chat start page (`8f6a75fc3`). Hand-port on
-  `fork/ui-glass`, keep Code tab / PC-bridge seams and YL Axiom brand.
+- **Phase 3 (in progress on `sync/pick-2026-12-21`):** step 1 glass engine (`ec6c2d662` ->
+  `9de4eac58`) applied and compile-tested locally. Still open: sidebar (`51172e857` etc.),
+  sidebar entries (`cc1d84457`), settings home (`d3025b546`), empty chat (`8f6a75fc3`). Keep the
+  Code tab / PC-bridge seams and YL Axiom brand.
 - **Excluded:** full rebase/merge, MCP rewrite `5c80915d2`, Skydive, Tailscale, Uyghur, call
   persona/templates, upstream removal commits, version bumps, quote/image/video features.
-- **Phase 1 checks:** `git diff --check` clean; XML parse 0 errors; i18n unit tests 13/13. No Gradle
-  build/test ran (VM has no JDK/Android SDK). Not merged into `fork/base` yet.
+- **Phase 1–2 checks:** `git diff --check` clean; XML parse 0 errors; i18n unit tests 13/13.
+- **Local toolchain (2026-12-22):** JDK 17 at `~/tools/jdk`, Android SDK at `~/tools/sdk`
+  (platform 36, build-tools 35.0.0, platform-tools; reinstall with sdkmanager after a checkpoint
+  restore). `:core:compileKotlin` and `:app:compileDebugKotlin` BUILD SUCCESSFUL locally.
+- **Phase 3 step 1 checks:** `:app:compileDebugKotlin` BUILD SUCCESSFUL; unit tests
+  DrawerScrollTest, DeskTaskItemsTest, ChatCopyTest, LicensesTest pass (32 tests, LicensesTest
+  needed the Haze entry); XML parse 0 errors. Not run: assembleDebug, full app unit suite,
+  androidTest, device. Not merged into `fork/base` yet.
 
 ## Completed work now in `fork/base` (was on `fork/yl-axiom-ui`)
 
@@ -84,8 +91,8 @@ from the plan is implemented yet" line was stale and was fixed.
 - Plan file written; no code changes in this session.
 - Earlier 2026-12-18 checks still valid: XML parse of all strings 0 errors; i18n unit tests 13/13;
   `translations.py check` has 67 pre-existing missing `timeline_*` keys.
-- **No Gradle/Kotlin build or app test ran here:** this Linux VM has no JDK and no Android SDK.
-  Kotlin/test edits remain unbuilt.
+- Earlier 2026-12-21 note "no JDK/SDK" is stale: this VM now has JDK 17 and Android SDK under
+  `~/tools` (see verified section).
 
 ## NOT verified
 
@@ -99,6 +106,8 @@ from the plan is implemented yet" line was stale and was fixed.
 
 ## Environment notes
 
-- Current workspace is Linux with Python 3.12, Node 24, npm, OpenSSL 3.0.13; **no Java, no Android
-  SDK**.
+- Current workspace is Linux with Python 3.12, Node 24, npm, OpenSSL 3.0.13; JDK 17 and Android
+  SDK installed under `~/tools` on 2026-12-22. Builds need
+  `-Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"`; `:app:compileDebugKotlin` takes ~9 min
+  from cold.
 - `origin` in this workspace is `gsmflow01-cmd/YL-Axiom`.
