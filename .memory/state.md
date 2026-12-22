@@ -21,7 +21,7 @@ Rewritten each session — this is a snapshot, not history. History: [`log/`](lo
 | Toolchain | Kotlin 2.1.20, AGP 8.7.3, Compose BOM 2024.12.01, JVM toolchain 17, Haze 1.2.2 (glass engine) |
 | Modules | `:core` (pure Kotlin/JVM), `:app` (Android host) — see [`project.md`](project.md) |
 | Fork flags | `ForkFeatures.pcBridge = true`, `ForkFeatures.git = false` |
-| CI | `ci.yml`, `test-apk.yml`, `feishu-connector.yml`, `pr-maintainer-edits.yml`, `fork-debug-apk.yml` (manual only), `fork-compile.yml` (push compile) |
+| CI | `ci.yml`, `test-apk.yml`, `feishu-connector.yml`, `pr-maintainer-edits.yml`, `fork-debug-apk.yml` (manual only), `fork-compile.yml` (push compile; Kotlin daemon `-Xmx4g`) |
 | Size (memory snapshot) | 665 core + 1054 app Kotlin files; core ~88k lines; 568 core unit / 640 app unit / 208 instrumentation tests (earlier counts) |
 
 ## Project instructions
@@ -65,6 +65,10 @@ from the plan is implemented yet" line was stale and was fixed.
   DrawerNavTest, EmptyIdeasTest, IdeaLibraryTest, ChatCopyTest, SettingsSearchIndexTest,
   SettingsSearchTest pass (49 tests). Not run: assembleDebug, full app unit suite, androidTest,
   device. Not merged into `fork/base` yet.
+- **CI compile fix (2026-12-22):** `fork-compile.yml` used the wrong flag
+  `-Dkotlin.daemon.jvm.options`; now `-Pkotlin.daemon.jvmargs="-Xmx4g"`, and
+  `gradle.properties` `kotlin.daemon.jvmargs=-Xmx4g`. Local compile with that flag passed
+  (1m29s, Kotlin daemon confirmed `-Xmx4g`). CI result after push not yet checked.
 
 ## Completed work now in `fork/base` (was on `fork/yl-axiom-ui`)
 
