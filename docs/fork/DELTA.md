@@ -129,6 +129,8 @@ stays "Mika". Inventory and remaining full-transform list: `.memory/brand-rename
 | S80 | `app/src/main/java/com/wangzan101/mika/ui/theme/Tokens.kt`, `app/src/main/java/com/wangzan101/mika/chat/ui/ChatScreenStyles.kt`, `ChatTurn.kt`, `docs/dev/ui.md` | four-corner chat bubbles and steer pill, no 6dp tail (`0fc4942c2`); `AnswerBubbleJoined` removed, grouped replies use `AnswerBubble` | upstream port | applied |
 | S81 | `app/src/main/java/com/wangzan101/mika/ui/components/Controls.kt`, `settings/ui/UsageScreen.kt`, `capsule/CapsuleInputRow.kt`, `personal/ui/PersonalAgentScreen.kt` | selected tab/segment controls use the black/white button colors (`c.ink` fill, `c.surface` text) instead of accent or white pill; segment shadow removed | `FORK(ui)` | applied |
 | S82 | `app/src/main/java/com/wangzan101/mika/chat/ui/ChatComposer.kt` | overlay `ComposerGlowBorder` (fork file `fork/ui/ComposerGlow.kt`) while `busy || working`: animated orbiting accent glow on the composer edge, steady ring when reduce motion is on | `FORK(ui)` | applied |
+| S83 | `fork/ui/ComposerGlow.kt` | glow kept on the existing composer border line only (inside the edge, no outside halo/orbit), theme accent; steady ring when reduce motion is on | fork file | applied |
+| S84 | `fork/ui/SidebarModeSwitch.kt` | sidebar Chat/Code active segment uses theme accent (`c.accent` fill, `c.onAccent` content) instead of black/white | fork file | applied |
 
 ## Removed
 

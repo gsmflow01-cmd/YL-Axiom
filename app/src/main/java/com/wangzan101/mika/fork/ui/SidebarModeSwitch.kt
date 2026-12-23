@@ -34,9 +34,9 @@ import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
 
 /**
- * Chat / Code switch at the top of the sidebar. The active side is a black/white pill (ink
- * background, surface text), the same colors as the primary button, so the current tab is clear
- * at a glance. The track uses the app fill colour and the same type size as the chat rows.
+ * Chat / Code switch at the top of the sidebar. The active side uses the theme accent colour
+ * (`accent` fill with `onAccent` content), so it follows the user's accent choice in light and
+ * dark mode. The track uses the app fill colour and the same type size as the chat rows.
  */
 @Composable
 fun CodingModeSwitch(code: Boolean, onSelect: (Boolean) -> Unit, modifier: Modifier = Modifier) {
@@ -60,10 +60,10 @@ private fun RowScope.ModeSegment(
     val c = MikaTheme.colors
     val reduce = MikaTheme.reduceMotion
     val bg by animateColorAsState(
-        if (selected) c.ink else Color.Transparent, MikaMotion.switch(reduce), label = "mode-bg",
+        if (selected) c.accent else Color.Transparent, MikaMotion.switch(reduce), label = "mode-bg",
     )
     val fg by animateColorAsState(
-        if (selected) c.surface else c.ink2, MikaMotion.switch(reduce), label = "mode-fg",
+        if (selected) c.onAccent else c.ink2, MikaMotion.switch(reduce), label = "mode-fg",
     )
     val interaction = remember { MutableInteractionSource() }
     Box(

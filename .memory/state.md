@@ -58,9 +58,10 @@ from the plan is implemented yet" line was stale and was fixed.
   (`SidebarModeSwitch.kt`), fork Git tab strip (`GitTabs.kt`), usage provider tabs (`UsageScreen.kt`),
   capsule follow-up mode (`CapsuleInputRow.kt`), personal profile tabs (`PersonalAgentScreen.kt`).
   Ledger row S81, marker `FORK(ui)`.
-  **Composer glow (fork):** `fork/ui/ComposerGlow.kt` `ComposerGlowBorder` draws an orbiting
-  accent comet/halo border on the composer while `busy || working`; `ChatComposer.kt` S82,
-  steady ring when reduce motion is on.
+  **Composer glow (fork):** `fork/ui/ComposerGlow.kt` `ComposerGlowBorder` runs a light along
+  the existing composer border line while `busy || working`; strokes stay inside the edge, no
+  outside halo. `ChatComposer.kt` S82, DELTA S83. Sidebar Chat/Code active segment uses theme
+  accent (`c.accent`/`c.onAccent`), DELTA S84.
   Other upstream UI polish commits are not picked yet: update button glass `ac4cda7a9`, input box
   one-line `922dc8e75`, "More" section `42f8696e1`, task cards `55de6b288`, remaining settings
   detail cleanup from `8add78f99`.

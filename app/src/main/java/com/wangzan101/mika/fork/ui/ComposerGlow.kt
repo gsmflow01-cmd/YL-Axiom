@@ -26,14 +26,14 @@ import com.wangzan101.mika.ui.theme.MikaTheme
 
 /**
  * FORK(ui): live border for the chat composer while Mika is replying, running a task or waiting
- * on a desk task. A bright comet orbits the rounded edge with a soft halo and a slow pulse.
- * Idle uses the plain static border. With reduce motion on, a steady accent ring replaces the orbit.
+ * on a desk task. A light runs along the existing border line itself (inside the edge, no outer
+ * halo) with a faint accent base ring and a slow pulse. Idle keeps the plain static border.
+ * With reduce motion on, a steady accent ring replaces the running light.
  */
 @Composable
 fun ComposerGlowBorder(modifier: Modifier = Modifier, reduceMotion: Boolean = false) {
-    val c = MikaTheme.colors
-    val accent = c.accent
-    val head = lerp(accent, Color.White, 0.45f)
+    val accent = MikaTheme.colors.accent
+    val head = lerp(accent, Color.White, 0.55f)
     val tail = accent.copy(alpha = 0f)
     val orbitDegrees: Float
     val pulse: Float
@@ -45,46 +45,55 @@ fun ComposerGlowBorder(modifier: Modifier = Modifier, reduceMotion: Boolean = fa
         orbitDegrees = transition.animateFloat(
             initialValue = 0f,
             targetValue = 360f,
-            animationSpec = infiniteRepeatable(tween(2400, easing = LinearEasing), RepeatMode.Restart),
+            animationSpec = infiniteRepeatable(tween(2000, easing = LinearEasing), RepeatMode.Restart),
             label = "composer-glow-orbit",
         ).value
         pulse = transition.animateFloat(
-            initialValue = 0.82f,
+            initialValue = 0.85f,
             targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(1300, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+            animationSpec = infiniteRepeatable(tween(1400, easing = FastOutSlowInEasing), RepeatMode.Reverse),
             label = "composer-glow-pulse",
         ).value
     }
     Box(
         modifier.drawBehind {
-            val inset = 1.dp.toPx()
-            val radius = (MikaRadius.Sheet.toPx() - inset).coerceAtLeast(0f)
-            val topLeft = Offset(inset, inset)
-            val drawSize = Size(size.width - inset * 2f, size.height - inset * 2f)
-            val corners = CornerRadius(radius)
+            // Keep every stroke inside the composer edge so nothing orbits outside the box.
+            val lineInset = 1.dp.toPx()
+            val lineRadius = (MikaRadius.Sheet.toPx() - lineInset).coerceAtLeast(0f)
+            val lineTopLeft = Offset(lineInset, lineInset)
+            val lineSize = Size(size.width - lineInset * 2f, size.height - lineInset * 2f)
+            val lineCorners = CornerRadius(lineRadius)
             if (reduceMotion) {
-                drawRoundRect(accent.copy(alpha = 0.18f), topLeft, drawSize, corners, style = Stroke(5.dp.toPx()))
-                drawRoundRect(accent, topLeft, drawSize, corners, style = Stroke(1.8.dp.toPx()))
+                drawRoundRect(accent, lineTopLeft, lineSize, lineCorners, style = Stroke(1.4.dp.toPx()))
                 return@drawBehind
             }
-            // Faint base ring so the edge still reads as alive between comet passes.
-            drawRoundRect(accent.copy(alpha = 0.16f), topLeft, drawSize, corners, style = Stroke(1.2.dp.toPx()))
+            // Base accent border: the old border line becomes alive even between light passes.
+            drawRoundRect(accent.copy(alpha = 0.38f * pulse), lineTopLeft, lineSize, lineCorners, style = Stroke(1.4.dp.toPx()))
             val center = Offset(size.width / 2f, size.height / 2f)
             val sweep = Brush.sweepGradient(
                 0f to tail,
-                0.45f to tail,
-                0.60f to accent.copy(alpha = 0.30f),
-                0.70f to accent.copy(alpha = 0.80f),
-                0.78f to head,
-                0.85f to accent,
-                0.93f to accent.copy(alpha = 0.20f),
+                0.42f to tail,
+                0.58f to accent.copy(alpha = 0.35f),
+                0.69f to accent.copy(alpha = 0.85f),
+                0.77f to head,
+                0.84f to accent,
+                0.92f to accent.copy(alpha = 0.25f),
                 1f to tail,
                 center = center,
             )
             rotate(degrees = orbitDegrees, pivot = center) {
-                drawRoundRect(sweep, topLeft, drawSize, corners, style = Stroke(10.dp.toPx(), cap = StrokeCap.Round), alpha = 0.10f * pulse)
-                drawRoundRect(sweep, topLeft, drawSize, corners, style = Stroke(5.dp.toPx(), cap = StrokeCap.Round), alpha = 0.24f * pulse)
-                drawRoundRect(sweep, topLeft, drawSize, corners, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round), alpha = 0.95f * pulse)
+                // Soft inner sheen hugging the border line.
+                val glowInset = 2.dp.toPx()
+                drawRoundRect(
+                    sweep,
+                    Offset(glowInset, glowInset),
+                    Size(size.width - glowInset * 2f, size.height - glowInset * 2f),
+                    CornerRadius((MikaRadius.Sheet.toPx() - glowInset).coerceAtLeast(0f)),
+                    style = Stroke(2.6.dp.toPx(), cap = StrokeCap.Round),
+                    alpha = 0.16f * pulse,
+                )
+                // Running light on the border line itself.
+                drawRoundRect(sweep, lineTopLeft, lineSize, lineCorners, style = Stroke(1.7.dp.toPx(), cap = StrokeCap.Round), alpha = pulse)
             }
         },
     )
