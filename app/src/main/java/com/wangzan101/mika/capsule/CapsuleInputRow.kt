@@ -215,14 +215,15 @@ private fun CapsuleFollowUpMode(mode: FollowUpMode, onMode: (FollowUpMode) -> Un
 private fun CapsuleModePill(value: FollowUpMode, selected: FollowUpMode, onMode: (FollowUpMode) -> Unit, label: String, tag: String) {
     val c = MikaTheme.colors
     val on = value == selected
+    // FORK(ui): selected tab follows the black/white control colors.
     Box(
         Modifier.testTag(tag).heightIn(min = 26.dp).clip(MikaShapes.Pill)
-            .background(if (on) c.accent else c.fill)
+            .background(if (on) c.ink else c.fill)
             .clickable(role = Role.Tab, onClickLabel = label) { onMode(value) }
             .padding(horizontal = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = Sub, color = if (on) c.onAccent else c.ink2, maxLines = 1)
+        Text(label, style = Sub, color = if (on) c.surface else c.ink2, maxLines = 1)
     }
 }
 

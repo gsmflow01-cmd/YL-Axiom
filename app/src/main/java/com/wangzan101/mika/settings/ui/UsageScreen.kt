@@ -518,18 +518,19 @@ private val RankMono = MikaType.Hint.copy(fontWeight = FontWeight.Medium, fontFa
 private val RankValue = MikaType.Caption
 private val RankShare = MikaType.Micro
 
-/** 切换服务商的胶囊:选中时强调色实底;[deleted] 的名字变淡、后面写「（已删除）」。 */
+/** 切换服务商的胶囊:选中时黑白实底(同主按钮);[deleted] 的名字变淡、后面写「（已删除）」。 */
 @Composable
 private fun UsageChip(text: String, selected: Boolean, onClick: () -> Unit, deleted: Boolean = false, tag: String) {
     val c = MikaTheme.colors
     val fg = when {
-        selected -> c.onAccent
+        selected -> c.surface
         deleted -> c.ink3
         else -> c.ink
     }
+    // FORK(ui): selected tab chip follows the black/white control colors.
     Box(
         Modifier.height(34.dp)
-            .then(if (selected) Modifier.background(c.accent, MikaShapes.Pill) else Modifier.cardSurface(c, MikaShapes.Pill))
+            .then(if (selected) Modifier.background(c.ink, MikaShapes.Pill) else Modifier.cardSurface(c, MikaShapes.Pill))
             .clip(MikaShapes.Pill)
             .selectable(selected, role = Role.Tab, onClick = onClick)
             .padding(horizontal = 14.dp)

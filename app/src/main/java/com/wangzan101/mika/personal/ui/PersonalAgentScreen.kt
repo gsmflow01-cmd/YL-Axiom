@@ -441,10 +441,11 @@ internal fun PersonalProfileTabs(selected: PersonalProfileTab, showIcons: Boolea
         val stacked = widest + MikaSpace.S4 * 2 + (if (showIcons) 20.dp else 0.dp) > slot
         val item: @Composable (PersonalProfileTab, String, Modifier) -> Unit = { tab, label, modifier ->
             val active = tab == selected
-            val ink = if (active) c.ink else c.ink2
+            // FORK(ui): selected tab follows the black/white control colors.
+            val ink = if (active) c.surface else c.ink2
             Row(
                 modifier.heightIn(min = 42.dp)
-                    .then(if (active) Modifier.cardSurface(c, CircleShape) else Modifier)
+                    .then(if (active) Modifier.background(c.ink, CircleShape) else Modifier)
                     .clip(CircleShape).selectable(selected = active, role = Role.Tab) { onSelect(tab) }
                     .padding(horizontal = MikaSpace.S4),
                 horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),

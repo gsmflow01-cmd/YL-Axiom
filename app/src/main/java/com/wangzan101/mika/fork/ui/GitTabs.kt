@@ -1,7 +1,9 @@
 package com.wangzan101.mika.fork.ui
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import com.wangzan101.mika.fork.git.GitHubApi
 import com.wangzan101.mika.ui.components.PillTone
 import com.wangzan101.mika.ui.components.StatusPill
+import com.wangzan101.mika.ui.components.pressScale
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaShapes
 import com.wangzan101.mika.ui.theme.MikaTheme
@@ -65,10 +68,16 @@ fun GitTabBar(
     ) {
         tabs.forEachIndexed { index, label ->
             val on = index == selected
+            val interaction = remember { MutableInteractionSource() }
+            // Selected tab uses the black/white control colors from the new buttons.
             Row(
                 Modifier.clip(RoundedCornerShape(50))
-                    .background(if (on) c.accentSoft else c.fill)
-                    .clickable(onClickLabel = label) { onSelect(index) }
+                    .pressScale(interactionSource = interaction, targetScale = 0.98f)
+                    .background(if (on) c.ink else c.fill)
+                    .clickable(
+                        interactionSource = interaction, indication = LocalIndication.current,
+                        onClickLabel = label,
+                    ) { onSelect(index) }
                     .padding(horizontal = 12.dp, vertical = 7.dp)
                     .testTag("git-tab-$index"),
                 verticalAlignment = Alignment.CenterVertically,
@@ -76,17 +85,17 @@ fun GitTabBar(
             ) {
                 Text(
                     label, style = MikaType.Label.copy(fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium),
-                    color = if (on) c.accent else c.ink2,
+                    color = if (on) c.surface else c.ink2,
                 )
                 val badge = badges[index]
                 if (!badge.isNullOrBlank()) {
                     Box(
-                        Modifier.clip(CircleShape).background(if (on) c.accent else c.greySoft)
+                        Modifier.clip(CircleShape).background(if (on) c.surface else c.greySoft)
                             .padding(horizontal = 5.dp, vertical = 1.dp),
                     ) {
                         Text(
                             badge, style = MikaType.Micro.copy(fontSize = 10.sp),
-                            color = if (on) c.onAccent else c.ink2,
+                            color = if (on) c.ink else c.ink2,
                         )
                     }
                 }

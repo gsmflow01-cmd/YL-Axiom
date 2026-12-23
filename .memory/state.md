@@ -1,6 +1,6 @@
 # State
 
-**Last updated:** 2026-12-23 (session 25 — Phase 3 step 4: black/white buttons, four-corner chat bubbles, switch shadow on `sync/pick-2026-12-21`)
+**Last updated:** 2026-12-23 (session 26 — fork tab/segment controls use the new black/white style on `sync/pick-2026-12-21`)
 **Updated by:** build session on `sync/pick-2026-12-21`.
 
 Rewritten each session — this is a snapshot, not history. History: [`log/`](log/).
@@ -13,7 +13,7 @@ Rewritten each session — this is a snapshot, not history. History: [`log/`](lo
 | This repo | `origin` = `https://github.com/gsmflow01-cmd/YL-Axiom.git`; no `upstream` remote configured in this workspace; analysis ref `up/main` = official `wangzan101/Mika` `04a31fa6e` (v0.1.71) |
 | Branch model | `main` = upstream mirror + workflow copy · `fork/base` = fork foundation · `fork/<area>` = one concern per branch. Policy: [`docs/fork/README.md`](../docs/fork/README.md) |
 | Base state | `fork/base` fast-forwarded to `d9f41eb21` on 2026-12-21 (merged `fork/yl-axiom-ui`); previous base `4107b2152` |
-| Current branch | `sync/pick-2026-12-21` from `fork/base` (`11416d614`); Phase 1 + Phase 2 picks + Phase 3 steps 1–4 (glass engine, sidebar, entries/settings/empty chat, button/bubble/switch polish) |
+| Current branch | `sync/pick-2026-12-21` from `fork/base` (`11416d614`); Phase 1 + Phase 2 picks + Phase 3 steps 1–4 (glass engine, sidebar, entries/settings/empty chat, button/bubble/switch polish) + fork tab/segment restyle (step 5) |
 | App version | `versionName = "0.1.56"`, `versionCode = 57`, `BETA = true` (`app/build.gradle.kts`) |
 | Install identity | `applicationId` = `forkAppId` = `com.ylaxiom.app`; namespace stays `com.wangzan101.mika`; `minSdk 29`, `targetSdk 35`, `compileSdk 36` |
 | Signing | Debug/perf builds use the committed debug key `app/signing/yl-axiom-debug.p12` (PKCS12, alias `androiddebugkey`, password `android`). Release signing unchanged |
@@ -52,6 +52,12 @@ from the plan is implemented yet" line was stale and was fixed.
   `MikaButton` colors (`d1a6f064a`), four-corner chat bubbles and steer pill with no 6dp tail
   (`0fc4942c2`), switch darker off track and thumb shadow (`8add78f99`), plus upstream
   `docs/dev/ui.md` bubble line. Keep the Code tab / PC-bridge seams and YL Axiom brand.
+  **Step 5 (fork tab/segment restyle, not upstream):** selected tab/segment controls use the same
+  black/white colors as the new primary button (`c.ink` fill, `c.surface` text): shared
+  `SegmentedControl` (`Controls.kt`, no white pill shadow), fork sidebar Chat/Code switch
+  (`SidebarModeSwitch.kt`), fork Git tab strip (`GitTabs.kt`), usage provider tabs (`UsageScreen.kt`),
+  capsule follow-up mode (`CapsuleInputRow.kt`), personal profile tabs (`PersonalAgentScreen.kt`).
+  Ledger row S81, marker `FORK(ui)`.
   Other upstream UI polish commits are not picked yet: update button glass `ac4cda7a9`, input box
   one-line `922dc8e75`, "More" section `42f8696e1`, task cards `55de6b288`, remaining settings
   detail cleanup from `8add78f99`.
@@ -76,6 +82,9 @@ from the plan is implemented yet" line was stale and was fixed.
   passing command used `-Pkotlin.compiler.execution.strategy=in-process`
   `-Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g"` (7m38s). Not run: assembleDebug, full
   app unit suite, androidTest, device.
+- **Phase 3 step 5 checks (2026-12-23):** `git diff --check` clean; `:app:compileDebugKotlin` BUILD
+  SUCCESSFUL; `:app:testDebugUnitTest` for `DrawerNavTest` (5) and `DrawerScrollTest` (4): 9 tests,
+  0 failures. Not run: assembleDebug, full unit suite, androidTest, device (UI not viewed).
 - **CI compile fix (2026-12-22):** `fork-compile.yml` used the wrong flag
   `-Dkotlin.daemon.jvm.options`; now `-Pkotlin.daemon.jvmargs="-Xmx4g"`, and
   `gradle.properties` `kotlin.daemon.jvmargs=-Xmx4g`. Local compile with that flag passed

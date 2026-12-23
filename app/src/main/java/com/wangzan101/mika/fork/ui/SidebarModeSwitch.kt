@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.wangzan101.mika.ui.components.pressScale
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaMotion
 import com.wangzan101.mika.ui.theme.MikaShapes
@@ -33,9 +34,9 @@ import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
 
 /**
- * Chat / Code switch at the top of the sidebar. The active side is a solid accent pill, so the
- * current tab is clear at a glance. The track uses the app fill colour and the same type size as
- * the chat rows.
+ * Chat / Code switch at the top of the sidebar. The active side is a black/white pill (ink
+ * background, surface text), the same colors as the primary button, so the current tab is clear
+ * at a glance. The track uses the app fill colour and the same type size as the chat rows.
  */
 @Composable
 fun CodingModeSwitch(code: Boolean, onSelect: (Boolean) -> Unit, modifier: Modifier = Modifier) {
@@ -59,14 +60,16 @@ private fun RowScope.ModeSegment(
     val c = MikaTheme.colors
     val reduce = MikaTheme.reduceMotion
     val bg by animateColorAsState(
-        if (selected) c.accent else Color.Transparent, MikaMotion.switch(reduce), label = "mode-bg",
+        if (selected) c.ink else Color.Transparent, MikaMotion.switch(reduce), label = "mode-bg",
     )
     val fg by animateColorAsState(
-        if (selected) c.onAccent else c.ink2, MikaMotion.switch(reduce), label = "mode-fg",
+        if (selected) c.surface else c.ink2, MikaMotion.switch(reduce), label = "mode-fg",
     )
     val interaction = remember { MutableInteractionSource() }
     Box(
-        Modifier.weight(1f).height(40.dp).clip(MikaShapes.Tile).background(bg)
+        Modifier.weight(1f).height(40.dp)
+            .pressScale(interactionSource = interaction, targetScale = 0.98f)
+            .clip(MikaShapes.Tile).background(bg)
             .selectable(
                 selected = selected, interactionSource = interaction,
                 indication = LocalIndication.current, role = Role.Tab, onClick = onClick,

@@ -245,7 +245,7 @@ fun MikaButton(
 
 // ---------- 分段控件 ----------
 
-/** 分段控件:浅填充底,选中的一段是白色浮起。[tags] 是各段的测试标签。 */
+/** 分段控件:浅填充底,选中的一段是黑白实底(新按钮配色)。[tags] 是各段的测试标签。 */
 @Composable
 fun SegmentedControl(
     options: List<String>,
@@ -260,15 +260,12 @@ fun SegmentedControl(
         options.forEachIndexed { i, label ->
             val on = i == selected
             val interactionSource = remember { MutableInteractionSource() }
-            val pillBg by animateColorAsState(if (on) c.surface else Color.Transparent, MikaMotion.switch(reduce), label = "seg-bg")
-            val labelColor by animateColorAsState(if (on) c.ink else c.ink2, MikaMotion.switch(reduce), label = "seg-fg")
+            // FORK(ui): selected tab uses the same black/white color as the primary button.
+            val pillBg by animateColorAsState(if (on) c.ink else Color.Transparent, MikaMotion.switch(reduce), label = "seg-bg")
+            val labelColor by animateColorAsState(if (on) c.surface else c.ink2, MikaMotion.switch(reduce), label = "seg-fg")
             Box(
                 Modifier.weight(1f).height(32.dp)
                     .pressScale(interactionSource = interactionSource, targetScale = 0.98f)
-                    .then(
-                        if (on) Modifier.shadow(1.dp, SegmentInner, clip = false, ambientColor = c.cardShadow, spotColor = c.cardShadow)
-                        else Modifier,
-                    )
                     .background(pillBg, SegmentInner)
                     .clip(SegmentInner)
                     .selectable(on, interactionSource = interactionSource, indication = LocalIndication.current, role = Role.Tab) { onSelect(i) }
