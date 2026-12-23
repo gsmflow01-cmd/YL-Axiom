@@ -1,6 +1,6 @@
 # State
 
-**Last updated:** 2026-12-22 (session 24 — Phase 3 steps 1–3: glass engine, sidebar redesign, entries/settings/empty chat on `sync/pick-2026-12-21`)
+**Last updated:** 2026-12-23 (session 25 — Phase 3 step 4: black/white buttons, four-corner chat bubbles, switch shadow on `sync/pick-2026-12-21`)
 **Updated by:** build session on `sync/pick-2026-12-21`.
 
 Rewritten each session — this is a snapshot, not history. History: [`log/`](log/).
@@ -13,7 +13,7 @@ Rewritten each session — this is a snapshot, not history. History: [`log/`](lo
 | This repo | `origin` = `https://github.com/gsmflow01-cmd/YL-Axiom.git`; no `upstream` remote configured in this workspace; analysis ref `up/main` = official `wangzan101/Mika` `04a31fa6e` (v0.1.71) |
 | Branch model | `main` = upstream mirror + workflow copy · `fork/base` = fork foundation · `fork/<area>` = one concern per branch. Policy: [`docs/fork/README.md`](../docs/fork/README.md) |
 | Base state | `fork/base` fast-forwarded to `d9f41eb21` on 2026-12-21 (merged `fork/yl-axiom-ui`); previous base `4107b2152` |
-| Current branch | `sync/pick-2026-12-21` from `fork/base` (`11416d614`); Phase 1 + Phase 2 picks + Phase 3 steps 1–3 (glass engine, sidebar, entries/settings/empty chat) |
+| Current branch | `sync/pick-2026-12-21` from `fork/base` (`11416d614`); Phase 1 + Phase 2 picks + Phase 3 steps 1–4 (glass engine, sidebar, entries/settings/empty chat, button/bubble/switch polish) |
 | App version | `versionName = "0.1.56"`, `versionCode = 57`, `BETA = true` (`app/build.gradle.kts`) |
 | Install identity | `applicationId` = `forkAppId` = `com.ylaxiom.app`; namespace stays `com.wangzan101.mika`; `minSdk 29`, `targetSdk 35`, `compileSdk 36` |
 | Signing | Debug/perf builds use the committed debug key `app/signing/yl-axiom-debug.p12` (PKCS12, alias `androiddebugkey`, password `android`). Release signing unchanged |
@@ -48,8 +48,13 @@ from the plan is implemented yet" line was stale and was fixed.
   (`ec6c2d662`), step 2 sidebar redesign (`51172e857`, `a8e44fe35`, `ce863c1f9`, `358d90596`),
   step 3 sidebar entries (`cc1d84457`, channels/browser top; `connect` entry and `mcp_title`
   rename skipped because this base has no "Use from other AIs" page), settings home cards
-  (`d3025b546`), quiet empty chat (`8f6a75fc3`). Keep the Code tab / PC-bridge seams and YL Axiom
-  brand. Docs for the ported UI commits were not updated.
+  (`d3025b546`), quiet empty chat (`8f6a75fc3`), step 4 shared control polish: black/white
+  `MikaButton` colors (`d1a6f064a`), four-corner chat bubbles and steer pill with no 6dp tail
+  (`0fc4942c2`), switch darker off track and thumb shadow (`8add78f99`), plus upstream
+  `docs/dev/ui.md` bubble line. Keep the Code tab / PC-bridge seams and YL Axiom brand.
+  Other upstream UI polish commits are not picked yet: update button glass `ac4cda7a9`, input box
+  one-line `922dc8e75`, "More" section `42f8696e1`, task cards `55de6b288`, remaining settings
+  detail cleanup from `8add78f99`.
 - **Excluded:** full rebase/merge, MCP rewrite `5c80915d2`, Skydive, Tailscale, Uyghur, call
   persona/templates, upstream removal commits, version bumps, quote/image/video features.
 - **Phase 1–2 checks:** `git diff --check` clean; XML parse 0 errors; i18n unit tests 13/13.
@@ -65,6 +70,12 @@ from the plan is implemented yet" line was stale and was fixed.
   DrawerNavTest, EmptyIdeasTest, IdeaLibraryTest, ChatCopyTest, SettingsSearchIndexTest,
   SettingsSearchTest pass (49 tests). Not run: assembleDebug, full app unit suite, androidTest,
   device. Not merged into `fork/base` yet.
+- **Phase 3 step 4 checks (2026-12-23):** `git diff --check` clean; `:app:compileDebugKotlin` OK;
+  `:app:testDebugUnitTest` for `ReplyJoinTest` (2), `ChatCopyTest` (22), `DeskTaskItemsTest` (2):
+  26 tests, 0 failures. Cold build on the 8 GB VM hit Kotlin daemon OOM with the old flags; the
+  passing command used `-Pkotlin.compiler.execution.strategy=in-process`
+  `-Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g"` (7m38s). Not run: assembleDebug, full
+  app unit suite, androidTest, device.
 - **CI compile fix (2026-12-22):** `fork-compile.yml` used the wrong flag
   `-Dkotlin.daemon.jvm.options`; now `-Pkotlin.daemon.jvmargs="-Xmx4g"`, and
   `gradle.properties` `kotlin.daemon.jvmargs=-Xmx4g`. Local compile with that flag passed
@@ -86,7 +97,8 @@ from the plan is implemented yet" line was stale and was fixed.
   `YL-Axiom-debug-<sha>`; concurrency group per PR/run id. Same file also added to `main`
   (`4a8746c04`) so the Run workflow button appears; select branch `fork/yl-axiom-ui` (or
   `fork/base` after merge).
-- **Ledger** `docs/fork/DELTA.md` S28–S72 for brand pass + icon + tests; earlier S1–S27 on fork/base.
+- **Ledger** `docs/fork/DELTA.md` S28–S80 for brand pass + icon + tests + Phase 3 ports; earlier
+  S1–S27 on fork/base.
 
 ## Earlier work already on `fork/base`
 
@@ -102,23 +114,28 @@ from the plan is implemented yet" line was stale and was fixed.
 - Plan file written; no code changes in this session.
 - Earlier 2026-12-18 checks still valid: XML parse of all strings 0 errors; i18n unit tests 13/13;
   `translations.py check` has 67 pre-existing missing `timeline_*` keys.
-- Earlier 2026-12-21 note "no JDK/SDK" is stale: this VM now has JDK 17 and Android SDK under
-  `~/tools` (see verified section).
+- Earlier 2026-12-21 note "no JDK/SDK" is stale: after the 2026-12-23 restore the VM has JDK 17
+  and Android SDK packages under `~/tools` again (see verified section).
 
 ## NOT verified
 
-- `:app:assembleDebug`, `:app:testDebugUnitTest`, `:app:lint`, `:core:test` for the brand pass and
-  merged base.
+- `:app:assembleDebug`, `:app:testDebugUnitTest` (full), `:app:lint`, `:core:test` for the brand
+  pass, merged base and Phase 3 steps 1–4.
 - That the Action workflow finishes green; that a `com.ylaxiom.app` build installs beside official
   Mika, and a second build updates in place.
 - That the new icon looks right in the launcher/About screen on a device.
+- Visual result of any Phase 3 UI on a device (glass, buttons, bubble shapes, switch shadow).
 - Manual run of Fork Debug APK on the merged branch.
-- Any Phase 1–3 pick; not started.
+- `sync/pick-2026-12-21` is not merged into `fork/base` yet.
 
 ## Environment notes
 
 - Current workspace is Linux with Python 3.12, Node 24, npm, OpenSSL 3.0.13; JDK 17 and Android
-  SDK installed under `~/tools` on 2026-12-22. Builds need
-  `-Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"`; a stale Gradle/Kotlin daemon can hold
-  RAM and cause OOM (kill it first); `:app:compileDebugKotlin` takes ~5–9 min.
+  SDK installed under `~/tools` on 2026-12-22, and the SDK packages (`platforms;android-36`,
+  `build-tools;35.0.0`, `platform-tools`) plus Gradle caches were reinstalled on 2026-12-23 after
+  a checkpoint restore. Builds need `-Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"`;
+  for a cold build on the 8 GB VM use
+  `-Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g"`
+  because the 4g Kotlin daemon can be killed and the 3g fallback then runs out of heap. Stop
+  stale Gradle/Kotlin daemons before local builds; `:app:compileDebugKotlin` takes ~5–9 min cold.
 - `origin` in this workspace is `gsmflow01-cmd/YL-Axiom`.

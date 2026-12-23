@@ -125,6 +125,8 @@ stays "Mika". Inventory and remaining full-transform list: `.memory/brand-rename
 | S76 | `app/src/main/java/com/wangzan101/mika/ui/theme/Icons.kt` | added `Sliders` (`d3025b546`) and `Cup`, `Car`, `Bag`, `Video` (`8f6a75fc3`) | `FORK(ui)` | applied |
 | S77 | `app/src/main/java/com/wangzan101/mika/chat/ui/ChatEmptyState.kt`, `EmptyIdeas.kt`, `IdeaLibrary.kt`, `ChatCopy.kt`, `ChatScreen.kt`, `ChatScreenStyles.kt`, `empty_ideas.json` | quiet empty chat port (`8f6a75fc3`): nebula removed, three idea chips, no `EMPTY_VALUE`/`blurb`, `EmptyIdeaText` | upstream port | applied |
 | S78 | `app/src/test/java/com/wangzan101/mika/chat/ui/DrawerNavTest.kt`, `EmptyIdeasTest.kt`, `IdeaLibraryTest.kt`, `ChatCopyTest.kt`, `app/src/test/java/com/wangzan101/mika/settings/ui/SettingsSearchIndexTest.kt` | upstream tests for the ported UI (`cc1d84457`, `d3025b546`, `8f6a75fc3`), adapted to keep the fork `memory` key | n/a (tests) | applied |
+| S79 | `app/src/main/java/com/wangzan101/mika/ui/components/Controls.kt` | buttons use black/white instead of the accent color (`d1a6f064a`); switch off track is darker and the thumb gets a soft shadow (`8add78f99`) | upstream port | applied |
+| S80 | `app/src/main/java/com/wangzan101/mika/ui/theme/Tokens.kt`, `app/src/main/java/com/wangzan101/mika/chat/ui/ChatScreenStyles.kt`, `ChatTurn.kt`, `docs/dev/ui.md` | four-corner chat bubbles and steer pill, no 6dp tail (`0fc4942c2`); `AnswerBubbleJoined` removed, grouped replies use `AnswerBubble` | upstream port | applied |
 
 ## Removed
 
