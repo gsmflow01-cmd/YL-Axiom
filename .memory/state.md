@@ -1,6 +1,6 @@
 # State
 
-**Last updated:** 2026-12-23 (session 26 — fork tab/segment controls use the new black/white style on `sync/pick-2026-12-21`)
+**Last updated:** 2026-12-23 (session 27 — composer live glow border while working on `sync/pick-2026-12-21`)
 **Updated by:** build session on `sync/pick-2026-12-21`.
 
 Rewritten each session — this is a snapshot, not history. History: [`log/`](log/).
@@ -58,6 +58,9 @@ from the plan is implemented yet" line was stale and was fixed.
   (`SidebarModeSwitch.kt`), fork Git tab strip (`GitTabs.kt`), usage provider tabs (`UsageScreen.kt`),
   capsule follow-up mode (`CapsuleInputRow.kt`), personal profile tabs (`PersonalAgentScreen.kt`).
   Ledger row S81, marker `FORK(ui)`.
+  **Composer glow (fork):** `fork/ui/ComposerGlow.kt` `ComposerGlowBorder` draws an orbiting
+  accent comet/halo border on the composer while `busy || working`; `ChatComposer.kt` S82,
+  steady ring when reduce motion is on.
   Other upstream UI polish commits are not picked yet: update button glass `ac4cda7a9`, input box
   one-line `922dc8e75`, "More" section `42f8696e1`, task cards `55de6b288`, remaining settings
   detail cleanup from `8add78f99`.
@@ -85,6 +88,8 @@ from the plan is implemented yet" line was stale and was fixed.
 - **Phase 3 step 5 checks (2026-12-23):** `git diff --check` clean; `:app:compileDebugKotlin` BUILD
   SUCCESSFUL; `:app:testDebugUnitTest` for `DrawerNavTest` (5) and `DrawerScrollTest` (4): 9 tests,
   0 failures. Not run: assembleDebug, full unit suite, androidTest, device (UI not viewed).
+- **Composer glow check (2026-12-23):** `git diff --check` clean; `:app:compileDebugKotlin`
+  BUILD SUCCESSFUL (3m44s). Not run: tests, assembleDebug, device (UI not viewed).
 - **CI compile fix (2026-12-22):** `fork-compile.yml` used the wrong flag
   `-Dkotlin.daemon.jvm.options`; now `-Pkotlin.daemon.jvmargs="-Xmx4g"`, and
   `gradle.properties` `kotlin.daemon.jvmargs=-Xmx4g`. Local compile with that flag passed

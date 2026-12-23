@@ -128,6 +128,7 @@ stays "Mika". Inventory and remaining full-transform list: `.memory/brand-rename
 | S79 | `app/src/main/java/com/wangzan101/mika/ui/components/Controls.kt` | buttons use black/white instead of the accent color (`d1a6f064a`); switch off track is darker and the thumb gets a soft shadow (`8add78f99`) | upstream port | applied |
 | S80 | `app/src/main/java/com/wangzan101/mika/ui/theme/Tokens.kt`, `app/src/main/java/com/wangzan101/mika/chat/ui/ChatScreenStyles.kt`, `ChatTurn.kt`, `docs/dev/ui.md` | four-corner chat bubbles and steer pill, no 6dp tail (`0fc4942c2`); `AnswerBubbleJoined` removed, grouped replies use `AnswerBubble` | upstream port | applied |
 | S81 | `app/src/main/java/com/wangzan101/mika/ui/components/Controls.kt`, `settings/ui/UsageScreen.kt`, `capsule/CapsuleInputRow.kt`, `personal/ui/PersonalAgentScreen.kt` | selected tab/segment controls use the black/white button colors (`c.ink` fill, `c.surface` text) instead of accent or white pill; segment shadow removed | `FORK(ui)` | applied |
+| S82 | `app/src/main/java/com/wangzan101/mika/chat/ui/ChatComposer.kt` | overlay `ComposerGlowBorder` (fork file `fork/ui/ComposerGlow.kt`) while `busy || working`: animated orbiting accent glow on the composer edge, steady ring when reduce motion is on | `FORK(ui)` | applied |
 
 ## Removed
 

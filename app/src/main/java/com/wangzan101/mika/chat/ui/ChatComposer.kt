@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
 import dev.chrisbanes.haze.HazeState
 import com.wangzan101.mika.ui.components.GlassBar
+import com.wangzan101.mika.fork.ui.ComposerGlowBorder
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaSize
 import com.wangzan101.mika.ui.theme.MikaTheme
@@ -323,6 +324,8 @@ internal fun Composer(
                     }
                 }
             }
+            // FORK(ui): live orbiting glow border while working (reply, task or desk task).
+            if (busy || working) ComposerGlowBorder(Modifier.matchParentSize(), reduceMotion = reduceMotion)
             if (vh != null) VoiceBarCover(vh, vState, reduceMotion, Modifier.matchParentSize())
             }
             if (vh != null) VoiceSheetHost(vh, onPickSpeech, onOpenVoicePacks)
