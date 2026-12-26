@@ -108,6 +108,8 @@ class DiscordChannel(
     suspend fun handleIncoming(message: DiscordMessage) {
         val input = sink ?: return
         if (message.author.bot) return
+        // 贴纸不在 attachments 里(协议放在 stickers):「@Mika + 一个贴纸」是带了收不了的东西,不当成只 @ 了一下忽略
+        val stickers = message.stickers.isNotEmpty()
         val peer: ChannelPeer
         val body: String
         if (message.guildId == null) {
@@ -118,7 +120,7 @@ class DiscordChannel(
             val account = store.current() ?: return
             body = ChannelGroupMentions.extractUserIdMention(message.content, account.botUserId) ?: return
             peer = store.groups.peer(ID, message.author.id, message.channelId)?.copy(replyReference = message.id) ?: return
-            if (ChannelGroupMentions.isBareMention(body, hasAttachments = message.attachments.isNotEmpty(),
+            if (ChannelGroupMentions.isBareMention(body, hasAttachments = message.attachments.isNotEmpty() || stickers,
                     quotesMessage = message.referencedMessage != null)) return
         }
         if (!store.accepts(peer) || store.hasMessage(message.id)) return
@@ -137,7 +139,7 @@ class DiscordChannel(
             ownImages = ownImages,
             // 回复的那条带着收不了的附件(文件、语音……)时,附件进不了任务:这条消息自己没带图,就和它自己带了收不了的附件一样回提示,
             // 不丢下附件按那句话起任务(#1535 给微信修的同一形态)。自己带了图时图片本身就是内容,照常起任务
-            otherAttachments = message.attachments.any { !it.isImage() } ||
+            otherAttachments = stickers || message.attachments.any { !it.isImage() } ||
                 (!ownImages && message.referencedMessage?.attachments.orEmpty().any { !it.isImage() }),
             quotedImages = message.referencedMessage?.attachments.orEmpty().any { it.isImage() })
         val pending = (if (unsupported) {
