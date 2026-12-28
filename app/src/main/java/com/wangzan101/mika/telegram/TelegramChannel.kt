@@ -74,9 +74,11 @@ class TelegramChannel(
                 if (!store.accepts(peer, account)) return@withContext SendOutcome.Failed
                 val chat = chatOf(peer, account)
                 if (delivery is Delivery.Progress) {
-                    runCatching { api.sendChatAction(account.botToken, chat, "typing") }
+                    runCatching { api.sendChatAction(account.botToken, chat, "typing", topic) }
                 }
-                val sentId = api.sendMessage(account.botToken, chat, text)
+                // 话题群里落回发消息的那个话题;不是话题群时为 null、不发
+                val topic = store.lastTopic(peer)
+                val sentId = api.sendMessage(account.botToken, chat, text, topic)
                 placeholders.sent(delivery, sentId)
                 placeholders.retire(delivery) { api.deleteMessage(account.botToken, chat, it) }
                 SendOutcome.Delivered
@@ -101,7 +103,7 @@ class TelegramChannel(
             }
             if (!store.accepts(peer, account)) return@withContext SendOutcome.Failed
             try {
-                api.sendPhoto(account.botToken, chatOf(peer, account), bytes, "mika-image.png")
+                api.sendPhoto(account.botToken, chatOf(peer, account), bytes, "mika-image.png", messageThreadId = store.lastTopic(peer))
                 SendOutcome.Delivered
             } catch (e: Exception) {
                 sendOutcomeOf(e)
@@ -229,6 +231,8 @@ class TelegramChannel(
             else -> return true
         }
 
+        // 话题群里回复要落回发消息的那个话题:结果、提问在轮次结束后才送来,那时只剩账本里记的
+        store.rememberTopic(peer, parts.firstNotNullOfOrNull { it.topicId })
         val rawText = composePromptText(body, quotedText)
         val askId = inbox.inputAskId(peer.threadId)
         val directImages = parts.mapNotNull { directImageOf(it) }

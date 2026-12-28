@@ -31,6 +31,8 @@ private data class TelegramState(
     val recentSources: List<IndexedTelegramMessage> = emptyList(),
     val acknowledgedMessages: List<String> = emptyList(),
     val bufferedAlbumUpdates: List<TelegramUpdate> = emptyList(),
+    /** 群里每个发言人最近一条消息所在的话题(话题群);回复要落回那个话题。键是「发言人:对话」。 */
+    val topics: Map<String, Long> = emptyMap(),
 )
 
 @Serializable
@@ -204,6 +206,19 @@ class TelegramStore(
         return state.recentSources.lastOrNull { it.threadId == peer.threadId && it.messageId == messageId }?.images
     }
 
+    /** 这一方最近一条消息所在的话题(话题群);不是话题群、或还没收过时为 null。 */
+    @Synchronized fun lastTopic(peer: ChannelPeer): Long? = state.topics[peerKey(peer)]
+
+    /** 记下这一方刚发的消息所在的话题;不是话题群时清掉(群后来关掉话题功能,回复不再往旧话题里发)。 */
+    @Synchronized fun rememberTopic(peer: ChannelPeer, topic: Long?) {
+        val key = peerKey(peer)
+        val topics = if (topic == null) state.topics - key else state.topics + (key to topic)
+        if (topics == state.topics) return
+        val next = state.copy(topics = topics)
+        saveState(next)
+        state = next
+    }
+
     @Synchronized fun pending(): List<PendingTelegramMessage> = state.pending
 
     @Synchronized fun acknowledge(
@@ -222,6 +237,8 @@ class TelegramStore(
         saveState(next)
         state = next
     }
+
+    private fun peerKey(peer: ChannelPeer) = "${peer.peerId}:${peer.threadId}"
 
     private fun readState(): TelegramState = if (stateFile.isFile) runCatching {
         json.decodeFromString(TelegramState.serializer(), stateFile.readText())
