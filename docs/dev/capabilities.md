@@ -320,6 +320,7 @@ AI 电话能力在 `core/calls/`(§19([calls.md](calls.md)))。
 ## sandbox:Linux 沙箱
 
 - 基于 PRoot 和 Alpine 3.22 的运行环境,随 APK 自带,App 启动时在后台离线解包(`app/cap/sandbox/RuntimePreparer.kt`、`RootfsInstaller.kt`);Mika 升级后自动重新解包。沙箱程序只有 arm64 版本,其他设备显示「此设备不支持(需要 arm64)」,模型也被告知不用这组工具。来源与构建见 `tools/sandbox/README.md`。
+- PRoot 默认用 seccomp 加速,有的系统上加速起不来、一条命令都跑不了。进程里第一次用沙箱时试跑一句(`ProotAcceleration`):加速起不来、关掉能起来,命令、终端、长驻进程、装包之后都关掉加速(`PROOT_NO_SECCOMP`),慢一些;不按机型和版本判断。两种都起不来才报 `sandbox_launcher_failed`。
 - 每个对话一个工作区,沙箱里是 `/workspace`,跨消息保留;聊天里附加的文件放进 `/workspace/inbox/`;`share_file` 把文件存到手机的「下载/Mika」并在对话里显示为文件卡片;点卡片时网页、Markdown、PDF、图片和文本类文件在 App 里的查看页打开(`FileViewerActivity`,见第 15 节([ui.md](ui.md))),其余交给系统里能打开它的 App。
 - 默认联网,设置 → 高级 → 文件与计算环境里关闭「允许脚本联网」后才断网;设备无法隔离网络时,只有打开「允许脚本联网」才能运行(`AndroidSandbox`、`AdvancedSection` 的提示)。每个任务有累计运行时间预算,同一条命令反复失败会被叫停(`core/cap/sandbox/SandboxGuard.kt`)。
 - **网络代理**:用的是设置 › 高级的「网络代理」(见architecture.md 第 12 节「网络代理」),这一页不再重复显示。只在允许联网的命令里给(`AndroidSandbox` 不联网时传空),经 `ProcRunner.env` 放进 `http_proxy`/`https_proxy`/`all_proxy`(大小写各一份)和 `no_proxy`(`LocalHosts.NO_PROXY`:本机、局域网网段和后缀直连);`https://` 代理只有这里的命令用得上。

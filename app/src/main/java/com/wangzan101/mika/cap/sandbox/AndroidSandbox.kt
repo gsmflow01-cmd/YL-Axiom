@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import android.util.Log
 import com.wangzan101.mika.cap.OutputCollector
 import com.wangzan101.mika.chat.SharedFile
+import com.wangzan101.mika.diag.MikaLog
 import com.wangzan101.mika.core.cap.sandbox.CommandResult
 import com.wangzan101.mika.core.workspace.GatedFile
 import com.wangzan101.mika.core.workspace.WorkspaceFileGate
@@ -479,6 +480,7 @@ class AndroidSandbox internal constructor(
 
     override suspend fun prepare() {
         try { sync() } catch (e: CancellationException) { throw e } catch (e: Exception) { Log.w(TAG, "skill sync failed", e) }
+        tree.shared { ProotAcceleration.settle(dirs) }
     }
 
     private val bundledClient: ByteArray? by lazy(clientScript)

@@ -73,11 +73,11 @@ class TelegramChannel(
             val outcome = try {
                 if (!store.accepts(peer, account)) return@withContext SendOutcome.Failed
                 val chat = chatOf(peer, account)
+                // 话题群里落回发消息的那个话题;不是话题群时为 null、不发
+                val topic = store.lastTopic(peer)
                 if (delivery is Delivery.Progress) {
                     runCatching { api.sendChatAction(account.botToken, chat, "typing", topic) }
                 }
-                // 话题群里落回发消息的那个话题;不是话题群时为 null、不发
-                val topic = store.lastTopic(peer)
                 val sentId = api.sendMessage(account.botToken, chat, text, topic)
                 placeholders.sent(delivery, sentId)
                 placeholders.retire(delivery) { api.deleteMessage(account.botToken, chat, it) }
