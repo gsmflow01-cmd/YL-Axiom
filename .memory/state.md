@@ -151,7 +151,7 @@ from the plan is implemented yet" line was stale and was fixed.
 - That the new icon looks right in the launcher/About screen on a device.
 - Visual result of any Phase 3 UI on a device (glass, buttons, bubble shapes, switch shadow).
 - Manual run of Fork Debug APK on the merged branch.
-- `sync/pick-2026-12-21` is not merged into `fork/base` yet.
+- `sync/pick-2026-12-21` merged into `fork/base` on 2026-12-28 (fast-forward to `cb73f76c0`, pushed).
 
 ## Environment notes
 
