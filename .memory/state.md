@@ -1,7 +1,7 @@
 # State
 
-**Last updated:** 2026-12-23 (session 27 — composer live glow border while working on `sync/pick-2026-12-21`)
-**Updated by:** build session on `sync/pick-2026-12-21`.
+**Last updated:** 2026-12-28 (session 28 — low-risk upstream fixes on `sync/pick-2026-12-28`)
+**Updated by:** build session on `sync/pick-2026-12-28`.
 
 Rewritten each session — this is a snapshot, not history. History: [`log/`](log/).
 
@@ -12,8 +12,8 @@ Rewritten each session — this is a snapshot, not history. History: [`log/`](lo
 | Product | Android AI assistant in Kotlin; visible fork brand **YL Axiom**, internal names stay **Mika** |
 | This repo | `origin` = `https://github.com/gsmflow01-cmd/YL-Axiom.git`; no `upstream` remote configured in this workspace; analysis ref `up/main` = official `wangzan101/Mika` `04a31fa6e` (v0.1.71) |
 | Branch model | `main` = upstream mirror + workflow copy · `fork/base` = fork foundation · `fork/<area>` = one concern per branch. Policy: [`docs/fork/README.md`](../docs/fork/README.md) |
-| Base state | `fork/base` fast-forwarded to `d9f41eb21` on 2026-12-21 (merged `fork/yl-axiom-ui`); previous base `4107b2152` |
-| Current branch | `sync/pick-2026-12-21` from `fork/base` (`11416d614`); Phase 1 + Phase 2 picks + Phase 3 steps 1–4 (glass engine, sidebar, entries/settings/empty chat, button/bubble/switch polish) + fork tab/segment restyle (step 5) |
+| Base state | `fork/base` fast-forwarded to `f55f071cf` on 2026-12-28 (merged `sync/pick-2026-12-21`, which includes `fork/yl-axiom-ui` `d9f41eb21` and Phase 3) |
+| Current branch | `sync/pick-2026-12-28` from `fork/base` (`f55f071cf`, which equals `sync/pick-2026-12-21`); 15 low-risk upstream fixes picked, not merged to `fork/base` |
 | App version | `versionName = "0.1.56"`, `versionCode = 57`, `BETA = true` (`app/build.gradle.kts`) |
 | Install identity | `applicationId` = `forkAppId` = `com.ylaxiom.app`; namespace stays `com.wangzan101.mika`; `minSdk 29`, `targetSdk 35`, `compileSdk 36` |
 | Signing | Debug/perf builds use the committed debug key `app/signing/yl-axiom-debug.p12` (PKCS12, alias `androiddebugkey`, password `android`). Release signing unchanged |
@@ -164,3 +164,18 @@ from the plan is implemented yet" line was stale and was fixed.
   because the 4g Kotlin daemon can be killed and the 3g fallback then runs out of heap. Stop
   stale Gradle/Kotlin daemons before local builds; `:app:compileDebugKotlin` takes ~5–9 min cold.
 - `origin` in this workspace is `gsmflow01-cmd/YL-Axiom`.
+
+
+## Upstream picks 2026-12-28 (`sync/pick-2026-12-28`)
+
+- Low-risk fixes from upstream main `f90bff216`: 15 commits picked; see
+  `docs/fork/upstream-picks-2026-12-28.md`.
+- Skipped (`253980447` backup spool cleanup, `204a96237` password word gate, `3c8ae8208`
+  trigger result line in owner chat) because our base lacks their prerequisites.
+- Adaptations: added `discardTextReplies` to `DeskChatOps.kt` (`a373b0d5f`); dropped the
+  Android 13+ input method block from `TextInput.kt` but kept `commitReadback` + test
+  (`8fbfd9837`); hand-merged Discord stickers, Telegram topics, Android 14 screen/sandbox fix
+  and PRoot seccomp fallback.
+- Checks: `:core:compileKotlin` BUILD SUCCESSFUL. `:app:compileDebugKotlin` could not finish on
+  the 4 GB VM (OOM/killed with 2.4–2.9 GB heap, GC thrash at 2.1 GB); CI compile on push is the
+  check. Not run: unit tests, assembleDebug, device.

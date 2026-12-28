@@ -94,6 +94,12 @@ internal class ChatDesk(private val vm: ChatViewModel, private val session: Chat
         lines.getOrPut(conversationId) { DeskChatOps(conversationId, vm, session, deps, this) }
     }
 
+    /** 确认删除时就丢掉等回复的文字,批量删除也不等轮到它清理文件。 */
+    fun discardTextReplies(conversationId: String) {
+        val line = synchronized(lines) { lines[conversationId] }
+        line?.discardTextReplies()
+    }
+
     /** 问题卡上点了一个选项:原话直接回给屏上这条会话派出的任务 [taskId],不经前台模型。 */
     fun answer(taskId: String, words: String) {
         val id = _ui.value.conversationId ?: return
@@ -182,6 +188,9 @@ internal class DeskChatOps(
 
     /** 停下这条会话的前台工作,不取消常驻前台的汇报投递循环。 */
     fun stopReplies() { replies.toList().forEach { it.cancel(Stopped()) } }
+
+    /** 确认删除时先丢掉等回复的文字(含排队消息),取消进行中的回复;已派出的任务由删除流程处理。 */
+    fun discardTextReplies() { replies.toList().forEach { it.cancel(Stopped()) } }
 
     private fun <T : Job> tracked(job: T): T = job.also {
         replies += job

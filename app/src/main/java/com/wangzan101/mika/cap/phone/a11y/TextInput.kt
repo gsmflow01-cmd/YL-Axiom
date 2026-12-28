@@ -144,47 +144,6 @@ internal class TextInput(private val screen: AndroidScreen) {
         return screen.ok(verification = reported, hint = hint, secret = field.isPassword, relocatedTo = found.relocatedTo)
     }
 
-    private sealed interface CommitAttempt {
-        class Done(val verification: Verification) : CommitAttempt
-        data object NotSent : CommitAttempt
-        data object Fallback : CommitAttempt
-    }
-
-    private suspend fun settleWritten(): Boolean =
-        screen.eventClock().awaitQuiet(AndroidScreen.READBACK_QUIET_MS, AndroidScreen.READBACK_CAP_MS, fromNow = true)
-
-    private suspend fun commitAndVerify(editor: A11yInputMethodState.Editor, text: String): CommitAttempt {
-        currentCoroutineContext().ensureActive()
-        return when (editor.replace(text)) {
-            A11yInputMethodState.Delivery.Fallback -> CommitAttempt.Fallback
-            A11yInputMethodState.Delivery.NotSent -> CommitAttempt.NotSent
-            A11yInputMethodState.Delivery.Uncertain -> CommitAttempt.Done(Verification.UNKNOWN)
-            A11yInputMethodState.Delivery.Sent -> {
-                if (editor.secret) return CommitAttempt.Done(Verification.UNKNOWN)
-                settleWritten()
-                val actual = editor.read() ?: return CommitAttempt.Done(Verification.UNKNOWN)
-                CommitAttempt.Done(commitReadback(actual, text))
-            }
-        }
-    }
-
-    private suspend fun typeCustomEditor(node: AccessibilityNodeInfo, text: String): ActionResult? {
-        val editor = screen.awaitInputEditor(node)
-        val secret = node.secretEditor || editor?.secret == true
-        when (val attempt = editor?.let { commitAndVerify(it, text) }) {
-            is CommitAttempt.Done -> return screen.ok(verification = attempt.verification, secret = secret)
-            CommitAttempt.NotSent -> return ActionResult.Failed(
-                AndroidScreen.INPUT_NOT_SENT,
-                "Input focus changed before text could be committed; no text was sent.",
-            )
-            CommitAttempt.Fallback, null -> Unit
-        }
-        if (secret) return protectedEditor()
-        return null
-    }
-
-    private fun protectedEditor() = ActionResult.Failed("protected_editor", "This protected editor needs user input.")
-
     internal suspend fun clearText(ref: String?, snapshotId: String?): ActionResult = withContext(Dispatchers.IO) {
         if (!screen.hasDisplay) return@withContext AndroidScreen.NO_APP_OPEN
         val found = when (val f = screen.findField(ref, snapshotId, tapToFocus = false)) {
