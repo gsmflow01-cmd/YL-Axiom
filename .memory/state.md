@@ -30,6 +30,16 @@ Rewritten each session — this is a snapshot, not history. History: [`log/`](lo
 It points here, so the two must stay consistent. The fork layer is implemented; the old "nothing
 from the plan is implemented yet" line was stale and was fixed.
 
+## Upstream check (2026-12-28, analysis only)
+
+- Latest upstream: **v0.1.72** (12-22) and **v0.1.73** (12-24); main `f90bff216` has 33 unreleased
+  fix commits after v0.1.73. Our base is v0.1.56 + hand picks (analysis ref up/main 0.1.71).
+- 69 commits 0.1.71→0.1.73; key adds: read-aloud, Gemini Live, custom provider headers,
+  model picker, phone/Skydive fixes, cleanup refactor `d76a440ac`.
+- No conflict with fork UI files or `app/.../fork/`; only `UsageScreen.kt` (unused
+  `settingsValue` removed) and `Icons.kt` (5 unused icons removed) overlap from our touched
+  upstream UI files. No code picked yet.
+
 ## Active work — upstream port plan (no full rebase)
 
 - **Plan:** [`docs/fork/port-plan-2026-12-21.md`](../docs/fork/port-plan-2026-12-21.md), committed
