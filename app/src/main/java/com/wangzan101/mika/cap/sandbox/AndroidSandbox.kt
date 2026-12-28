@@ -55,6 +55,15 @@ import kotlin.concurrent.thread
 private const val EXIT_TIMEOUT = 124
 private const val EXIT_LAUNCHER_ERROR = 125
 private const val EXIT_SIGKILL = 128 + 9
+/** PRoot 没能把命令跑起来(加载器/exec 失败)时常见的退出码;命令自己也可能退 255,见 [AndroidSandbox.mayNotHaveStarted]。 */
+private const val EXIT_START_FAILED = 255
+/** PRoot 自己的话(error / warning / info)都这样开头。 */
+private const val PROOT_MESSAGE = "proot "
+/** 试跑用的命令:输出里有这一句,就说明沙箱起得了进程。 */
+private const val PROBE_MARK = "mika-sandbox-ok"
+private const val PROBE_TIMEOUT_SEC = 10
+/** 启动失败时把启动器的原话带上末尾这么多字。 */
+private const val LAUNCHER_OUTPUT_CHARS = 600
 /** 启动器自己有时限;Kotlin 侧多等这么久仍没结束就强杀。 */
 private const val FALLBACK_GRACE_MS = 10_000L
 private const val DESTROY_GRACE_MS = 3_000L
@@ -189,6 +198,7 @@ class AndroidSandbox internal constructor(
         prepare()
         val timeoutSec = ((timeoutMs + 999) / 1000).coerceIn(1, 3600).toInt()
         // 建目录到命令结束都在许可里:命令也往工作区里写,重置要等它跑完再删
+        var launches = true
         val o = tree.shared {
             val ws = withContext(Dispatchers.IO) {
                 dir(workspace).also {
@@ -202,11 +212,13 @@ class AndroidSandbox internal constructor(
             val cmd = ProcRunner.argv(dirs, ws, rel, timeoutSec, network, standIns(), argv, maxFileMb = maxFileMb())
             // 命令结束(含超时、被杀、取消)就关掉桥:旧的名字和令牌不再能用
             val session = if (bridges) bridgeFor(workspace, network, onProgress, phone).open() else null
-            try {
+            val outcome = try {
                 launch(cmd, ProcRunner.env(dirs, session?.name, session?.token, workspace, if (network) proxy() else "", extra = envOf(workspace)), timeoutSec * 1000L + FALLBACK_GRACE_MS)
             } finally {
                 session?.close()
             }
+            if (mayNotHaveStarted(outcome.exitCode, String(outcome.output, Charsets.UTF_8))) launches = canLaunch(workspace, ws, network)
+            outcome
         }
         sizes.remove(dir(workspace).name)
         val text = String(o.output, Charsets.UTF_8)
@@ -216,6 +228,12 @@ class AndroidSandbox internal constructor(
                 throw SandboxError("sandbox_network_isolation_unavailable",
                     "The sandbox cannot cut off the network on this device, so commands are refused while network access is off. ($reason)")
             }
+        }
+        if (!launches) {
+            MikaLog.w(TAG, "launcher cannot start commands: exit ${o.exitCode}, ${o.durationMs} ms")
+            throw SandboxError("sandbox_launcher_failed",
+                "The Linux environment cannot start commands on this device, so the command never ran. File tools still work. Do the task without run_command, and tell the user this device cannot run sandbox commands. " +
+                    "Launcher exit code ${o.exitCode}, output: ${text.trim().takeLast(LAUNCHER_OUTPUT_CHARS).ifEmpty { "none" }}")
         }
         val timedOut = o.timedOut || launcherTimedOut(o.exitCode, o.durationMs, timeoutSec)
         return CommandResult(
@@ -504,6 +522,20 @@ class AndroidSandbox internal constructor(
      */
     internal fun launcherTimedOut(exitCode: Int, durationMs: Long, timeoutSec: Int): Boolean =
         exitCode == EXIT_TIMEOUT && durationMs >= timeoutSec * 1000L - TIMEOUT_SLACK_MS
+
+    /**
+     * 失败的结果里看不出命令跑没跑起来:255 且无输出,或输出一开头就是 PRoot 自己的话。命令自己也可能给出一样的结果
+     * (真的 exit 255、要跑的程序不存在),所以这里只是起疑,由 [canLaunch] 试跑一条最简单的命令来定。
+     */
+    private fun mayNotHaveStarted(exitCode: Int, output: String): Boolean =
+        exitCode != 0 && (output.trimStart().startsWith(PROOT_MESSAGE) || (exitCode == EXIT_START_FAILED && output.isBlank()))
+
+    /** 沙箱此刻起不起得了进程:同一套启动参数跑一句 echo。在 [tree] 的许可里调。 */
+    private suspend fun canLaunch(workspace: String, ws: File, network: Boolean): Boolean {
+        val cmd = ProcRunner.argv(dirs, ws, "", PROBE_TIMEOUT_SEC, network, standIns(), listOf("/bin/sh", "-c", "echo $PROBE_MARK"), maxFileMb = maxFileMb())
+        val o = launch(cmd, ProcRunner.env(dirs, null, null, workspace), PROBE_TIMEOUT_SEC * 1000L + FALLBACK_GRACE_MS)
+        return PROBE_MARK in String(o.output, Charsets.UTF_8)
+    }
 
     private fun standIns(): List<String> = dirs.procStandIns.list()?.sorted().orEmpty()
 
